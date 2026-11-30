@@ -1,7 +1,10 @@
+import { celebrateGift, giftAcceptance } from './curso-regalo-celebracion.js';
+
 const dialog = document.querySelector('#regalo-curso');
 const endpoint = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/auxiliar-de-recursos-humanos/regalo/apartar';
 const storageKey = 'icadem:auxiliar-rh:navegador-regalo';
-const maxDuration = 12 * 60 * 60 * 1000;
+const acceptance = giftAcceptance('icadem:auxiliar-rh:regalo-aceptado');
+const maxDuration = 60 * 60 * 1000;
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const clocks = document.querySelectorAll('[data-rh-gift-clock]');
 const windows = document.querySelectorAll('[data-rh-gift-window]');
@@ -37,7 +40,8 @@ function update() {
   clearTimeout(timer);
   const milliseconds = remaining();
   const seconds = Math.ceil(milliseconds / 1000);
-  for (const item of windows) item.hidden = !seconds;
+  const accepted = seconds > 0 && acceptance.matches(reservation?.expires);
+  for (const item of windows) item.hidden = !seconds || (!dialog.contains(item) && !accepted);
   const time = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
     .map(part => String(part).padStart(2, '0')).join(':');
   for (const clock of clocks) clock.textContent = time;
@@ -85,7 +89,8 @@ function prepare() {
 
 export async function rhGiftCheckoutData() {
   await prepare();
-  return remaining() ? { navegadorId: browserKey(), reservaVence: reservation.expires } : {};
+  return remaining() && acceptance.matches(reservation.expires)
+    ? { navegadorId: browserKey(), reservaVence: reservation.expires } : {};
 }
 
 export function setRhGiftCheckout(result) {
@@ -97,7 +102,8 @@ export function setRhGiftCheckout(result) {
 async function openGift(automatic = false) {
   if (returningFromCheckout() || document.querySelector('dialog[open]')) return;
   await prepare();
-  if (returningFromCheckout() || document.querySelector('dialog[open]') || (automatic && !remaining())) return;
+  if (returningFromCheckout() || document.querySelector('dialog[open]')) return;
+  if (automatic && (!remaining() || acceptance.matches(reservation.expires))) return;
   dialog.showModal();
   update();
 }
@@ -114,8 +120,10 @@ if (dialog) {
   document.querySelector('[data-rh-gift-open]').addEventListener('click', () => openGift());
   claim.addEventListener('click', () => {
     if (!remaining()) return;
+    acceptance.save(reservation.expires);
     dialog.close();
-    document.querySelector('.hero [data-rh-buy]').click();
+    update();
+    celebrateGift(document.querySelector('.hero [data-rh-buy]'), ['#09142E', '#14254B', '#FFC83D', '#FF9332', '#FFFFFF']);
   });
   window.addEventListener('hashchange', () => {
     if (location.hash === '#regalo-curso') openGift();
@@ -125,6 +133,6 @@ if (dialog) {
     if (!remaining()) reservation = undefined;
     setTimeout(showOnArrival, 1500);
   });
-  if (location.hash === '#regalo-curso') openGift();
+  if (location.hash === '#regalo-curso') openGift(true);
   else setTimeout(showOnArrival, 1500);
 }
