@@ -790,7 +790,7 @@ if (!course) {
       openMedia(student, lesson, 'clase');
     });
   }
-  byId('back-to-syllabus').addEventListener('click', () => {
+  function returnToSyllabus() {
     const prior = activeClass?.id;
     clearMedia();
     activeClass = undefined;
@@ -798,7 +798,15 @@ if (!course) {
     refreshLearning();
     const row = [...byId('module-list').querySelectorAll('[data-lesson-id]')].find(button => button.dataset.lessonId === prior);
     row?.focus();
-  });
+  }
+  byId('back-to-syllabus').addEventListener('click', returnToSyllabus);
+  for (const link of document.querySelectorAll('[data-view="clases"]')) {
+    link.addEventListener('click', event => {
+      if (!activeClass || selectedTab() !== 'clases') return;
+      event.preventDefault();
+      returnToSyllabus();
+    });
+  }
   byId('mark-class-complete').addEventListener('click', () => {
     if (!activeClass || !progress) return;
     const video = byId('course-player').querySelector('video');
