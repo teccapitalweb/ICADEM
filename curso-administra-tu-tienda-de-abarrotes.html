@@ -22,17 +22,17 @@
   <link rel="stylesheet" href="/css/curso-margenes-movil.css?v=2">
   <link rel="stylesheet" href="/css/curso-acento-comercial.css?v=1">
   <link rel="stylesheet" href="css/curso-abarrotes.css?v=12">
-  <link rel="stylesheet" href="css/curso-abarrotes-pago.css">
+  <link rel="stylesheet" href="css/curso-abarrotes-pago.css?v=2">
   <link rel="stylesheet" href="css/curso-abarrotes-resenas.css?v=2">
-  <link rel="stylesheet" href="css/curso-abarrotes-regalo.css?v=3">
-  <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css">
+  <link rel="stylesheet" href="css/curso-abarrotes-regalo.css?v=4">
+  <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css?v=2">
   <script>
     // Los enlaces publicados con #temario ahora abren la presentación del curso.
     if (location.hash === '#temario') {
       history.replaceState(history.state, '', location.pathname + location.search);
     }
   </script>
-  <script src="js/curso-abarrotes.js?v=6" type="module"></script>
+  <script src="js/curso-abarrotes.js?v=7" type="module"></script>
   <script src="js/curso-abarrotes-presentacion.js?v=8" type="module"></script>
 </head>
 <body class="abarrotes-course">
@@ -331,64 +331,31 @@
     <div><s data-normal>$1,050 MXN</s><strong><span data-current>$599</span> MXN</strong></div>
     <button class="button button-small" type="button" data-offer>Inscribirme</button>
   </div>
-  <dialog class="purchase-dialog course-payment" id="oferta" aria-labelledby="offer-title">
+  <dialog class="purchase-dialog course-payment is-checkout" id="oferta" aria-labelledby="offer-title">
     <header class="course-payment__header">
       <div class="course-payment__identity">
         <img src="assets/logo/icadem-professional-mark-2026.png" width="40" height="40" alt="">
         <div>
           <p>ICADEM</p>
-          <h2 id="offer-title">Inscripción al curso</h2>
+          <h2 id="offer-title">Completa tu pago</h2>
         </div>
       </div>
       <form method="dialog">
-        <button class="course-payment__close" aria-label="Cerrar inscripción" autofocus>
+        <button class="course-payment__close" aria-label="Cerrar pago" autofocus>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
       </form>
     </header>
-    <ol class="course-payment__steps" aria-label="Pasos de la inscripción">
-      <li id="payment-step-summary" aria-current="step"><span aria-hidden="true">1</span> Resumen</li>
-      <li id="payment-step-checkout"><span aria-hidden="true">2</span> Pago seguro</li>
-    </ol>
-    <div class="course-payment__overview" id="offer-summary">
-      <section class="course-payment__course" aria-labelledby="payment-course-name">
-        <span class="course-payment__course-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-5h14l2 5M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-5h6v5"/></svg>
-        </span>
-        <h3 id="payment-course-name">Administra tu tienda de abarrotes</h3>
-        <dl class="course-payment__course-details">
-          <div><dt>Modalidad</dt><dd>Curso pregrabado · A tu ritmo</dd></div>
-        </dl>
-        <p>Ingresa al aula con el correo de tu compra cuando Stripe confirme el pago. Las clases y los materiales aparecerán conforme se publiquen.</p>
-      </section>
-      <section class="course-payment__order" aria-labelledby="payment-order-title">
-        <h3 id="payment-order-title">Resumen de tu compra</h3>
-        <p class="payment-gift" id="gift-summary" hidden>Incluye el curso de Indicadores de RRHH si confirmas tu pago en <b data-gift-clock role="timer" aria-live="off"></b>.</p>
-        <dl class="course-payment__total">
-          <div>
-            <dt>Precio regular</dt>
-            <dd><s data-normal>$1,050 MXN</s></dd>
-          </div>
-          <div class="course-payment__total-row">
-            <dt>Total <small>Pago único</small></dt>
-            <dd class="offer-price"><strong data-current>$599</strong> <small>MXN</small></dd>
-          </div>
-        </dl>
-        <p class="course-payment__message" id="payment-message" role="status"></p>
-        <button class="button button-primary course-payment__pay" id="pay" type="button">Continuar al pago</button>
-        <p class="course-payment__security">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
-          Pago procesado por Stripe
-        </p>
-      </section>
-      <a class="course-payment__access" href="#mi-curso">Ya pagué · Entrar a mi curso</a>
-    </div>
-    <section class="course-payment__secure" id="payment-secure" aria-label="Formulario de Stripe" hidden>
+    <section aria-label="Formulario de Stripe">
       <div class="course-payment__order-strip">
-        <button class="course-payment__back" id="payment-back" type="button">Volver al resumen</button>
-        <p>Importe del curso <strong><span id="payment-final-amount">$599</span> MXN</strong></p>
+        <p>Administra tu tienda de abarrotes</p>
+        <p>Pago único <strong><span id="payment-final-amount">$599</span> MXN</strong></p>
       </div>
       <p class="payment-gift payment-gift--checkout" id="gift-checkout" hidden>Tu curso de regalo se acredita si Stripe confirma el pago en <b data-gift-clock role="timer" aria-live="off"></b>.</p>
+      <div class="course-payment__status">
+        <p class="course-payment__message" id="payment-message" role="status"></p>
+        <button class="button button-primary" id="payment-retry" type="button" hidden>Reintentar</button>
+      </div>
       <div class="checkout course-payment__stripe" id="stripe-checkout" hidden></div>
       <div class="course-payment__footer">
         <a href="https://wa.me/522383738143" target="_blank" rel="noopener">Ayuda con mi pago</a>
@@ -419,7 +386,7 @@
     </div>
     <div class="course-gift-content">
       <h2 id="gift-title">Llévate gratis Indicadores de RRHH con Tableros de Control</h2>
-      <p id="gift-description">Aprende a organizar tus métricas en Excel. Confirma el pago de <strong>Administra tu tienda de abarrotes</strong> dentro del tiempo de tu reserva para recibir el regalo en tu aula.</p>
+      <p id="gift-description">Aprende a organizar tus métricas en Excel. Tienes una hora para confirmar el pago de <strong>Administra tu tienda de abarrotes</strong> y recibir el regalo en tu aula.</p>
       <div class="course-gift-time" id="gift-time" hidden>
         <span>Tiempo para confirmar tu pago</span>
         <strong data-gift-clock role="timer" aria-live="off"></strong>

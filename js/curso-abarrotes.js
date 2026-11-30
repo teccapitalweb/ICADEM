@@ -1,4 +1,4 @@
-import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=3';
+import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=4';
 
 const coursePath = '/api/cursos-individuales/administra-tu-tienda-de-abarrotes';
 const api = 'https://icadem-webhook-production.up.railway.app' + coursePath;
@@ -18,16 +18,10 @@ const device = /iPad|Tablet|Android(?!.*Mobile)/i.test(navigator.userAgent) ||
 const context = { visitaId: visitId, origen: origin, dispositivo: device };
 
 const offer = document.querySelector('#oferta');
-const offerSummary = document.querySelector('#offer-summary');
 const paymentMessage = document.querySelector('#payment-message');
-const payButton = document.querySelector('#pay');
+const paymentRetry = document.querySelector('#payment-retry');
 const checkoutContainer = document.querySelector('#stripe-checkout');
-const paymentTitle = document.querySelector('#offer-title');
-const paymentSecure = document.querySelector('#payment-secure');
-const paymentBack = document.querySelector('#payment-back');
 const paymentFinalAmount = document.querySelector('#payment-final-amount');
-const paymentSummaryStep = document.querySelector('#payment-step-summary');
-const paymentCheckoutStep = document.querySelector('#payment-step-checkout');
 const classroom = document.querySelector('#mi-curso');
 const content = document.querySelector('#classroom-content');
 let currentPrice = 599;
@@ -166,12 +160,12 @@ function loadStripe() {
 }
 for (const button of document.querySelectorAll('[data-offer]')) button.addEventListener('click', () => {
   if (offer.open) return;
-  showPaymentSummary();
+  resetPayment();
   offer.showModal();
   startTime('oferta');
-  refreshPrices();
+  openPaymentForm();
 });
-function showPaymentSummary() {
+function resetPayment() {
   paymentGeneration++;
   setGiftCheckout(null);
   pauseTime('checkout');
@@ -179,38 +173,26 @@ function showPaymentSummary() {
   checkout = null;
   checkoutContainer.replaceChildren();
   checkoutContainer.hidden = true;
-  paymentSecure.hidden = true;
-  offerSummary.hidden = false;
-  offer.classList.remove('is-checkout');
-  paymentTitle.textContent = 'Inscripción al curso';
-  paymentCheckoutStep.removeAttribute('aria-current');
-  paymentSummaryStep.setAttribute('aria-current', 'step');
   paymentMessage.textContent = '';
-  payButton.disabled = false;
-  payButton.textContent = 'Continuar al pago';
+  paymentRetry.hidden = true;
   offer.scrollTop = 0;
 }
 offer.addEventListener('close', () => {
   if (offer.open) return;
   pauseTime('oferta');
-  showPaymentSummary();
+  resetPayment();
 });
-paymentBack.addEventListener('click', () => {
-  showPaymentSummary();
-  startTime('oferta');
-  refreshPrices();
-  payButton.focus({ preventScroll: true });
-});
-payButton.addEventListener('click', async () => {
+paymentRetry.addEventListener('click', openPaymentForm);
+async function openPaymentForm() {
   const generation = ++paymentGeneration;
-  payButton.disabled = true;
-  payButton.textContent = 'Abriendo pago…';
-  paymentMessage.textContent = '';
+  const isCurrent = () => offer.open && generation === paymentGeneration;
+  const amountShown = currentPrice;
+  paymentFinalAmount.textContent = mxn(amountShown);
+  paymentRetry.hidden = true;
+  paymentMessage.textContent = 'Preparando el pago seguro con Stripe…';
   try {
-    // The customer must see and accept any change before Stripe is initialized.
-    const amountShown = currentPrice;
     const [stripe, { navegadorId, reservationKey }] = await Promise.all([loadStripe(), giftCheckoutData()]);
-    if (generation !== paymentGeneration) return;
+    if (!isCurrent()) return;
     if (checkoutAttempt?.price !== amountShown || checkoutAttempt?.reservationKey !== reservationKey) {
       checkoutAttempt = { id: crypto.randomUUID(), price: amountShown, reservationKey };
     }
@@ -218,38 +200,35 @@ payButton.addEventListener('click', async () => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...context, intento: checkoutAttempt.id, precio: amountShown, navegadorId }),
     });
-    if (generation !== paymentGeneration) return;
+    if (!isCurrent()) return;
+    if (!clientSecret) throw new Error('Stripe no devolvió un formulario de pago.');
     const instance = await stripe.initEmbeddedCheckout({ clientSecret });
-    if (generation !== paymentGeneration) {
+    if (!isCurrent()) {
       instance.destroy();
       return;
     }
     checkout = instance;
-    paymentTitle.textContent = 'Completa tu pago';
-    paymentFinalAmount.textContent = mxn(amountShown);
-    paymentSummaryStep.removeAttribute('aria-current');
-    paymentCheckoutStep.setAttribute('aria-current', 'step');
-    offer.classList.add('is-checkout');
-    paymentSecure.hidden = false;
     checkoutContainer.hidden = false;
-    offerSummary.hidden = true;
     setGiftCheckout(regaloReservado);
     checkout.mount(checkoutContainer);
-    offer.scrollTop = 0;
-    paymentBack.focus({ preventScroll: true });
+    paymentMessage.textContent = '';
     pauseTime('oferta');
     startTime('checkout');
   } catch (error) {
-    if (generation !== paymentGeneration) return;
-    showPaymentSummary();
+    if (!isCurrent()) return;
+    resetPayment();
+    paymentRetry.textContent = 'Reintentar';
     if (error.curso) {
       checkoutAttempt = null;
       setPrices(error.curso);
+      paymentFinalAmount.textContent = mxn(currentPrice);
+      paymentRetry.textContent = 'Continuar por ' + mxn(currentPrice) + ' MXN';
     }
     paymentMessage.textContent = error.curso ? error.message : 'No pudimos abrir Stripe. Revisa tu conexión y vuelve a intentar.';
-    payButton.focus({ preventScroll: true });
+    paymentRetry.hidden = false;
+    paymentRetry.focus({ preventScroll: true });
   }
-});
+}
 
 function notice(title, body, buttons = '') {
   content.innerHTML = '<h3></h3><p></p><div class="aula-actions">' + buttons + '</div>';

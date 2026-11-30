@@ -238,10 +238,6 @@
   --payment-navy: var(--ab-forest);
   box-shadow: 0 24px 85px color-mix(in srgb, var(--ab-forest) 35%, transparent);
 }
-.abarrotes-course .course-payment__course-icon { background: var(--ab-cream); }
-.abarrotes-course :is(.course-payment__steps li span, .course-payment__steps li:first-child::after) { border-color: var(--line); }
-.abarrotes-course .course-payment__steps li:first-child::after { background: var(--line); }
-.abarrotes-course .course-payment__steps li[aria-current="step"] span { border-color: var(--ab-green); }
 .abarrotes-course .course-payment__message { border-color: var(--ab-warm-line); border-inline-start: 3px solid var(--ab-coral); background: var(--ab-cream); color: var(--ab-forest); }
 .abarrotes-course .dialog-header { background: var(--ab-cream); }
 .abarrotes-course .aula-hero p { color: var(--ab-cream); }
