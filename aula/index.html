@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://icadem-webhook-production.up.railway.app" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=7">
-  <script type="module" src="/aula/aula.js?v=10"></script>
+  <link rel="stylesheet" href="/aula/aula.css?v=8">
+  <script type="module" src="/aula/aula.js?v=11"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -66,8 +66,11 @@
       <button class="access-dialog-close button button-outline" aria-label="Cerrar aviso"><svg class="icon" aria-hidden="true"><use href="#icon-cerrar"/></svg></button>
     </form>
     <h2 id="no-purchase-title">No encontramos un pago para este curso</h2>
-    <p id="no-purchase-message">El correo <strong id="no-purchase-email"></strong> no tiene una compra confirmada para este curso. Si pagaste con otro correo, úsalo para entrar.</p>
-    <button type="button" class="button" id="no-purchase-account" autofocus>Usar otro correo</button>
+    <p id="no-purchase-message"><span id="no-purchase-prefix"></span><strong id="no-purchase-email"></strong><span id="no-purchase-detail"></span></p>
+    <div class="access-dialog-actions">
+      <button type="button" class="button" id="no-purchase-account" autofocus>Usar otro correo</button>
+      <button type="button" class="button button-outline" id="no-purchase-retry">Comprobar acceso de nuevo</button>
+    </div>
     <p id="no-purchase-feedback" class="access-feedback" role="status" hidden></p>
     <a class="back-link" href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Necesito ayuda para entrar</a>
   </dialog>

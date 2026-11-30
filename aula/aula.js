@@ -569,8 +569,9 @@ function showAccess(title, description, mode = 'loading') {
   const canSignIn = Boolean(firebase) && ['sign-in', 'payment-pending', 'purchase-retry'].includes(mode);
   google.hidden = !canSignIn;
   returnToPurchase.hidden = !verificationEmail || !validPurchaseSession(purchaseSession);
-  retry.hidden = !['verify-email', 'no-purchase', 'unavailable', 'retry', 'payment-pending', 'purchase-retry'].includes(mode);
-  retry.textContent = mode === 'verify-email' ? 'Ya verifiqué mi correo' : mode === 'payment-pending' ? 'Comprobar pago' : 'Reintentar';
+  retry.hidden = !['verify-email', 'no-purchase', 'refunded', 'unavailable', 'retry', 'payment-pending', 'purchase-retry'].includes(mode);
+  retry.textContent = mode === 'verify-email' ? 'Ya verifiqué mi correo' : mode === 'payment-pending' ? 'Comprobar pago' :
+    ['no-purchase', 'refunded'].includes(mode) ? 'Comprobar acceso de nuevo' : 'Reintentar';
   verify.hidden = mode !== 'verify-email';
   chooseAccount.hidden = !auth?.currentUser;
 }
@@ -582,9 +583,20 @@ function showFeedback(message) {
   output.hidden = false;
 }
 
-function showNoPurchase(email) {
-  showAccess('Revisa tu correo de compra', 'Si ya pagaste, usa el correo que registraste al inscribirte.', 'no-purchase');
+function showNoPurchase(email, refunded) {
+  const title = refunded ? 'Pago reembolsado' : 'No encontramos un pago para este curso';
+  showAccess(
+    refunded ? title : 'Revisa tu correo de compra',
+    refunded ? 'El pago anterior fue reembolsado. Si hiciste otra compra, comprueba el acceso de nuevo.' :
+      'Si ya pagaste, usa el correo que registraste al inscribirte.',
+    refunded ? 'refunded' : 'no-purchase',
+  );
+  byId('no-purchase-title').textContent = title;
+  byId('no-purchase-prefix').textContent = refunded ? 'El pago del curso con el correo ' : 'El correo ';
   byId('no-purchase-email').textContent = email;
+  byId('no-purchase-detail').textContent = refunded ?
+    ' fue reembolsado y ya no da acceso al aula. Si hiciste otro pago, comprueba el acceso de nuevo.' :
+    ' no tiene una compra confirmada para este curso. Si pagaste con otro correo, úsalo para entrar.';
   byId('no-purchase-feedback').hidden = true;
   noPurchaseDialog.showModal();
 }
@@ -873,8 +885,8 @@ async function checkAccess(user) {
       showAccess('Verifica tu correo', 'Confirma tu correo para vincular la compra a esta cuenta.', 'verify-email');
     } else if (response.status === 202 && data.code === 'pago-pendiente') {
       showAccess('Pago en proceso', 'Estamos esperando la confirmación de tu pago. Puedes comprobarlo nuevamente en unos minutos.', 'payment-pending');
-    } else if (response.status === 403 && data.code === 'sin-compra') {
-      showNoPurchase(user.email || '');
+    } else if (response.status === 403 && ['sin-compra', 'compra-reembolsada'].includes(data.code)) {
+      showNoPurchase(user.email || '', data.code === 'compra-reembolsada');
     } else {
       showAccess('No pudimos comprobar tu inscripción', 'Espera un momento y vuelve a intentarlo.', 'retry');
     }
@@ -1013,9 +1025,10 @@ async function confirmPurchase(proof) {
     }
     if (data?.code === 'acceso-caducado') {
       checkoutNotice = ['Confirma tu correo de compra', 'Verifica el correo con el que pagaste para volver a entrar.', 'sign-in'];
-    } else if (data?.estado === 'expirado' || data?.estado === 'reembolsado') {
-      const title = data.estado === 'expirado' ? 'La sesión de pago venció' : 'Pago reembolsado';
-      checkoutNotice = [title, 'Entra con el correo de una compra confirmada de este curso.', 'sign-in'];
+    } else if (data?.estado === 'reembolsado') {
+      checkoutNotice = ['Pago reembolsado', 'Este pago fue reembolsado y ya no da acceso al aula. Si hiciste otro pago, verifica el correo de compra.', 'sign-in'];
+    } else if (data?.estado === 'expirado') {
+      checkoutNotice = ['La sesión de pago venció', 'Si hiciste otra compra, verifica el correo que usaste al pagar.', 'sign-in'];
     } else if (response.status === 403 || response.status === 404) {
       checkoutNotice = ['Confirma tu correo de compra', 'Verifica el correo que registraste al pagar.', 'sign-in'];
     } else {
@@ -1122,6 +1135,7 @@ if (!course) {
   google.addEventListener('click', () => verifyWithGoogle(google));
   chooseAccount.addEventListener('click', () => verifyWithGoogle(chooseAccount, true));
   noPurchaseAccount.addEventListener('click', () => verifyWithGoogle(noPurchaseAccount, true));
+  byId('no-purchase-retry').addEventListener('click', () => checkAccess(auth?.currentUser));
   retry.addEventListener('click', async () => {
     if (['payment-pending', 'purchase-retry'].includes(accessMode) || purchaseIdentity || !firebase) return connectCourse();
     if (accessMode === 'verify-email') await auth.currentUser?.reload().catch(() => {});
