@@ -1,6 +1,7 @@
 import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js?v=6';
 import { trackCourseActivity } from './curso-actividad.js';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
+import { checkoutProof, purchaseCheckoutId, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
 
 const { courseSlug = 'auxiliar-de-recursos-humanos', coursePrice = '650' } = document.documentElement.dataset;
 const courseApi = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/' + encodeURIComponent(courseSlug);
@@ -8,7 +9,7 @@ const stripeKey = 'pk_live_51TMAcSA7If2CqXs9NuKsM1cVT9n5agProkMR8HFiT6QTXzS0g9Pt
 let price = Number(coursePrice);
 
 const search = new URLSearchParams(location.search);
-const checkoutId = search.get('checkout');
+const checkoutId = purchaseCheckoutId(search.get('checkout'));
 const referrer = document.referrer && new URL(document.referrer);
 const source = search.get('utm_source') || (referrer && referrer.origin !== location.origin ? referrer.hostname : 'directo');
 const device = /iPad|Tablet|Android(?!.*Mobile)/i.test(navigator.userAgent) ||
@@ -31,7 +32,6 @@ let stripeRequest;
 let attempt;
 let opening;
 let checkout;
-let canStartPayment = !checkoutId;
 
 async function request(path, options) {
   const controller = new AbortController();
@@ -91,13 +91,17 @@ async function showCheckout() {
     if (!attempt || attempt.reservaVence !== reservaVence || attempt.price !== price) {
       attempt = { id: crypto.randomUUID(), reservaVence, price };
     }
-    const { clientSecret, regaloReservado } = await request('/checkout', {
+    const checkoutAttempt = attempt;
+    const { pruebaAula, pruebaAulaHash } = await checkoutProof(courseSlug, checkoutAttempt.id);
+    if (opening !== current || !payment.open) return;
+    const { clientSecret, regaloReservado, checkout: sessionId } = await request('/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         visitaId: visitId,
-        intento: attempt.id,
-        precio: attempt.price,
+        intento: checkoutAttempt.id,
+        precio: checkoutAttempt.price,
+        pruebaAulaHash,
         origen: source,
         dispositivo: device,
         ...(navegadorId ? { navegadorId } : {}),
@@ -105,6 +109,7 @@ async function showCheckout() {
     });
     if (opening !== current || !payment.open) return;
     if (!clientSecret) throw new Error('Missing Checkout client secret');
+    rememberPurchaseProof(courseSlug, sessionId, pruebaAula);
     const instance = await stripe.initEmbeddedCheckout({ clientSecret });
     if (opening !== current || !payment.open) {
       instance.destroy();
@@ -137,11 +142,6 @@ async function showCheckout() {
 
 for (const button of document.querySelectorAll('[data-rh-buy]')) {
   button.addEventListener('click', event => {
-    if (!canStartPayment) {
-      event.preventDefault();
-      result.scrollIntoView({ block: 'center' });
-      return;
-    }
     if (typeof payment.showModal !== 'function') return;
     event.preventDefault();
     if (!payment.open) {
@@ -162,42 +162,6 @@ payment.addEventListener('close', () => {
   setRhGiftCheckout();
   mount.hidden = true;
 });
-
-const states = {
-  pagado: 'Pago confirmado. Tu inscripción quedó registrada con el correo que ingresaste en Stripe.',
-  pendiente: 'Tu pago sigue pendiente de confirmación. Puedes volver a consultar el estado recargando esta página.',
-  expirado: 'La sesión de pago venció. Selecciona «Inscribirme» para iniciar otra.',
-  reembolsado: 'El pago de esta inscripción se reembolsó.',
-};
-
-async function checkPayment() {
-  result.hidden = false;
-  result.textContent = 'Estamos verificando tu pago con Stripe…';
-  try {
-    const params = new URLSearchParams({ checkout: checkoutId });
-    const { estado } = await request('/inscripcion?' + params, { cache: 'no-store' });
-    canStartPayment = estado === 'expirado' || estado === 'reembolsado';
-    result.toggleAttribute('data-confirmed', estado === 'pagado');
-    const message = document.createElement('p');
-    message.textContent = states[estado] || 'El estado del pago aún no está disponible.';
-    result.replaceChildren(message);
-    if (estado === 'pagado' && aula) {
-      const link = document.createElement('a');
-      const destination = new URL(aula.href);
-      destination.searchParams.set('checkout', checkoutId);
-      link.href = destination.href;
-      link.className = 'button rh-buy-button';
-      link.textContent = 'Entrar a mi aula';
-      link.addEventListener('click', () => activity.start('yaPague'));
-      result.append(link);
-    }
-  } catch (error) {
-    canStartPayment = error.status === 404;
-    result.textContent = canStartPayment
-      ? 'La sesión de pago no está disponible. Selecciona «Inscribirme» para abrir el formulario.'
-      : 'No pudimos verificar el pago. Recarga esta página para consultar su estado.';
-  }
-}
 
 function applyOffer(offer) {
   if (!Number.isSafeInteger(offer?.precioLanzamiento) || offer.precioLanzamiento <= 0) return false;
@@ -234,4 +198,11 @@ if (promo) {
   promo.addEventListener('playing', () => activity.start('video'));
   for (const event of ['pause', 'ended', 'waiting', 'error']) promo.addEventListener(event, () => activity.stop('video'));
 }
-if (checkoutId) checkPayment();
+if (checkoutId && aula) {
+  result.hidden = false;
+  result.textContent = 'Abriendo el aula para comprobar tu pago…';
+  const destination = new URL(aula.href);
+  destination.searchParams.set('checkout', checkoutId);
+  activity.start('yaPague');
+  location.replace(destination.href);
+}

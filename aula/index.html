@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/aula/aula.css?v=6">
-  <script type="module" src="/aula/aula.js?v=8"></script>
+  <script type="module" src="/aula/aula.js?v=9"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -43,13 +43,14 @@
         </a>
         <div class="access-course" data-course-title hidden></div>
         <h1 id="access-title">Abriendo el aula</h1>
-        <p class="access-description" id="access-description" role="status">Verificamos si ya iniciaste sesión.</p>
+        <p class="access-description" id="access-description" role="status">Preparando el acceso a tu curso.</p>
         <div class="access-actions" id="access-actions" hidden>
           <button type="button" class="button button-google" id="google" hidden>Continuar con Google</button>
-          <a class="button button-outline" id="email-login" hidden>Entrar con mi cuenta ICADEM</a>
           <button type="button" class="button" id="retry" hidden>Comprobar acceso</button>
           <button type="button" class="button button-outline" id="verify" hidden>Enviar correo de verificación</button>
           <button type="button" class="button button-link" data-sign-out hidden>Cambiar de cuenta</button>
+          <button type="button" class="button button-outline" id="return-to-purchase" hidden>Volver a mi curso</button>
+          <a class="button button-link" href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Necesito ayuda para entrar</a>
         </div>
         <p id="access-feedback" class="access-feedback" role="status" hidden></p>
         <a class="back-link" data-landing href="/">Volver a ICADEM</a>
@@ -225,6 +226,7 @@
                 <span class="certificate-icon"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg></span>
                 <div><h2 id="certificate-heading" tabindex="-1">Solicitar mi certificado</h2><p id="certificate-description">Escribe tu nombre tal como debe aparecer en el certificado.</p></div>
               </header>
+              <button type="button" class="button button-outline" id="certificate-verify-purchase" hidden>Verificar correo de compra</button>
               <form id="certificate-form" class="certificate-form">
                 <fieldset id="certificate-fields" class="certificate-fields">
                   <legend class="sr-only">Datos de tu certificado</legend>
