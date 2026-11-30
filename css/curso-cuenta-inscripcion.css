@@ -8,19 +8,6 @@
   --enrollment-border: var(--ab-warm-line);
 }
 
-.rh-course {
-  --enrollment-card: var(--white);
-  --enrollment-ink: var(--rh-deep);
-  --enrollment-tile: var(--rh-pastel);
-  --enrollment-number: var(--rh-deep);
-  --enrollment-unit: var(--rh-deep);
-  --enrollment-dot: var(--rh-coral);
-  --enrollment-border: var(--line);
-  --gift-banner-bg: var(--rh-pastel);
-  --gift-banner-ink: var(--rh-deep);
-  --gift-banner-clock: var(--rh-deep);
-}
-
 .curso-contable {
   --enrollment-card: var(--contable-marfil);
   --enrollment-ink: var(--contable-borgona);
