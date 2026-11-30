@@ -1,4 +1,16 @@
 const courses = {
+  'administra-tu-tienda-de-abarrotes': {
+    name: 'Administra tu tienda de abarrotes',
+    instructor: 'L.C. Fayne Cristel Gómez Barrios',
+    cover: '/assets/curso-abarrotes/portada-abarrotes.jpg',
+    modules: [
+      'Diagnóstico y estructura del negocio',
+      'Control de inventarios y proveedores',
+      'Finanzas y rentabilidad del negocio',
+      'Estrategias de ventas y marketing local',
+      'Digitalización y crecimiento del negocio',
+    ],
+  },
   'auxiliar-de-recursos-humanos': {
     name: 'Auxiliar de Recursos Humanos',
     instructor: 'Mtra. Marilyn de los Ángeles Cabrera Rodríguez',
@@ -56,6 +68,106 @@ let request;
 let gift;
 let giftKind;
 let giftRequest;
+let mediaRequest;
+let materialRequest;
+
+function clearMedia() {
+  mediaRequest?.abort();
+  mediaRequest = undefined;
+  const player = byId('course-player');
+  const video = player.querySelector('video');
+  if (video) {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }
+  player.replaceChildren();
+  player.hidden = true;
+}
+
+async function openMedia(user, resource, kind, button) {
+  if (kind === 'clase') clearMedia();
+  else materialRequest?.abort();
+  const controller = new AbortController();
+  if (kind === 'clase') mediaRequest = controller;
+  else materialRequest = controller;
+  const timeout = setTimeout(() => controller.abort('timeout'), 15000);
+  const revision = attempt;
+  const output = byId(kind === 'clase' ? 'course-player' : 'material-result');
+  output.hidden = false;
+  output.textContent = kind === 'clase' ? 'Preparando la clase…' : 'Preparando el archivo…';
+  button.disabled = true;
+  try {
+    const token = await user.getIdToken();
+    const response = await fetch(api + slug + '/aula/' + kind + '/' + encodeURIComponent(resource.id), {
+      headers: { Authorization: 'Bearer ' + token }, signal: controller.signal, cache: 'no-store',
+    });
+    if (!response.ok) throw Error('Recurso no disponible');
+    const data = await response.json();
+    if (controller.signal.aborted || revision !== attempt) return;
+    const file = new URL(data.url);
+    if (file.protocol !== 'https:' || file.port || file.username || file.password || !giftHosts.has(file.hostname)) throw Error('Origen no válido');
+    if (kind === 'clase') {
+      if (data.tipo !== 'video/mp4') throw Error('Formato no válido');
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.setAttribute('aria-label', resource.titulo);
+      video.addEventListener('error', () => {
+        if (video.isConnected) output.textContent = 'No pudimos reproducir esta clase. Selecciónala para volver a intentar.';
+      });
+      video.src = file.href;
+      output.replaceChildren(video);
+      output.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    const link = document.createElement('a');
+    link.className = 'button';
+    link.href = file.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Descargar ' + resource.titulo;
+    output.replaceChildren(link);
+    link.focus();
+  } catch {
+    if ((!controller.signal.aborted || controller.signal.reason === 'timeout') && revision === attempt) {
+      output.textContent = 'No pudimos abrir este recurso. Intenta de nuevo.';
+    }
+  } finally {
+    clearTimeout(timeout);
+    button.disabled = false;
+  }
+}
+
+function renderMedia(data, user) {
+  const hasClasses = data.clases.length > 0;
+  byId('class-placeholder').hidden = hasClasses;
+  if (hasClasses) {
+    const player = byId('course-player');
+    player.hidden = false;
+    player.textContent = 'Selecciona una clase del temario para reproducirla.';
+  }
+  function rows(resources, kind) {
+    return resources.map((resource, index) => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.className = 'media-row';
+      button.type = 'button';
+      button.textContent = kind === 'clase' && course.modules[index]
+        ? resource.titulo + ' · ' + course.modules[index] : resource.titulo;
+      button.addEventListener('click', () => openMedia(user, resource, kind, button));
+      row.append(button);
+      return row;
+    });
+  }
+  if (hasClasses) byId('module-list').replaceChildren(...rows(data.clases, 'clase'));
+  byId('materials-placeholder').hidden = data.materiales.length > 0;
+  byId('material-list').replaceChildren(...rows(data.materiales, 'material'));
+  byId('classroom-welcome').textContent = hasClasses
+    ? 'Consulta las grabaciones y los archivos de tu curso en las secciones del aula.'
+    : 'Tu lugar está reservado. Aquí aparecerán las clases y los materiales cuando se publiquen.';
+}
 
 function selectedTab() {
   const key = location.hash.slice(1);
@@ -67,6 +179,7 @@ function updateLoginLink() {
   const target = new URL('/aula/', location.origin);
   target.searchParams.set('curso', slug);
   if (checkoutId) target.searchParams.set('checkout', checkoutId);
+  if (url.searchParams.has('visitaId')) target.searchParams.set('visitaId', url.searchParams.get('visitaId'));
   const tab = selectedTab();
   target.hash = tab === 'regalo' ? 'inicio' : tab;
   emailLogin.href = '/vip-auth.html?' + new URLSearchParams({ redirect: target.pathname + target.search + target.hash });
@@ -102,6 +215,7 @@ function toggleAccount(open) {
 function updateView(focus = false) {
   if (classroom.hidden) return;
   const tab = selectedTab();
+  if (tab !== 'clases') byId('course-player').querySelector('video')?.pause();
   if (tab !== 'regalo' && !byId('regalo').hidden) clearGiftResult(giftPrompt());
   toggleAccount(false);
   byId('topbar-title').textContent = tabs[tab];
@@ -264,6 +378,12 @@ function openClassroom(user) {
 async function checkAccess(user) {
   const revision = ++attempt;
   request?.abort();
+  materialRequest?.abort();
+  clearMedia();
+  byId('material-list').replaceChildren();
+  byId('material-result').replaceChildren();
+  byId('material-result').hidden = true;
+  for (const button of byId('module-list').querySelectorAll('button')) button.disabled = true;
   clearGiftResult();
   gift = null;
   giftEntry.hidden = true;
@@ -284,6 +404,7 @@ async function checkAccess(user) {
     if (revision !== attempt) return;
     const endpoint = new URL(api + slug + '/aula');
     if (checkoutId) endpoint.searchParams.set('checkout', checkoutId);
+    if (url.searchParams.has('visitaId')) endpoint.searchParams.set('visitaId', url.searchParams.get('visitaId'));
     const headers = { Authorization: 'Bearer ' + token };
     const response = await fetch(endpoint, {
       headers,
@@ -293,6 +414,7 @@ async function checkAccess(user) {
     const data = await response.json();
     if (revision !== attempt) return;
     if (response.ok && typeof data.curso === 'string' && Array.isArray(data.clases) && Array.isArray(data.materiales)) {
+      renderMedia(data, user);
       displayGift(data, user);
       openClassroom(user);
       if (data.regaloPendiente === true && !gift) {

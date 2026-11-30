@@ -116,6 +116,11 @@ button:disabled { opacity: .65; cursor: wait; }
 .player-placeholder > .icon { width: 37px; height: 37px; margin-bottom: 3px; color: #a5c7e2; }
 .player-placeholder strong { font-size: clamp(1rem, 2vw, 1.23rem); }
 .player-placeholder p { max-width: 32ch; color: #d3e3f1; font-size: .88rem; }
+.course-player { aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius); background: var(--navy-deep); color: white; text-align: center; }
+.course-player video { display: block; width: 100%; height: 100%; background: #000; }
+.course-materials { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
+.media-row { width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid #cddceb; border-radius: 10px; background: #fff; color: var(--navy-deep); text-align: left; font: inherit; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.media-row:hover, .media-row:focus-visible { border-color: #2563eb; background: #f0f7ff; }
 .program, .empty-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
 .program { overflow: hidden; }
 .program-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 17px; }

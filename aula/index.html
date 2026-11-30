@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=2">
-  <script type="module" src="/aula/aula.js?v=3"></script>
+  <link rel="stylesheet" href="/aula/aula.css?v=3">
+  <script type="module" src="/aula/aula.js?v=4"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -51,6 +51,7 @@
         <div class="access-options" id="course-options" hidden>
           <a href="?curso=auxiliar-de-recursos-humanos">Auxiliar de Recursos Humanos</a>
           <a href="?curso=practico-de-auxiliar-contable">Práctico de Auxiliar Contable</a>
+          <a href="?curso=administra-tu-tienda-de-abarrotes">Administra tu tienda de abarrotes</a>
         </div>
         <noscript><p>Activa JavaScript para iniciar sesión y acceder a tu curso.</p></noscript>
       </div>
@@ -106,7 +107,7 @@
           <section class="start" aria-labelledby="start-title">
             <div class="start-copy">
               <h2 id="start-title">Contenido en preparación</h2>
-              <p>Tu lugar está reservado. Las clases y materiales aparecerán en este espacio cuando se publiquen.</p>
+              <p id="classroom-welcome">Tu lugar está reservado. Las clases y materiales aparecerán en este espacio cuando se publiquen.</p>
             </div>
             <a class="button" href="#clases">Ver clases</a>
           </section>
@@ -128,11 +129,12 @@
           <h1 class="view-title" id="classes-title" tabindex="-1">Clases</h1>
           <p class="view-description">Grabaciones y temario de tu curso.</p>
           <div class="class-layout">
-            <div class="player-placeholder">
+            <div class="player-placeholder" id="class-placeholder">
               <svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg>
               <strong>Clases en preparación</strong>
               <p>Las grabaciones aparecerán aquí cuando estén disponibles.</p>
             </div>
+            <div class="course-player" id="course-player" aria-live="polite" hidden></div>
             <section class="program" aria-labelledby="program-title">
               <div class="program-head"><h2 id="program-title">Temario</h2><span>5 módulos</span></div>
               <ol id="module-list"></ol>
@@ -143,10 +145,12 @@
         <section id="materiales" class="course-view" aria-labelledby="materials-title" hidden>
           <h1 class="view-title" id="materials-title" tabindex="-1">Materiales</h1>
           <p class="view-description">Guías y archivos complementarios del curso.</p>
-          <article class="empty-card">
+          <article class="empty-card" id="materials-placeholder">
             <svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg>
             <div><h2>Aún no hay archivos publicados</h2><p>Podrás consultar los materiales desde aquí cuando se agreguen al aula.</p></div>
           </article>
+          <ul class="course-materials" id="material-list"></ul>
+          <div id="material-result" aria-live="polite" hidden></div>
         </section>
 
         <section id="certificado" class="course-view" aria-labelledby="cert-title" hidden>
