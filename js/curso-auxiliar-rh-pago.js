@@ -1,4 +1,4 @@
-import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js?v=4';
+import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js?v=5';
 
 const { courseSlug = 'auxiliar-de-recursos-humanos', coursePrice = '650' } = document.documentElement.dataset;
 const courseApi = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/' + encodeURIComponent(courseSlug);

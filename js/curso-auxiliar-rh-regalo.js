@@ -15,6 +15,7 @@ const maxDuration = 60 * 60 * 1000;
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const clocks = document.querySelectorAll('[data-rh-gift-clock]');
 const windows = document.querySelectorAll('[data-rh-gift-window]');
+const banner = document.querySelector('[data-rh-gift-banner]');
 const checkoutNote = document.querySelector('[data-rh-checkout-gift]');
 const claim = dialog?.querySelector('[data-rh-gift-claim]');
 const description = dialog?.querySelector('[data-rh-gift-description]');
@@ -48,7 +49,8 @@ function update() {
   const milliseconds = remaining();
   const seconds = Math.ceil(milliseconds / 1000);
   const accepted = seconds > 0 && acceptance.matches(reservation?.expires);
-  for (const item of windows) item.hidden = !seconds || (!dialog.contains(item) && !accepted);
+  for (const item of windows) item.hidden = !seconds;
+  if (banner) banner.hidden = !accepted || dialog.open || returningFromCheckout();
   const time = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
     .map(part => String(part).padStart(2, '0')).join(':');
   for (const clock of clocks) clock.textContent = time;
@@ -125,6 +127,7 @@ function showOnArrival() {
 
 if (dialog) {
   document.querySelector('[data-rh-gift-open]').addEventListener('click', () => openGift());
+  dialog.addEventListener('close', update);
   claim.addEventListener('click', () => {
     if (!remaining()) return;
     acceptance.save(reservation.expires);

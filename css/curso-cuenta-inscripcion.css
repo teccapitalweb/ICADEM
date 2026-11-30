@@ -1,0 +1,174 @@
+.abarrotes-course {
+  --enrollment-card: var(--ab-cream);
+  --enrollment-ink: var(--ab-forest);
+  --enrollment-tile: var(--ab-forest);
+  --enrollment-number: var(--ab-orange);
+  --enrollment-unit: var(--ab-cream);
+  --enrollment-dot: var(--ab-coral);
+  --enrollment-border: var(--ab-warm-line);
+}
+
+.rh-course {
+  --enrollment-card: var(--white);
+  --enrollment-ink: var(--rh-deep);
+  --enrollment-tile: var(--rh-pastel);
+  --enrollment-number: var(--rh-deep);
+  --enrollment-unit: var(--rh-deep);
+  --enrollment-dot: var(--rh-coral);
+  --enrollment-border: var(--line);
+  --gift-banner-bg: var(--rh-pastel);
+  --gift-banner-ink: var(--rh-deep);
+  --gift-banner-clock: var(--rh-deep);
+}
+
+.curso-contable {
+  --enrollment-card: var(--contable-marfil);
+  --enrollment-ink: var(--contable-borgona);
+  --enrollment-tile: var(--contable-borgona);
+  --enrollment-number: var(--contable-champan);
+  --enrollment-unit: var(--contable-marfil);
+  --enrollment-dot: var(--contable-coral);
+  --enrollment-border: var(--contable-dark-line);
+  --gift-banner-bg: var(--contable-borgona);
+  --gift-banner-ink: var(--white);
+  --gift-banner-clock: var(--contable-champan);
+}
+
+.enrollment-countdown[hidden],
+.enrollment-countdown [hidden],
+.rh-gift-banner[hidden] {
+  display: none;
+}
+
+.enrollment-countdown {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 .85rem;
+  padding: .62rem .75rem;
+  border: 1px solid var(--enrollment-border);
+  border-radius: .92rem;
+  background: var(--enrollment-card);
+  color: var(--enrollment-ink);
+  box-shadow: 0 7px 22px color-mix(in srgb, var(--enrollment-ink) 12%, transparent);
+}
+
+.enrollment-countdown--checkout {
+  margin-inline: auto;
+}
+
+.enrollment-countdown__active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .7rem;
+}
+
+.enrollment-countdown__label,
+.enrollment-countdown__expired {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.enrollment-countdown__label {
+  position: relative;
+  padding-inline-start: 1rem;
+  text-align: start;
+}
+
+.enrollment-countdown__label::before {
+  position: absolute;
+  inset-inline-start: 0;
+  top: .33em;
+  width: .48rem;
+  height: .48rem;
+  border-radius: 50%;
+  background: var(--enrollment-dot);
+  content: "";
+}
+
+.enrollment-countdown__label strong {
+  font-weight: 850;
+}
+
+.enrollment-countdown__units {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .28rem;
+}
+
+.enrollment-countdown__units > span {
+  display: grid;
+  min-width: 2.75rem;
+  justify-items: center;
+  gap: .16rem;
+  padding: .34rem .28rem;
+  border-radius: .49rem;
+  background: var(--enrollment-tile);
+  color: var(--enrollment-number);
+  line-height: 1;
+}
+
+.enrollment-countdown__units b {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.enrollment-countdown__units small {
+  color: var(--enrollment-unit);
+  font-size: .68rem;
+  font-weight: 750;
+}
+
+.rh-gift-banner {
+  border-bottom: 1px solid var(--enrollment-border);
+  background: var(--gift-banner-bg);
+  color: var(--gift-banner-ink);
+}
+
+.rh-gift-banner__inner {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem .85rem;
+  padding-block: .4rem;
+}
+
+.rh-gift-banner p {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.35;
+}
+
+.rh-gift-banner p b {
+  color: var(--gift-banner-clock);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rh-gift-banner .button {
+  min-height: 2.1rem;
+  flex: 0 0 auto;
+  padding: .32rem .62rem;
+  font-size: .83rem;
+}
+
+@media (max-width: 45rem) {
+  .hero .enrollment-countdown { margin-inline: auto; }
+}
+
+@media (max-width: 30rem) {
+  .enrollment-countdown { padding: .5rem .57rem; }
+  .enrollment-countdown__active { gap: .45rem; }
+  .enrollment-countdown__label { padding-inline-start: .69rem; }
+  .enrollment-countdown__label,
+  .enrollment-countdown__expired { font-size: .81rem; }
+  .enrollment-countdown__label::before { width: .4rem; height: .4rem; }
+  .enrollment-countdown__units > span { min-width: 2.25rem; padding-inline: .15rem; }
+  .enrollment-countdown__units b { font-size: 1.05rem; }
+  .enrollment-countdown__units small { font-size: .62rem; }
+  .rh-gift-banner__inner { gap: .4rem .55rem; }
+  .rh-gift-banner p { font-size: .76rem; }
+}
