@@ -915,16 +915,24 @@ function destinoSeguro(isAdmin) {
     try {
       const parsed = new URL(requested, window.location.origin);
       if (parsed.origin === window.location.origin && !parsed.username && !parsed.password && parsed.pathname === '/aula/') {
-        const courses = ['auxiliar-de-recursos-humanos', 'practico-de-auxiliar-contable'];
+        const courses = ['administra-tu-tienda-de-abarrotes', 'auxiliar-de-recursos-humanos', 'practico-de-auxiliar-contable'];
         const course = parsed.searchParams.get('curso');
         const checkout = parsed.searchParams.get('checkout');
-        const validParams = [...parsed.searchParams.keys()].every(key => key === 'curso' || key === 'checkout');
+        const visit = parsed.searchParams.get('visitaId');
+        const validParams = [...parsed.searchParams.keys()].every(key => ['curso', 'checkout', 'visitaId'].includes(key));
         if (courses.includes(course) && validParams && parsed.searchParams.getAll('curso').length === 1 &&
-            parsed.searchParams.getAll('checkout').length <= 1 &&
+            parsed.searchParams.getAll('checkout').length <= 1 && parsed.searchParams.getAll('visitaId').length <= 1 &&
+            (visit === null || /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(visit)) &&
             (checkout === null || /^cs_(test|live)_[a-zA-Z0-9]{10,150}$/.test(checkout)) &&
             ['', '#inicio', '#clases', '#materiales', '#certificado'].includes(parsed.hash)) {
           return parsed.pathname + parsed.search + parsed.hash;
         }
+      }
+      if (isAdmin && parsed.origin === window.location.origin && !parsed.username && !parsed.password &&
+          parsed.pathname === '/vip-admin.html' && !parsed.search && parsed.hash.split('?')[0] === '#cursos-individuales') {
+        const tab = new URLSearchParams(parsed.hash.split('?')[1]).get('tab');
+        const allowed = ['resumen', 'inscripciones', 'visitas', 'video', 'pagos', 'precios'];
+        return 'vip-admin.html#cursos-individuales' + (allowed.includes(tab) ? '?tab=' + tab : '');
       }
       const profileId = parsed.searchParams.get('profesional');
       const profileIntent = ['#directorio-perfil','#directorio-actividad','#directorio-red'].includes(parsed.hash) || parsed.searchParams.has('profesional');

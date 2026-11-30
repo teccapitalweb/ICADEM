@@ -1,4 +1,5 @@
 import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=5';
+import { trackCourseActivity } from './curso-actividad.js';
 
 const coursePath = '/api/cursos-individuales/administra-tu-tienda-de-abarrotes';
 const api = 'https://icadem-webhook-production.up.railway.app' + coursePath;
@@ -27,46 +28,7 @@ let paymentGeneration = 0;
 let stripePromise;
 let priceRequest;
 
-const times = new Map();
-function flush(event) {
-  const clock = times.get(event);
-  if (!clock) return;
-  const seconds = Math.min(14400, Math.floor((clock.elapsed + (clock.start ? performance.now() - clock.start : 0)) / 1000));
-  if (seconds === clock.sent) return;
-  clock.sent = seconds;
-  fetch(api + '/actividad', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-    body: JSON.stringify({ ...context, evento: event, segundos: seconds }),
-  }).then(response => {
-    if (!response.ok && clock.sent === seconds) clock.sent = null;
-  }).catch(() => { if (clock.sent === seconds) clock.sent = null; });
-}
-function startTime(event) {
-  if (!times.has(event)) times.set(event, { elapsed: 0, active: true });
-  const clock = times.get(event);
-  clock.active = true;
-  if (!document.hidden && !clock.start) clock.start = performance.now();
-  flush(event);
-}
-function pauseTime(event, active = false) {
-  const clock = times.get(event);
-  if (!clock) return;
-  if (clock.start) clock.elapsed += performance.now() - clock.start;
-  clock.start = null;
-  clock.active = active;
-  flush(event);
-}
-startTime('visita');
-document.addEventListener('visibilitychange', () => {
-  for (const [event, clock] of times) {
-    if (!clock.active) continue;
-    if (document.hidden) pauseTime(event, true);
-    else startTime(event);
-  }
-});
-window.addEventListener('pagehide', () => {
-  for (const event of times.keys()) flush(event);
-});
+const { start: startTime, stop: pauseTime } = trackCourseActivity(api, context);
 
 function setPrices(course) {
   if (!Number.isInteger(course?.precioNormal) || !Number.isInteger(course?.precioLanzamiento)) return;

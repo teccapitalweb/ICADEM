@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://www.icademx.com/curso-practico-de-auxiliar-contable.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Práctico de Auxiliar Contable | ICADEM">
-  <meta property="og:description" content="Cinco módulos de práctica contable con la C.P. Daniela Patricia Correa Vázquez. Inscripciones por $599 MXN.">
+  <meta property="og:description" content="Cinco módulos de práctica contable con la C.P. Daniela Patricia Correa Vázquez.">
   <meta property="og:url" content="https://www.icademx.com/curso-practico-de-auxiliar-contable.html">
   <meta property="og:image" content="https://www.icademx.com/assets/curso-practico-de-auxiliar-contable/portada-video.webp">
   <link rel="icon" href="/assets/logo/icadem-professional-mark-2026.png">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
-  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=9"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=10"></script>
   <script type="module" src="/js/curso-cuenta-inscripcion.js?v=1"></script>
 </head>
 <body class="curso-contable">
@@ -95,7 +95,8 @@
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Ejercicios de conciliación, nómina y estados financieros</li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Aula virtual al confirmarse el pago</li>
           </ul>
-          <p class="rh-hero-price"><strong>$599 <span>MXN</span></strong><span>Pago único</span></p>
+          <p class="rh-price-before" data-course-before hidden>Antes: <s><span data-course-normal></span> MXN</s></p>
+          <p class="rh-hero-price"><strong><b data-course-current>$599</b> <span>MXN</span></strong><span data-course-saving>Pago único</span></p>
           <div class="hero-actions">
             <a class="button button-primary" href="#informes" data-rh-buy>Inscribirme</a>
             <button class="button button-quiet rh-gift-trigger" type="button" data-rh-gift-open aria-haspopup="dialog" aria-controls="regalo-curso">Ver el curso de regalo</button>
@@ -300,7 +301,7 @@
               <span>2</span>
             </div>
             <div class="rh-step-content">
-              <h3>Paga $599 MXN en Stripe</h3>
+              <h3>Paga <span data-course-current>$599</span> MXN en Stripe</h3>
               <p>Realiza un pago único con tarjeta de crédito o débito en el formulario seguro de Stripe.</p>
             </div>
           </li>
@@ -381,7 +382,7 @@
           </details>
           <details name="preguntas-contable">
             <summary>¿Cuánto cuesta y cómo me inscribo?<span class="rh-faq-mark" aria-hidden="true"></span></summary>
-            <p>El costo total es de $599 MXN en un solo pago. Selecciona «Inscribirme», completa tu correo y realiza el pago en Stripe.</p>
+            <p>El costo total es de <span data-course-current>$599</span> MXN en un solo pago. Selecciona «Inscribirme», completa tu correo y realiza el pago en Stripe.</p>
           </details>
         </div>
       </div>
@@ -423,8 +424,9 @@
           <h2 id="titulo-informes">Prepárate como auxiliar contable</h2>
           <p class="course-enrollment-mode">Aula disponible al confirmar tu pago</p>
           <div class="course-enrollment-price">
-            <p><strong>$599 <span>MXN</span></strong></p>
-            <p class="course-enrollment-once">Pago único</p>
+            <p class="rh-price-before" data-course-before hidden>Antes: <s><span data-course-normal></span> MXN</s></p>
+            <p><strong><b data-course-current>$599</b> <span>MXN</span></strong></p>
+            <p class="course-enrollment-once" data-course-saving="checkout">Pago único</p>
           </div>
           <ul class="course-enrollment-benefits" role="list">
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>5 módulos con casos prácticos</span></li>
@@ -462,13 +464,13 @@
   </footer>
 
   <aside class="rh-mobile-buy" aria-label="Inscripción al curso">
-    <p><strong>$599 MXN</strong><span>Pago único</span></p>
+    <p><strong><b data-course-current>$599</b> MXN</strong><span>Pago único</span></p>
     <a class="button rh-buy-button" href="#informes" data-rh-buy>Inscribirme</a>
   </aside>
 
   <dialog id="rh-payment" class="rh-payment" aria-labelledby="rh-payment-title">
     <div class="rh-payment-head">
-      <div><h2 id="rh-payment-title">Inscripción al curso</h2><p>Práctico de Auxiliar Contable · $599 MXN</p></div>
+      <div><h2 id="rh-payment-title">Inscripción al curso</h2><p>Práctico de Auxiliar Contable · <span data-course-current>$599</span> MXN</p></div>
       <form method="dialog"><button type="submit" class="rh-payment-close" aria-label="Cerrar pago" autofocus>×</button></form>
     </div>
     <div class="rh-payment-body">
