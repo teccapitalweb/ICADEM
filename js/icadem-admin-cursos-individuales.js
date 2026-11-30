@@ -1,6 +1,14 @@
 (function () {
   const tabs = [['resumen', 'Resumen'], ['inscripciones', 'Inscripciones'], ['visitas', 'Visitas'],
     ['video', 'Video'], ['pagos', 'Pagos'], ['precios', 'Precios']];
+  const courses = [
+    { slug: 'administra-tu-tienda-de-abarrotes', nombre: 'Administra tu tienda de abarrotes' },
+    { slug: 'auxiliar-de-recursos-humanos', nombre: 'Auxiliar de Recursos Humanos' },
+    { slug: 'practico-de-auxiliar-contable', nombre: 'Curso práctico de Auxiliar Contable' },
+  ];
+  const fields = ['checkouts', 'pagos', 'pendientes', 'noCompletados', 'ingreso'];
+  const groups = ['totales', 'tiempos', 'identificados', 'dispositivos'];
+  const paymentStates = { pagado: 'Confirmado', pendiente: 'Pendiente', expirado: 'Vencido', fallido: 'Fallido', reembolsado: 'Reembolsado' };
   const labels = { telefono: 'Teléfono', computadora: 'Computadora', tableta: 'Tableta', desconocido: 'Sin dato' };
   const colors = ['#1c56cf', '#527edb', '#087c70', '#8c9bb3'];
   const currency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 });
@@ -10,7 +18,7 @@
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const count = value => integer.format(Number(value) || 0);
   const amount = cents => currency.format((Number(cents) || 0) / 100);
-  const when = value => value && !isNaN(new Date(value)) ? datetime.format(new Date(value)) : '—';
+  const when = value => value && Number.isFinite(Date.parse(value)) ? datetime.format(new Date(value)) : '—';
   const source = value => value === 'directo' ? 'Página directa' : value || 'Sin dato';
   const duration = value => {
     const seconds = Math.max(0, Math.floor(value || 0));
@@ -21,8 +29,40 @@
   const event = (data, key, title) => {
     const known = data.identificados[key] || 0;
     return metric(title, count(data.totales[key]), count(known) + ' identificadas · ' +
-      count(data.totales[key] - known) + ' anónimas · ' + duration(data.tiempos[key]));
+      count(Math.max(0, (data.totales[key] || 0) - known)) + ' anónimas · ' + duration(data.tiempos[key]));
   };
+
+  function addCounts(target, values = {}) {
+    for (const [key, value] of Object.entries(values)) {
+      target[key] = (target[key] || 0) + (Number(value) || 0);
+    }
+  }
+
+  function combineReports(reports) {
+    const combined = {
+      ...Object.fromEntries(fields.map(key => [key, 0])),
+      ...Object.fromEntries(groups.map(key => [key, Object.create(null)])),
+      dias: Object.create(null), inscripciones: [], movimientos: [], origenes: [], truncado: false,
+    };
+    const origins = new Set();
+    for (const { course, data } of reports) {
+      addCounts(combined, Object.fromEntries(fields.map(key => [key, data[key]])));
+      for (const key of groups) addCounts(combined[key], data[key]);
+      for (const [date, counts] of Object.entries(data.dias || {})) {
+        if (Number.isFinite(Date.parse(date + 'T00:00:00Z'))) {
+          addCounts(combined.dias[date] ||= Object.create(null), counts);
+        }
+      }
+      for (const row of data.inscripciones || []) combined.inscripciones.push({ ...row, curso: course.nombre });
+      for (const row of data.movimientos || data.inscripciones || []) combined.movimientos.push({ ...row, curso: course.nombre });
+      for (const origin of data.origenes || []) if (origin) origins.add(origin);
+      combined.truncado ||= Boolean(data.truncado);
+    }
+    combined.inscripciones.sort((left, right) => (right.fecha || '').localeCompare(left.fecha || ''));
+    combined.movimientos.sort((left, right) => (right.fecha || '').localeCompare(left.fecha || ''));
+    combined.origenes = [...origins].sort();
+    return combined;
+  }
 
   function devices(data) {
     const keys = Object.keys(labels);
@@ -53,23 +93,27 @@
         '</tbody></table></div>' : '<p>Sin actividad registrada en este periodo.</p>') + '</details>';
   }
 
-  function enrollmentRows(rows) {
-    if (!rows.length) return '<tr><td colspan="6">Sin inscripciones para mostrar.</td></tr>';
+  function enrollmentRows(rows, empty = 'Sin inscripciones para mostrar.') {
+    if (!rows.length) return '<tr><td colspan="7">' + safe(empty) + '</td></tr>';
     return rows.slice(0, 250).map(row => '<tr><td>' + safe(when(row.fecha)) + '</td><td><b>' +
       safe(row.nombre || 'Sin nombre') + '</b><small>' + safe(row.email || '—') + '</small></td><td>' +
-      safe(row.telefono || '—') + '</td><td>' + safe(source(row.origen)) + '<small>' +
+      safe(row.telefono || '—') + '</td><td>' + safe(row.curso) + '</td><td>' + safe(source(row.origen)) + '<small>' +
       safe(labels[row.dispositivo] || 'Sin dato') + '</small></td><td>' + safe(amount(row.monto)) +
       '</td><td><span class="ci-badge' + (row.estado === 'pagado' ? ' ci-paid' : '') + '">' +
-      (row.estado === 'pagado' ? 'Confirmado' : 'Reembolsado') + '</span></td></tr>').join('');
+      safe(paymentStates[row.estado] || 'Sin dato') + '</span></td></tr>').join('');
   }
 
-  function downloadRows(course, rows) {
+  const historyTable = label => '<div class="ci-table ci-history" tabindex="0" aria-label="' + safe(label) +
+    '"><table><thead><tr><th>Fecha y hora</th><th>Alumno</th><th>Teléfono</th><th>Curso</th><th>Origen</th>' +
+    '<th>Importe</th><th>Estado</th></tr></thead><tbody></tbody></table></div>';
+
+  function downloadRows(rows) {
     const csvCell = value => {
       const text = String(value ?? '');
       return '"' + (/^\s*[=+\-@]/.test(text) ? "'" + text : text).replace(/"/g, '""') + '"';
     };
     const headings = ['Fecha', 'Alumno', 'Correo', 'WhatsApp', 'Curso', 'Origen', 'Monto MXN', 'Estado'];
-    const records = rows.map(row => [when(row.fecha), row.nombre, row.email, row.telefono, course.nombre,
+    const records = rows.map(row => [when(row.fecha), row.nombre, row.email, row.telefono, row.curso,
       source(row.origen), (row.monto / 100).toFixed(2), row.estado]);
     const value = [headings, ...records].map(record => record.map(csvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob(['\uFEFF' + value], { type: 'text/csv;charset=utf-8;' }));
@@ -78,55 +122,119 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function renderEnrollments(body, data) {
+  function renderEnrollments(body, data, refresh) {
     body.innerHTML = '<div class="ci-metrics">' + metric('Compras confirmadas', count(data.pagos)) +
       metric('Cobrado en el periodo', amount(data.ingreso)) + metric('Reembolsos totales', count(data.inscripciones.filter(row => row.estado === 'reembolsado').length)) +
       '</div><section class="ci-card"><h3>Historial de inscripciones</h3><div class="ci-search">' +
       '<label>Buscar<input type="search" placeholder="Nombre, correo o teléfono"></label>' +
-      '<button class="ci-button ci-secondary" type="button" data-ci-export>Descargar CSV</button></div>' +
-      '<p class="ci-results" aria-live="polite"></p><div class="ci-table"><table><thead><tr><th>Fecha y hora</th>' +
-      '<th>Alumno</th><th>Teléfono</th><th>Origen</th><th>Importe</th><th>Estado</th></tr></thead><tbody></tbody></table></div></section>';
+      '<div class="ci-actions"><button class="ci-button ci-secondary" type="button" data-ci-export>Descargar CSV</button>' +
+      '<button class="ci-button ci-secondary" type="button" data-ci-reload>Actualizar</button></div></div>' +
+      '<p class="ci-results" aria-live="polite"></p>' + historyTable('Historial de inscripciones') + '</section>';
     const search = body.querySelector('input');
     const rows = body.querySelector('tbody');
     const result = body.querySelector('.ci-results');
-    const visible = () => data.inscripciones.filter(row => [row.nombre, row.email, row.telefono].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
+    const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const visible = () => {
+      const query = normalize(search.value.trim());
+      return data.inscripciones.filter(row => normalize([row.nombre, row.email, row.telefono].join(' ')).includes(query));
+    };
     const render = () => {
       const filtered = visible();
       rows.innerHTML = enrollmentRows(filtered);
       result.textContent = count(filtered.length) + ' resultados' + (filtered.length > 250 ? ' · Primeros 250 en pantalla' : '');
     };
     search.addEventListener('input', render);
-    body.querySelector('[data-ci-export]').addEventListener('click', () => downloadRows(data.curso, visible()));
+    body.querySelector('[data-ci-export]').addEventListener('click', () => downloadRows(visible()));
+    body.querySelector('[data-ci-reload]').addEventListener('click', refresh);
     render();
   }
 
-  function renderPrices(body, course, request) {
-    body.innerHTML = '<section class="ci-card"><h3>Precios de los cursos</h3>' +
-      '<p>El precio normal se muestra tachado. El de lanzamiento se aplica a las compras nuevas.</p>' +
-      '<form class="ci-price"><h4>' + safe(course.nombre) + '</h4>' +
-      '<label>Precio normal (MXN)<input name="precioNormal" type="number" min="10" max="100000" step="1" required value="' + Number(course.precioNormal) + '"></label>' +
-      '<label>Precio de lanzamiento (MXN)<input name="precioLanzamiento" type="number" min="10" max="100000" step="1" required value="' + Number(course.precioLanzamiento) + '"></label>' +
-      '<button class="ci-button" type="submit">Guardar precios</button><p class="ci-results" role="status"></p></form></section>';
-    const form = body.querySelector('form');
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const button = form.querySelector('button');
+  function renderPayments(body, data, refresh) {
+    body.innerHTML = '<div class="ci-metrics">' + metric('Sesiones de Stripe creadas', count(data.checkouts),
+      count(data.pendientes) + ' pendientes · ' + count(data.noCompletados) + ' vencidas o fallidas') +
+      event(data, 'checkout', 'Visitas con formulario de pago abierto') +
+      metric('Pagos confirmados', count(data.pagos), 'Ingresos · ' + amount(data.ingreso)) +
+      '</div><section class="ci-card"><h3>Movimientos de pago</h3><div class="ci-search">' +
+      '<label>Estado<select><option value="">Todos los estados</option>' +
+      Object.entries(paymentStates).map(([key, label]) => '<option value="' + key + '">' + label + '</option>').join('') +
+      '</select></label><button class="ci-button ci-secondary" type="button" data-ci-payments-refresh>Actualizar</button></div>' +
+      '<p class="ci-results" aria-live="polite"></p>' + historyTable('Movimientos de pago') + '</section>' +
+      breakdown(data, [['checkout', 'Formularios abiertos'], ['pagos', 'Pagos confirmados']]);
+    const status = body.querySelector('select');
+    const results = body.querySelector('.ci-results');
+    const rows = body.querySelector('tbody');
+    function render() {
+      const visible = status.value ? data.movimientos.filter(row => row.estado === status.value) : data.movimientos;
+      rows.innerHTML = enrollmentRows(visible, 'Sin movimientos de pago para mostrar.');
+      results.textContent = count(visible.length) + ' resultados' + (visible.length > 250 ? ' · Primeros 250 en pantalla' : '');
+    }
+    status.addEventListener('change', render);
+    body.querySelector('[data-ci-payments-refresh]').addEventListener('click', refresh);
+    render();
+  }
+
+  function renderPrices(body, entries, request, refresh) {
+    body.innerHTML = '<section class="ci-card"><div class="ci-card-heading"><div><h3>Precios de los cursos</h3>' +
+      '<p>El precio de lanzamiento es el importe público que Stripe cobra en las compras nuevas. Puedes guardar un importe desde $10 MXN.</p></div>' +
+      '<button class="ci-button ci-secondary" type="button" data-ci-prices-refresh>Actualizar</button></div>' +
+      '<div class="ci-price-list">' + entries.map(({ course, data }) => {
+        if (!data) return '<article class="ci-price"><h4>' + safe(course.nombre) +
+          '</h4><p class="ci-error">No se pudieron cargar los precios de este curso.</p></article>';
+        return '<form class="ci-price" data-ci-price-course="' + safe(course.slug) + '">' +
+          '<div class="ci-price-title"><h4>' + safe(course.nombre) + '</h4><small data-ci-current>' +
+          'Importe público ' + safe(amount(data.precioLanzamiento * 100)) + ' MXN</small></div>' +
+          '<label>Precio normal (MXN)<input name="precioNormal" type="number" min="10" max="100000" step="1" required value="' +
+          safe(data.precioNormal) + '"></label>' +
+          '<label>Precio de lanzamiento (MXN)<input name="precioLanzamiento" type="number" min="10" max="100000" step="1" required value="' +
+          safe(data.precioLanzamiento) + '"></label>' +
+          '<button class="ci-button" type="submit">Guardar precios</button><p class="ci-results" role="status"></p></form>';
+      }).join('') + '</div></section>';
+    body.querySelector('[data-ci-prices-refresh]').addEventListener('click', refresh);
+    const bySlug = new Map(entries.map(entry => [entry.course.slug, entry]));
+    const inputs = ['precioNormal', 'precioLanzamiento'];
+    for (const form of body.querySelectorAll('form[data-ci-price-course]')) {
+      const { course, data } = bySlug.get(form.dataset.ciPriceCourse);
+      let original = Object.fromEntries(inputs.map(key => [key, Number(data[key])]));
+      const controls = [...form.querySelectorAll('input, button')];
       const status = form.querySelector('[role="status"]');
-      const values = new FormData(form);
-      button.disabled = true;
-      status.textContent = 'Guardando…';
-      try {
-        const saved = await request('/' + encodeURIComponent(course.slug) + '/precio', {
-          method: 'PUT', body: JSON.stringify({ precioNormal: Number(values.get('precioNormal')), precioLanzamiento: Number(values.get('precioLanzamiento')) }),
-        });
-        Object.assign(course, saved);
-        status.textContent = 'Precios actualizados.';
-      } catch (error) {
-        status.textContent = error.message;
-      } finally {
-        button.disabled = false;
-      }
-    });
+      const current = form.querySelector('[data-ci-current]');
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const submission = Object.fromEntries(inputs.map(key => [key, form.elements[key].valueAsNumber]));
+        if (submission.precioLanzamiento > submission.precioNormal) {
+          status.classList.add('ci-error');
+          status.textContent = 'El precio de lanzamiento debe ser menor o igual al precio normal.';
+          form.elements.precioLanzamiento.focus();
+          return;
+        }
+        controls.forEach(control => { control.disabled = true; });
+        status.classList.remove('ci-error');
+        status.textContent = 'Guardando…';
+        try {
+          const saved = await request('/' + encodeURIComponent(course.slug) + '/precio', {
+            method: 'PUT', body: JSON.stringify({ ...submission, anteriores: original }),
+          });
+          original = Object.fromEntries(inputs.map(key => [key, Number(saved[key])]));
+          for (const key of inputs) form.elements[key].value = original[key];
+          current.textContent = 'Importe público ' + amount(original.precioLanzamiento * 100) + ' MXN';
+          status.textContent = 'Precios actualizados.';
+        } catch (error) {
+          status.classList.add('ci-error');
+          status.textContent = error.message;
+        } finally {
+          controls.forEach(control => { control.disabled = false; });
+        }
+      });
+    }
+  }
+
+  function courseOverview(reports) {
+    return '<section class="ci-card"><h3>Actividad por curso</h3><div class="ci-course-list">' +
+      reports.map(({ course, data }) => '<article class="ci-course"><h4>' + safe(course.nombre) +
+        '</h4><dl><div><dt>Visitas</dt><dd>' + count(data.totales?.visita) + '</dd></div>' +
+        '<div><dt>Compras</dt><dd>' + count(data.pagos) + '</dd></div>' +
+        '<div><dt>Ingresos</dt><dd>' + safe(amount(data.ingreso)) + '</dd></div></dl></article>').join('') +
+      '</div></section>';
   }
 
   function mount(root, { getToken, api }) {
@@ -134,7 +242,8 @@
       '<h1 id="ci-title">Cursos individuales</h1><span>Actividad, inscripciones y precios de cada curso.</span></header>' +
       '<div class="ci-tabs" aria-label="Vistas de cursos individuales">' + tabs.map(([key, title]) =>
         '<button type="button" data-ci-tab="' + key + '" aria-pressed="' + (key === 'resumen') + '">' + title + '</button>').join('') + '</div>' +
-      '<form class="ci-card ci-filters"><label>Curso<select name="curso"><option value="">Todos los cursos</option></select></label>' +
+      '<form class="ci-card ci-filters"><label>Curso<select name="curso"><option value="">Todos los cursos</option>' +
+      courses.map(({ slug, nombre }) => '<option value="' + safe(slug) + '">' + safe(nombre) + '</option>').join('') + '</select></label>' +
       '<label>Origen<select name="origen"><option value="">Todos los orígenes</option></select></label>' +
       '<label>Periodo<select name="dias"><option value="7">Últimos 7 días</option><option selected value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select></label>' +
       '<button type="submit" class="ci-button ci-secondary">Aplicar</button></form><div class="ci-body" aria-live="polite"></div></section>';
@@ -142,7 +251,20 @@
     const filter = view.querySelector('form');
     const body = view.querySelector('.ci-body');
     const buttons = [...view.querySelectorAll('[data-ci-tab]')];
-    let selected = 'resumen';
+    const initialParams = new URLSearchParams(location.hash.split('?')[1]);
+    const requestedTab = initialParams.get('tab');
+    let selected = tabs.some(([key]) => key === requestedTab) ? requestedTab : 'resumen';
+    let filters = new URLSearchParams({ curso: '', origen: '', dias: '30' });
+    const initialCourse = initialParams.get('curso');
+    const initialOrigin = initialParams.get('origen') || '';
+    const initialDays = initialParams.get('dias');
+    if (courses.some(course => course.slug === initialCourse)) filters.set('curso', initialCourse);
+    if (/^[a-z0-9][a-z0-9_.-]{0,49}$/.test(initialOrigin)) {
+      filters.set('origen', initialOrigin);
+      filter.elements.origen.add(new Option(source(initialOrigin), initialOrigin));
+    }
+    if (['7', '30', '90'].includes(initialDays)) filters.set('dias', initialDays);
+    for (const [key, value] of filters) filter.elements[key].value = value;
     let generation = 0;
     const reports = new Map();
     const request = async (suffix = '', options = {}) => {
@@ -154,68 +276,122 @@
       if (!response.ok) throw new Error(data.error || 'No pudimos cargar Cursos individuales.');
       return data;
     };
+
+    function syncLocation() {
+      const section = location.hash.split('?')[0];
+      if (section !== '#cursos-individuales') return;
+      const params = new URLSearchParams();
+      for (const [key, value] of filters) if (value) params.set(key, value);
+      params.set('tab', selected);
+      history.replaceState(history.state, '', section + '?' + params);
+    }
+
+    function updateTabs() {
+      buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.ciTab === selected));
+      filter.hidden = selected === 'precios';
+    }
+
+    async function readReport(course, params, force) {
+      const key = '/' + encodeURIComponent(course.slug) + '?' + params;
+      const cached = reports.get(key);
+      if (!force && cached?.expires > Date.now()) return cached.data;
+      const data = await request(key);
+      reports.set(key, { data, expires: Date.now() + 30000 });
+      return data;
+    }
+
     async function refresh(force = false) {
       const current = ++generation;
-      body.textContent = 'Cargando actividad…';
-      const params = new URLSearchParams(new FormData(filter));
+      body.setAttribute('aria-busy', 'true');
+      body.innerHTML = '<p class="ci-loading" role="status">' + (selected === 'precios' ? 'Cargando precios…' : 'Cargando actividad…') + '</p>';
+      const refreshNow = () => refresh(true);
       try {
         if (selected === 'precios') {
-          const course = await request('/precios');
-          if (generation === current && root.contains(view)) renderPrices(body, course, request);
+          const results = await Promise.allSettled(courses.map(course => request('/' + encodeURIComponent(course.slug) + '/precios')));
+          if (generation === current && root.contains(view)) {
+            renderPrices(body, results.map((result, index) => ({ course: courses[index], data: result.value })), request, refreshNow);
+          }
           return;
         }
-        const key = params.toString();
-        const cached = reports.get(key);
-        const data = !force && cached && cached.expires > Date.now() ? cached.data : await request('?' + key);
+        const courseSlug = filters.get('curso');
+        const matching = courseSlug ? courses.filter(course => course.slug === courseSlug) : courses;
+        const params = new URLSearchParams({ dias: filters.get('dias') });
+        if (filters.get('origen')) params.set('origen', filters.get('origen'));
+        const results = await Promise.allSettled(matching.map(course => readReport(course, params, force)));
         if (generation !== current || !root.contains(view)) return;
-        if (data !== cached?.data) reports.set(key, { data, expires: Date.now() + 30000 });
-        const courses = filter.elements.curso;
-        if (courses.options.length === 1) courses.add(new Option(data.curso.nombre, data.curso.slug));
+        const loaded = [];
+        const missing = [];
+        results.forEach((result, index) => {
+          const course = matching[index];
+          if (result.status === 'fulfilled') loaded.push({ course, data: result.value });
+          else missing.push(course.nombre);
+        });
+        if (!loaded.length) throw results[0]?.reason || new Error('No pudimos cargar la actividad de los cursos.');
+        const data = combineReports(loaded);
         const origins = filter.elements.origen;
         const activeOrigin = params.get('origen');
         origins.replaceChildren(new Option('Todos los orígenes', ''));
         for (const key of new Set([...data.origenes, activeOrigin].filter(Boolean))) origins.add(new Option(source(key), key));
-        origins.value = activeOrigin;
-        render(data);
+        origins.value = activeOrigin || '';
+        render(data, loaded, refreshNow);
+        if (missing.length) {
+          const warning = document.createElement('div');
+          warning.className = 'ci-card ci-report-note';
+          warning.innerHTML = '<p role="status"></p><button class="ci-button ci-secondary" type="button">Reintentar</button>';
+          warning.querySelector('p').textContent = 'Reporte parcial. No se cargó la actividad de ' + missing.join(', ') + '.';
+          warning.querySelector('button').addEventListener('click', refreshNow);
+          body.prepend(warning);
+        }
+        if (data.truncado) body.insertAdjacentHTML('beforeend',
+          '<p class="ci-report-note">Se muestran los registros más recientes. Selecciona un periodo más corto para ver el detalle completo.</p>');
       } catch (error) {
         if (generation !== current || !root.contains(view)) return;
         body.innerHTML = '<section class="ci-card"><p></p><button class="ci-button ci-secondary" type="button">Reintentar</button></section>';
-        body.querySelector('p').textContent = error.message;
-        body.querySelector('button').addEventListener('click', () => refresh(true));
+        body.querySelector('p').textContent = error.message || 'No pudimos cargar Cursos individuales.';
+        body.querySelector('button').addEventListener('click', refreshNow);
+      } finally {
+        if (generation === current && root.contains(view)) body.removeAttribute('aria-busy');
       }
     }
-    function render(data) {
-      if (selected === 'inscripciones') return renderEnrollments(body, data);
+    function render(data, loaded, refreshNow) {
+      if (selected === 'inscripciones') return renderEnrollments(body, data, refreshNow);
+      if (selected === 'pagos') return renderPayments(body, data, refreshNow);
       let cards;
       let detail;
       if (selected === 'visitas') {
         cards = event(data, 'visita', 'Visitas a la página') + event(data, 'oferta', 'Aperturas de oferta') + event(data, 'yaPague', 'Aperturas de «Ya pagué»');
         detail = devices(data) + breakdown(data, [['visita', 'Visitas'], ['oferta', 'Oferta'], ['yaPague', 'Ya pagué']]);
       } else if (selected === 'video') {
-        cards = event(data, 'video', 'Reproducciones del video');
-        detail = (data.totales.video ? '' : '<section class="ci-card"><p>Sin reproducciones registradas en este periodo.</p></section>') +
-          breakdown(data, [['video', 'Reproducciones']]);
-      } else if (selected === 'pagos') {
-        cards = metric('Sesiones de Stripe creadas', count(data.checkouts),
-          count(data.pendientes) + ' pendientes · ' + count(data.noCompletados) + ' sin completar') +
-          event(data, 'checkout', 'Visitas con formulario de pago abierto') +
-          metric('Pagos confirmados', count(data.pagos), 'Ingresos · ' + amount(data.ingreso));
-        detail = breakdown(data, [['checkout', 'Formularios abiertos'], ['pagos', 'Pagos confirmados']]);
+        if (!data.totales.video) {
+          body.innerHTML = '<section class="ci-card ci-empty"><h3>Sin reproducciones registradas</h3>' +
+            '<p>La actividad de los videos promocionales aparecerá aquí cuando se registren reproducciones en este periodo.</p></section>';
+          return;
+        }
+        cards = event(data, 'video', 'Visitas con reproducción del video') +
+          metric('Tiempo de reproducción registrado', duration(data.tiempos.video)) +
+          metric('Promedio por visita con video', duration(data.tiempos.video / data.totales.video));
+        detail = breakdown(data, [['video', 'Visitas con reproducción']]);
       } else {
         cards = event(data, 'visita', 'Visitas a la página') + metric('Inscripciones confirmadas', count(data.pagos)) +
           metric('Ingresos del periodo', amount(data.ingreso));
-        detail = devices(data) + breakdown(data, [['visita', 'Visitas'], ['oferta', 'Oferta'], ['video', 'Video'], ['pagos', 'Pagos confirmados']]);
+        detail = courseOverview(loaded) + devices(data) +
+          breakdown(data, [['visita', 'Visitas'], ['oferta', 'Oferta'], ['video', 'Video'], ['pagos', 'Pagos confirmados']]);
       }
-      body.innerHTML = '<div class="ci-metrics">' + cards + '</div>' + detail +
-        (data.truncado ? '<p>Se muestran los registros más recientes. Reduce el periodo para ampliar el detalle.</p>' : '');
+      body.innerHTML = '<div class="ci-metrics">' + cards + '</div>' + detail;
     }
-    filter.addEventListener('submit', e => { e.preventDefault(); refresh(true); });
+    filter.addEventListener('submit', e => {
+      e.preventDefault();
+      filters = new URLSearchParams(new FormData(filter));
+      syncLocation();
+      refresh(true);
+    });
     buttons.forEach(button => button.addEventListener('click', () => {
       selected = button.dataset.ciTab;
-      buttons.forEach(item => item.setAttribute('aria-pressed', item === button));
-      filter.hidden = selected === 'precios';
+      updateTabs();
+      syncLocation();
       refresh();
     }));
+    updateTabs();
     refresh();
   }
   window.ICADEMCursosIndividuales = { mount };
