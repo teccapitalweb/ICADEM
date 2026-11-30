@@ -21,9 +21,11 @@
   <link rel="stylesheet" href="/css/curso-oferta-icadem.css?v=2">
   <link rel="stylesheet" href="/css/curso-acento-comercial.css?v=1">
   <link rel="stylesheet" href="/css/curso-auxiliar-rh-paleta.css?v=4">
+  <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
-  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=8"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=9"></script>
+  <script type="module" src="/js/curso-cuenta-inscripcion.js?v=1"></script>
 </head>
 <body class="rh-course">
   <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -44,14 +46,27 @@
       </div>
     </div>
   </header>
+  <aside class="rh-gift-banner" data-rh-gift-banner aria-label="Curso de regalo" hidden>
+    <div class="shell rh-gift-banner__inner">
+      <p><strong>Indicadores de RRHH de regalo</strong> · Confirma tu pago en <b data-rh-gift-clock role="timer" aria-live="off"></b></p>
+      <a class="button rh-buy-button" href="#informes" data-rh-buy>Inscribirme</a>
+    </div>
+  </aside>
 
   <main id="contenido">
     <section class="hero" aria-labelledby="titulo-curso">
       <div class="shell hero-grid">
         <div class="hero-offer">
-          <div class="rh-launch" data-rh-gift-window hidden>
-            <span class="rh-launch-label">Tiempo para obtener tu regalo</span>
-            <strong class="rh-gift-clock" data-rh-gift-clock role="timer" aria-live="off"></strong>
+          <div class="enrollment-countdown" data-enrollment-timer hidden>
+            <div class="enrollment-countdown__active" data-enrollment-active role="timer" aria-live="off">
+              <p class="enrollment-countdown__label">Completa tu <strong>inscripción</strong> en</p>
+              <div class="enrollment-countdown__units">
+                <span><b data-enrollment-unit>12</b><small>Horas</small></span>
+                <span><b data-enrollment-unit>00</b><small>Min</small></span>
+                <span><b data-enrollment-unit>00</b><small>Seg</small></span>
+              </div>
+            </div>
+            <p class="enrollment-countdown__expired" data-enrollment-expired role="status" hidden>Inscripciones abiertas</p>
           </div>
           <div class="rh-hero-badges">
             <p class="eyebrow hero-kicker"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2.5 12 9.5-9.5h7a2.5 2.5 0 0 1 2.5 2.5v7L12 21.5Z"/><circle cx="16.5" cy="7.5" r="1"/></svg>Oferta del curso</p>
@@ -412,9 +427,16 @@
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Prestaciones de ley y elaboración de un recibo de nómina</span></li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Con la Mtra. Marilyn de los Ángeles Cabrera Rodríguez</span></li>
           </ul>
-          <div class="rh-launch course-enrollment-timer" data-rh-gift-window hidden>
-            <span class="rh-launch-label">Tiempo para obtener tu regalo</span>
-            <strong class="rh-gift-clock" data-rh-gift-clock role="timer" aria-live="off"></strong>
+          <div class="enrollment-countdown enrollment-countdown--checkout" data-enrollment-timer hidden>
+            <div class="enrollment-countdown__active" data-enrollment-active role="timer" aria-live="off">
+              <p class="enrollment-countdown__label">Completa tu <strong>inscripción</strong> en</p>
+              <div class="enrollment-countdown__units">
+                <span><b data-enrollment-unit>12</b><small>Horas</small></span>
+                <span><b data-enrollment-unit>00</b><small>Min</small></span>
+                <span><b data-enrollment-unit>00</b><small>Seg</small></span>
+              </div>
+            </div>
+            <p class="enrollment-countdown__expired" data-enrollment-expired role="status" hidden>Inscripciones abiertas</p>
           </div>
           <a class="button rh-buy-button course-enrollment-button" href="#informes" data-rh-buy>Quiero mi lugar</a>
           <a class="course-aula-link" href="/aula/?curso=auxiliar-de-recursos-humanos">Ya compré · Entrar a mi curso</a>

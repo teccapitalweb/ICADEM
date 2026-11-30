@@ -1,4 +1,4 @@
-import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=4';
+import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=5';
 
 const coursePath = '/api/cursos-individuales/administra-tu-tienda-de-abarrotes';
 const api = 'https://icadem-webhook-production.up.railway.app' + coursePath;

@@ -10,8 +10,6 @@ const giftTime = gift.querySelector('#gift-time');
 const banner = document.querySelector('#gift-banner');
 const checkoutNotice = document.querySelector('#gift-checkout');
 const giftClocks = document.querySelectorAll('[data-gift-clock]');
-const heroAndFooterWindows = document.querySelectorAll('[data-ab-gift-window]');
-const timeParts = [...document.querySelectorAll('[data-ab-gift-part]')];
 const browserKey = 'icadem:abarrotes:navegador-regalo';
 const acceptance = giftAcceptance('icadem:abarrotes:regalo-aceptado');
 const maxDuration = 60 * 60 * 1000;
@@ -55,8 +53,6 @@ function updateGift() {
   const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(twoDigits);
   const text = parts.join(':');
   for (const clock of giftClocks) clock.textContent = text;
-  for (const window of heroAndFooterWindows) window.hidden = !accepted;
-  timeParts.forEach((part, index) => { part.textContent = parts[index]; });
   banner.hidden = !accepted || gift.open || isReturning();
   checkoutNotice.hidden = !seconds || checkoutReservedUntil !== reservation?.expires;
   giftTime.hidden = !seconds;
