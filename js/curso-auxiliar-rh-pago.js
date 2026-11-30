@@ -171,12 +171,22 @@ async function checkPayment() {
   }
 }
 
-function startCountdown({ lanzamientoHasta, ahora }) {
+function startCountdown({ lanzamientoHasta, ahora, cuposRestantes }) {
   const deadline = Date.parse(lanzamientoHasta);
   if (!Number.isFinite(deadline)) return;
   const serverTime = Date.parse(ahora);
   const timeOffset = Number.isFinite(serverTime) ? serverTime - Date.now() : 0;
   const labels = ['h', 'min', 'seg'];
+  const captions = [...document.querySelectorAll('[data-rh-launch-caption]')];
+  const promotion = document.querySelector('[data-rh-promotion]');
+  const enrollment = document.querySelector('[data-rh-open-enrollment]');
+  const seats = document.querySelector('[data-rh-seats]');
+  const validSeats = Number.isSafeInteger(cuposRestantes) && cuposRestantes > 0;
+  if (seats && validSeats) {
+    const number = new Intl.NumberFormat('es-MX').format(cuposRestantes);
+    seats.querySelector('[data-rh-seat-count]').textContent =
+      cuposRestantes === 1 ? 'Solo queda 1 cupo' : 'Solo quedan ' + number + ' cupos';
+  }
   const clocks = countdowns.map(countdown => {
     const clock = countdown.querySelector('[data-rh-time]');
     return labels.map(label => {
@@ -192,8 +202,14 @@ function startCountdown({ lanzamientoHasta, ahora }) {
 
   function tick() {
     const remaining = Math.ceil((deadline - Date.now() - timeOffset) / 1000);
-    for (const countdown of countdowns) countdown.hidden = remaining <= 0;
-    if (remaining <= 0) return;
+    const active = remaining > 0;
+    for (const countdown of countdowns) countdown.hidden = !active;
+    if (promotion) promotion.hidden = !active;
+    if (enrollment) enrollment.hidden = active;
+    if (seats) seats.hidden = !active || !validSeats;
+    if (!active) return;
+    const caption = remaining <= 86400 ? 'Últimas horas para inscribirte' : 'Cierre de la oferta de lanzamiento';
+    for (const label of captions) if (label.textContent !== caption) label.textContent = caption;
     const parts = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60];
     for (const clock of clocks) {
       clock.forEach((value, index) => { value.data = String(parts[index]).padStart(2, '0'); });
