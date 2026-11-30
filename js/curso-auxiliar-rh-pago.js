@@ -1,4 +1,4 @@
-import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js?v=2';
+import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js?v=3';
 
 const { courseSlug = 'auxiliar-de-recursos-humanos', coursePrice = '650' } = document.documentElement.dataset;
 const courseApi = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/' + encodeURIComponent(courseSlug);
@@ -18,7 +18,6 @@ const checkoutStatus = payment.querySelector('[data-rh-checkout-status]');
 const retry = payment.querySelector('[data-rh-retry]');
 const result = document.querySelector('[data-rh-payment-status]');
 const aula = document.querySelector('[data-rh-aula]');
-const countdowns = [...document.querySelectorAll('[data-rh-countdown]')];
 const seats = document.querySelector('[data-rh-seats]');
 
 let stripeRequest;
@@ -179,39 +178,6 @@ async function checkPayment() {
   }
 }
 
-function startCountdown({ lanzamientoHasta, ahora }) {
-  const deadline = Date.parse(lanzamientoHasta);
-  if (!Number.isFinite(deadline)) return;
-  const serverTime = Date.parse(ahora);
-  const timeOffset = Number.isFinite(serverTime) ? serverTime - Date.now() : 0;
-  const labels = ['h', 'min', 'seg'];
-  const clocks = countdowns.map(countdown => {
-    const clock = countdown.querySelector('[data-rh-time]');
-    return labels.map(label => {
-      const part = document.createElement('span');
-      const value = document.createTextNode('');
-      const unit = document.createElement('small');
-      unit.textContent = label;
-      part.append(value, unit);
-      clock.append(part);
-      return value;
-    });
-  });
-
-  function tick() {
-    const remaining = Math.ceil((deadline - Date.now() - timeOffset) / 1000);
-    for (const countdown of countdowns) countdown.hidden = remaining <= 0;
-    if (remaining <= 0) return;
-    const parts = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60];
-    for (const clock of clocks) {
-      clock.forEach((value, index) => { value.data = String(parts[index]).padStart(2, '0'); });
-    }
-    setTimeout(tick, 1000);
-  }
-
-  tick();
-}
-
 function showSeats({ cuposRestantes }) {
   if (!seats || !Number.isSafeInteger(cuposRestantes) || cuposRestantes <= 0) return;
   const number = new Intl.NumberFormat('es-MX').format(cuposRestantes);
@@ -220,8 +186,5 @@ function showSeats({ cuposRestantes }) {
   seats.hidden = false;
 }
 
-if (countdowns.length || seats) request('', { cache: 'no-store' }).then(data => {
-  if (countdowns.length) startCountdown(data);
-  showSeats(data);
-}).catch(() => {});
+if (seats) request('', { cache: 'no-store' }).then(showSeats).catch(() => {});
 if (checkoutId) checkPayment();

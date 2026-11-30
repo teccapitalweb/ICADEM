@@ -1,9 +1,16 @@
 import { celebrateGift, giftAcceptance } from './curso-regalo-celebracion.js';
 
 const dialog = document.querySelector('#regalo-curso');
-const endpoint = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/auxiliar-de-recursos-humanos/regalo/apartar';
-const storageKey = 'icadem:auxiliar-rh:navegador-regalo';
-const acceptance = giftAcceptance('icadem:auxiliar-rh:regalo-aceptado');
+const { courseSlug = 'auxiliar-de-recursos-humanos' } = document.documentElement.dataset;
+const isAccounting = courseSlug === 'practico-de-auxiliar-contable';
+const endpoint = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/' +
+  encodeURIComponent(courseSlug) + '/regalo/apartar';
+const storagePrefix = isAccounting ? 'icadem:auxiliar-contable:' : 'icadem:auxiliar-rh:';
+const storageKey = storagePrefix + 'navegador-regalo';
+const acceptance = giftAcceptance(storagePrefix + 'regalo-aceptado');
+const confettiColors = isAccounting
+  ? ['#421D35', '#71384F', '#E9BA77', '#F29B79', '#FAF4EC', '#FFFFFF']
+  : ['#09142E', '#14254B', '#FFC83D', '#FF9332', '#FFFFFF'];
 const maxDuration = 60 * 60 * 1000;
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const clocks = document.querySelectorAll('[data-rh-gift-clock]');
@@ -123,7 +130,7 @@ if (dialog) {
     acceptance.save(reservation.expires);
     dialog.close();
     update();
-    celebrateGift(document.querySelector('.hero [data-rh-buy]'), ['#09142E', '#14254B', '#FFC83D', '#FF9332', '#FFFFFF']);
+    celebrateGift(document.querySelector('.hero [data-rh-buy]'), confettiColors);
   });
   window.addEventListener('hashchange', () => {
     if (location.hash === '#regalo-curso') openGift();

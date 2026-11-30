@@ -205,7 +205,6 @@ function showGiftItems(kind) {
 }
 
 function displayGift(data, user) {
-  if (slug !== 'auxiliar-de-recursos-humanos') return;
   const bundle = data.regalo;
   if (bundle && typeof bundle.titulo === 'string' && Array.isArray(bundle.clases) && Array.isArray(bundle.materiales)) {
     gift = { user, clases: bundle.clases, materiales: bundle.materiales };
@@ -265,15 +264,13 @@ function openClassroom(user) {
 async function checkAccess(user) {
   const revision = ++attempt;
   request?.abort();
-  if (slug === 'auxiliar-de-recursos-humanos') {
-    clearGiftResult();
-    gift = null;
-    giftEntry.hidden = true;
-    giftLink.hidden = true;
-    giftList.replaceChildren();
-    byId('gift-title').textContent = '';
-    giftDescription.textContent = '';
-  }
+  clearGiftResult();
+  gift = null;
+  giftEntry.hidden = true;
+  giftLink.hidden = true;
+  giftList.replaceChildren();
+  byId('gift-title').textContent = '';
+  giftDescription.textContent = '';
   if (!user) {
     showAccess('Entra a tu curso', 'Usa el mismo correo que registraste al pagar tu inscripción.', 'sign-in');
     return;
@@ -298,7 +295,7 @@ async function checkAccess(user) {
     if (response.ok && typeof data.curso === 'string' && Array.isArray(data.clases) && Array.isArray(data.materiales)) {
       displayGift(data, user);
       openClassroom(user);
-      if (slug === 'auxiliar-de-recursos-humanos' && data.regaloPendiente === true && !gift) {
+      if (data.regaloPendiente === true && !gift) {
         waitForGift(endpoint, headers, user, revision, controller);
       }
     } else if (response.status === 403 && data.code === 'verificar-correo') {
