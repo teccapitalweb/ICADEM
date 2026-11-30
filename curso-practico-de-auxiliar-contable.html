@@ -23,9 +23,10 @@
   <link rel="stylesheet" href="/css/curso-acento-comercial.css?v=1">
   <link rel="stylesheet" href="/css/curso-auxiliar-contable-paleta.css?v=1">
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
+  <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=1">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
-  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=11"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=13"></script>
   <script type="module" src="/js/curso-cuenta-inscripcion.js?v=1"></script>
 </head>
 <body class="curso-contable">
@@ -86,7 +87,7 @@
             </figcaption>
           </figure>
         </div>
-        <div class="hero-copy">
+        <div class="hero-copy" data-price-reveal>
           <h1 id="titulo-curso">Práctico de <span>Auxiliar Contable</span></h1>
           <p class="hero-intro">Practica las tareas de un auxiliar contable, desde el registro de operaciones y la conciliación bancaria hasta la nómina y los estados financieros.</p>
           <p class="hero-byline">Con la C.P. Daniela Patricia Correa Vázquez</p>
@@ -96,9 +97,15 @@
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Aula virtual al confirmarse el pago</li>
           </ul>
           <p class="rh-price-before" data-course-before hidden>Antes: <s><span data-course-normal></span> MXN</s></p>
-          <p class="rh-hero-price"><strong><b data-course-current>$599</b> <span>MXN</span></strong><span data-course-saving>Pago único</span></p>
+          <p class="rh-hero-price">
+            <span class="course-price-reveal__caption" data-price-reveal-caption hidden><span data-price-reveal-label></span><span data-price-reveal-payable hidden>Hoy pagas <b data-price-reveal-payable-amount></b> MXN</span></span>
+            <strong data-price-reveal-visual>
+              <span class="course-price-reveal__amount"><b data-course-current data-price-reveal-actual>$599</b><b data-price-reveal-reference hidden></b></span> <span>MXN</span>
+            </strong>
+            <span data-course-saving data-price-reveal-saving>Pago único</span>
+          </p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#informes" data-rh-buy>Inscribirme</a>
+            <a class="button button-primary" href="#informes" data-rh-buy>Inscribirme <span data-price-reveal-cta hidden>por <b data-course-current>$599</b> MXN</span></a>
             <button class="button button-quiet rh-gift-trigger" type="button" data-rh-gift-open aria-haspopup="dialog" aria-controls="regalo-curso">Ver el curso de regalo</button>
           </div>
         </div>

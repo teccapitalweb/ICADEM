@@ -53,10 +53,10 @@
 .ci-price-title { align-self: center; }
 .ci-price-title small { color: var(--text-2); display: block; margin-top: 5px; font-size: .83rem; }
 .ci-price p { grid-column: 1 / -1; }
-.ci-video-price { grid-column: 1 / -1; width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-.ci-video-price legend { width: auto; padding-inline: 5px; font-size: .9rem; font-weight: 750; }
-.ci-video-price > p { margin-bottom: 10px; }
-.ci-video-price > label:not(.ci-switch) { max-width: 250px; }
+.ci-offer { grid-column: 1 / -1; width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.ci-offer legend { width: auto; padding-inline: 5px; font-size: .9rem; font-weight: 750; }
+.ci-offer > p { margin-bottom: 10px; }
+.ci-offer > label:not(.ci-switch) { max-width: 250px; }
 .ci-admin .ci-switch { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; min-height: 42px; cursor: pointer; }
 .ci-admin .ci-switch input { flex: 0 0 auto; appearance: none; width: 42px; min-height: 24px; margin: 0; padding: 0; border-radius: 16px; background: var(--surface-2); cursor: pointer; position: relative; }
 .ci-switch input::before { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-2); }

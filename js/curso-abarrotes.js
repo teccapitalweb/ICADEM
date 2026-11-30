@@ -1,5 +1,6 @@
 import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=5';
 import { trackCourseActivity } from './curso-actividad.js';
+import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 
 const coursePath = '/api/cursos-individuales/administra-tu-tienda-de-abarrotes';
 const api = 'https://icadem-webhook-production.up.railway.app' + coursePath;
@@ -21,6 +22,7 @@ const paymentMessage = document.querySelector('#payment-message');
 const paymentRetry = document.querySelector('#payment-retry');
 const checkoutContainer = document.querySelector('#stripe-checkout');
 const paymentFinalAmount = document.querySelector('#payment-final-amount');
+const presentPrice = createPriceReveal(document.querySelector('[data-price-reveal]'));
 let currentPrice;
 let checkout;
 let checkoutAttempt;
@@ -37,15 +39,7 @@ function setPrices(course) {
   document.querySelectorAll('[data-current]').forEach(el => { el.textContent = mxn(currentPrice); });
   document.querySelectorAll('[data-priced]').forEach(el => { el.hidden = false; });
   document.querySelectorAll('[data-price-status]').forEach(el => { el.hidden = true; });
-  if (Object.hasOwn(course, 'mostrarPrecioVideo')) {
-    const showReference = course.mostrarPrecioVideo === true &&
-      Number.isSafeInteger(course.precioVideo) && course.precioVideo !== currentPrice;
-    document.querySelectorAll('[data-video-price]').forEach(el => {
-      el.hidden = !showReference;
-      el.querySelector('strong').textContent = showReference ? mxn(course.precioVideo) + ' MXN.' : '';
-    });
-    document.querySelector('[data-primary-price]').classList.toggle('ab-price-highlight', showReference);
-  }
+  presentPrice(course, mxn);
   const difference = course.precioNormal - currentPrice;
   document.querySelectorAll('[data-saving]').forEach(saving => {
     saving.hidden = difference <= 0;

@@ -25,8 +25,9 @@
   <link rel="stylesheet" href="css/curso-abarrotes-pago.css?v=2">
   <link rel="stylesheet" href="css/curso-abarrotes-resenas.css?v=2">
   <link rel="stylesheet" href="css/curso-abarrotes-regalo.css?v=4">
-  <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css?v=4">
+  <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css?v=5">
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
+  <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=1">
   <script>
     // Los enlaces publicados con #temario ahora abren la presentación del curso.
     if (location.hash === '#temario') {
@@ -34,7 +35,7 @@
     }
   </script>
   <script src="/js/meta-pixel.js?v=1" data-curso="administra-tu-tienda-de-abarrotes"></script>
-  <script src="js/curso-abarrotes.js?v=12" type="module"></script>
+  <script src="js/curso-abarrotes.js?v=13" type="module"></script>
   <script src="js/curso-abarrotes-presentacion.js?v=8" type="module"></script>
   <script src="/js/curso-cuenta-inscripcion.js?v=1" type="module"></script>
 </head>
@@ -88,12 +89,20 @@
         <div class="hero-content">
           <h1>Administra tu tienda <em>de abarrotes</em></h1>
           <p class="lead">Controla tu inventario, conoce tus ganancias y mejora tus ventas con la <strong>L.C. Fayne Cristel Gómez Barrios.</strong></p>
-          <div class="price" data-primary-price>
+          <div class="price" data-price-reveal>
             <p class="price-before" data-priced hidden>Antes <s data-normal></s></p>
-            <p class="price-today" data-priced hidden><span class="sr-only">Ahora </span><strong data-current></strong> <span>MXN</span></p>
+            <p class="course-price-reveal__caption" data-price-reveal-caption hidden>
+              <span data-price-reveal-label></span><span data-price-reveal-payable hidden>Hoy pagas <b data-price-reveal-payable-amount></b> MXN</span>
+            </p>
+            <p class="price-today" data-priced hidden>
+              <span class="course-price-reveal__visual" data-price-reveal-visual>
+                <span class="sr-only">Ahora </span>
+                <strong class="course-price-reveal__amount"><span data-current data-price-reveal-actual></span><span data-price-reveal-reference hidden></span></strong>
+                <span>MXN</span>
+              </span>
+            </p>
             <p class="price-status" data-price-status>Consultando el precio actual…</p>
-            <p class="ab-video-price" data-video-price hidden>En el video se menciona <strong></strong></p>
-            <span class="saving" data-saving hidden></span>
+            <span class="saving" data-saving data-price-reveal-saving hidden></span>
           </div>
           <ul class="perks ab-benefits">
             <li>Curso pregrabado · A tu ritmo</li>
@@ -342,7 +351,6 @@
           <p class="price-before" data-priced hidden>Antes <s data-normal></s></p>
           <p class="final-price" data-priced hidden><strong data-current></strong> MXN</p>
           <p class="price-status" data-price-status>Consultando el precio actual…</p>
-          <p class="ab-video-price" data-video-price hidden>En el video se menciona <strong></strong></p>
           <p class="saving" data-saving hidden></p>
           <ul class="perks ab-enrollment-benefits">
             <li>Cinco módulos a tu ritmo con la L.C. Fayne Cristel Gómez Barrios</li>

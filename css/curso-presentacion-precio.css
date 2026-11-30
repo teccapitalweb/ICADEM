@@ -1,0 +1,38 @@
+.course-price-reveal__amount {
+  display: inline-grid;
+}
+
+.course-price-reveal__amount > * { grid-area: 1 / 1; }
+.rh-hero-price strong .course-price-reveal__amount { font-size: inherit; letter-spacing: inherit; }
+.course-price-reveal__visual { display: inline-flex; align-items: baseline; gap: .5rem; }
+
+.course-price-reveal__caption,
+.rh-hero-price > .course-price-reveal__caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .55rem;
+  flex: 0 0 100%;
+  margin: 0 0 .2rem;
+  color: var(--course-warm-ink);
+  font-size: .83rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+:is([data-price-reveal-label], [data-price-reveal-payable]) { white-space: nowrap; }
+[data-price-reveal-phase="offer"] [data-price-reveal-payable] { visibility: hidden; }
+[data-price-reveal-phase="reference"] :is([data-price-reveal-actual], [data-price-reveal-saving]) {
+  visibility: hidden;
+}
+[data-price-reveal-reference] { text-decoration: line-through .06em; }
+
+@media (max-width: 360px) {
+  .course-price-reveal__caption { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-price-reveal-phase="offer"] .course-price-reveal__amount { animation: course-price-reveal-in .25s ease-out; }
+  @keyframes course-price-reveal-in {
+    from { opacity: .75; transform: translateY(.11em); }
+  }
+}
