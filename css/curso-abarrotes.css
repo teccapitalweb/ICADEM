@@ -254,10 +254,21 @@ dialog::backdrop { background: #0b1c40a6; backdrop-filter: blur(4px); }
   .hero-links { justify-content: center; column-gap: 15px; row-gap: 0; margin-top: 3px; font-size: .8rem; }
   .hero-links a { display: inline-flex; align-items: center; min-height: 44px; }
   .media-frame { border-radius: 16px; }
-  .facts-row { padding-block: 12px; }
-  .fact { align-content: start; justify-content: stretch; min-width: 0; padding: 4px; gap: 6px; font-size: .75rem; line-height: 1.25; }
-  .fact strong { white-space: nowrap; font-size: clamp(1.2rem, 5.5vw, 1.93rem); }
-  .fact > span { text-wrap: balance; overflow-wrap: anywhere; }
+  .facts-row {
+    padding-block: clamp(11px, 2.8vw, 16px);
+    padding-inline: max(clamp(8px, 2.2vw, 14px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+  .fact {
+    align-content: start;
+    justify-content: stretch;
+    min-width: 0;
+    padding: clamp(4px, 1vw, 8px) clamp(3px, 1vw, 8px);
+    gap: clamp(5px, 1vw, 7px);
+    font-size: clamp(.68rem, 3vw, 1.15rem);
+    line-height: 1.2;
+  }
+  .fact strong { white-space: nowrap; font-size: clamp(1.25rem, 6.25vw, 2.25rem); }
+  .fact > span { text-wrap: balance; }
   .content-tabs button { flex-grow: 0; min-height: 51px; }
   .certificate-grid { grid-template-columns: 1fr; }
   .certificate-preview { width: min(100%,258px); }
@@ -274,5 +285,4 @@ dialog::backdrop { background: #0b1c40a6; backdrop-filter: blur(4px); }
   .top .access-link { padding-inline: 0; }
   .top .button-small { padding-inline: 7px; }
   .course-countdown__time > span { min-width: 36px; }
-  .fact { padding-inline: 2px; }
 }

@@ -119,12 +119,14 @@
 }
 @media (max-width: 680px) {
   .ab-storefront__layout {
-    grid-template-columns: minmax(0, 25rem);
+    grid-template-columns: minmax(0, 31rem);
     justify-items: center;
-    gap: .5rem;
-    padding-block: 1.25rem 2rem;
+    gap: clamp(.45rem, 2.05vw, .9rem);
+    padding-block: clamp(1.25rem, 4.5vw, 2rem) clamp(2.75rem, 8.2vw, 4.25rem);
     text-align: center;
   }
+  .ab-storefront__icon { width: clamp(11rem, 48vw, 17rem); }
+  .ab-storefront h2 { font-size: clamp(1.65rem, 8vw, 2.9rem); }
 }
 
 .abarrotes-course .course-countdown {
