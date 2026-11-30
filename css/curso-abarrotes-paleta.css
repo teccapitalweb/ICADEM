@@ -1,0 +1,275 @@
+.abarrotes-course {
+  --ab-forest: #123d32;
+  --ab-green: #206b4f;
+  --ab-orange: #ff9f1c;
+  --ab-coral: #f25445;
+  --ab-cream: #fff7e9;
+  --ab-white: #ffffff;
+  --ab-deep-green: color-mix(in srgb, var(--ab-forest) 77%, var(--ab-green));
+  --ab-dark-line: color-mix(in srgb, var(--ab-forest) 62%, var(--ab-cream));
+  --ab-warm-line: color-mix(in srgb, var(--ab-cream) 55%, var(--ab-orange));
+  --ink: var(--ab-forest);
+  --muted: color-mix(in srgb, var(--ab-forest) 84%, var(--ab-cream));
+  --blue: var(--ab-green);
+  --blue-dark: var(--ab-forest);
+  --navy: var(--ab-forest);
+  --light: var(--ab-cream);
+  --line: color-mix(in srgb, var(--ab-green) 25%, var(--ab-cream));
+  --white: var(--ab-white);
+  --shadow: 0 14px 36px -20px color-mix(in srgb, var(--ab-forest) 40%, transparent);
+  --course-cta: var(--ab-orange);
+  --course-cta-hover: color-mix(in srgb, var(--ab-orange) 80%, var(--ab-coral));
+  --course-cta-halo: color-mix(in srgb, var(--ab-orange) 28%, transparent);
+  --course-warm-edge: var(--ab-warm-line);
+  --course-warm-bg: var(--ab-cream);
+  --course-warm-ink: var(--ab-forest);
+  --course-promo-bg: var(--ab-orange);
+  --course-promo-ink: var(--ab-forest);
+  --course-clock-accent: var(--ab-orange);
+}
+
+.abarrotes-course :is(button, summary, a):focus-visible { outline-color: var(--ab-green); }
+.abarrotes-course .top { background: var(--ab-white); }
+.abarrotes-course :is([data-offer], #pay, [data-gift-claim], .ab-support-link).button {
+  background: var(--course-cta);
+  color: var(--ab-forest);
+}
+.abarrotes-course :is([data-offer], #pay, [data-gift-claim], .ab-support-link).button:hover {
+  background: var(--course-cta-hover);
+  color: var(--ab-forest);
+}
+
+.abarrotes-course .hero {
+  background: radial-gradient(ellipse at 88% 12%, var(--ab-deep-green), var(--ab-forest) 70%);
+  color: var(--ab-white);
+}
+.abarrotes-course .hero h1 em { color: var(--ab-orange); }
+.abarrotes-course .hero :is(.lead, .below-cta) { color: var(--ab-cream); }
+.abarrotes-course .hero .lead strong { color: var(--ab-white); }
+.abarrotes-course .hero-links a,
+.abarrotes-course .hero-links .course-gift-trigger {
+  color: var(--ab-cream);
+}
+.abarrotes-course .hero-links .course-gift-trigger {
+  border-color: var(--ab-dark-line);
+  background: transparent;
+}
+.abarrotes-course .hero-links .course-gift-trigger:hover {
+  border-color: var(--ab-orange);
+  background: var(--ab-orange);
+  color: var(--ab-forest);
+}
+.abarrotes-course .ab-offer-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.abarrotes-course .hero .tag { line-height: 1.25; }
+.abarrotes-course .hero .tag svg { flex: 0 0 1rem; width: 1rem; height: 1rem; }
+.abarrotes-course .hero .ab-seats { border: 1px solid var(--ab-dark-line); background: var(--ab-deep-green); color: var(--ab-cream); }
+.abarrotes-course .hero .ab-seats svg { color: var(--ab-orange); }
+.abarrotes-course .price { border-top-color: var(--ab-coral); box-shadow: none; }
+.abarrotes-course .saving { background: var(--ab-green); color: var(--ab-white); }
+.abarrotes-course .perks li::before { background: var(--ab-orange); color: var(--ab-forest); }
+.abarrotes-course .media-frame {
+  border-color: var(--ab-dark-line);
+  box-shadow: 0 20px 48px -24px color-mix(in srgb, var(--ab-forest) 75%, transparent);
+}
+.abarrotes-course .media-sound { border-color: var(--line); box-shadow: var(--shadow); }
+
+.abarrotes-course .course-countdown {
+  border: 1px solid var(--ab-warm-line);
+  background: var(--ab-cream);
+  color: var(--ab-forest);
+  box-shadow: var(--shadow);
+}
+.abarrotes-course .course-countdown p span { background: var(--ab-coral); }
+.abarrotes-course .course-countdown__time > span { background: var(--ab-forest); }
+.abarrotes-course .course-countdown__time small { color: var(--ab-cream); }
+
+.abarrotes-course .course-facts { background: var(--ab-green); }
+.abarrotes-course .fact,
+.abarrotes-course .fact small { color: var(--ab-cream); }
+.abarrotes-course .fact strong { color: var(--ab-white); }
+
+.abarrotes-course :is(.panel, .certificate-sample, .questions, .aula-empty) { background: var(--ab-cream); }
+.abarrotes-course .content-tabs button:hover { background: var(--ab-cream); color: var(--ab-forest); }
+.abarrotes-course .content-tabs button[aria-selected="true"] { border-bottom-color: var(--ab-green); }
+.abarrotes-course .detail-items li { border-inline-start-color: var(--ab-coral); }
+.abarrotes-course .module summary span { background: var(--ab-cream); }
+
+.abarrotes-course .reviews {
+  border-color: var(--ab-dark-line);
+  background: var(--ab-forest);
+  color: var(--ab-white);
+}
+.abarrotes-course .review-heading em { color: var(--ab-orange); }
+.abarrotes-course .review-heading p { color: var(--ab-cream); }
+.abarrotes-course .review-card { border-color: var(--line); }
+.abarrotes-course .review-track:focus-visible { outline-color: var(--ab-orange); }
+
+.abarrotes-course .ab-access { background: var(--ab-white); }
+.abarrotes-course .ab-access-intro { max-width: 53rem; margin-inline: auto; text-align: center; }
+.abarrotes-course :is(.ab-access-intro, .ab-support-copy) h2 { margin-bottom: .75rem; }
+.abarrotes-course .ab-access-intro p { max-width: 59ch; margin-inline: auto; color: var(--muted); line-height: 1.6; }
+.abarrotes-course .ab-access-intro .eyebrow { margin-bottom: .5rem; color: var(--ab-green); font-size: .79rem; font-weight: 780; letter-spacing: .05em; text-transform: uppercase; }
+.abarrotes-course :is(.ab-access-grid, .ab-support-grid) {
+  display: grid;
+  gap: clamp(.75rem, 2vw, 1.25rem);
+  margin-top: clamp(1.4rem, 4vw, 2.5rem);
+}
+.abarrotes-course .ab-access-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.abarrotes-course :is(.ab-access-card, .ab-support-card) {
+  min-width: 0;
+  padding: clamp(1rem, 2.7vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--ab-cream);
+}
+.abarrotes-course :is(.ab-access-card, .ab-support-card) h3 { font-size: clamp(1.05rem, 2vw, 1.23rem); letter-spacing: -.022em; line-height: 1.3; }
+.abarrotes-course :is(.ab-access-card, .ab-support-card) p { margin-top: .57rem; color: var(--muted); line-height: 1.6; }
+.abarrotes-course .ab-access-card a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 750; }
+.abarrotes-course :is(.ab-access-icon, .ab-support-card > svg) {
+  display: inline-grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  place-items: center;
+  margin-bottom: .8rem;
+  border-radius: .72rem;
+  background: var(--ab-forest);
+  color: var(--ab-orange);
+}
+.abarrotes-course :is(.ab-access-card, .ab-support-card, .ab-access-footer, .ab-support-link) svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.abarrotes-course .ab-access-icon svg { width: 1.3rem; height: 1.3rem; }
+.abarrotes-course .ab-support-card > svg { display: block; padding: .72rem; }
+.abarrotes-course .ab-access-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem .65rem;
+  margin-top: 1.1rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: var(--ab-cream);
+  color: var(--ab-forest);
+  font-size: .91rem;
+  font-weight: 760;
+  text-align: center;
+}
+.abarrotes-course .ab-access-footer svg { flex: 0 0 1.1rem; width: 1.1rem; height: 1.1rem; }
+
+.abarrotes-course .ab-support { background: var(--ab-white); }
+.abarrotes-course .ab-support-inner {
+  width: min(100% - 2 * var(--course-mobile-gutter, 24px), 1152px);
+  padding: clamp(1.25rem, 5vw, 3rem);
+  border-radius: 22px;
+  background: linear-gradient(133deg, var(--ab-forest), var(--ab-deep-green));
+  color: var(--ab-white);
+}
+.abarrotes-course .ab-support-copy { text-align: center; }
+.abarrotes-course .ab-support-copy p { max-width: 61ch; margin: .7rem auto 0; color: var(--ab-cream); line-height: 1.6; }
+.abarrotes-course .ab-support-link { margin-block-start: 1.1rem; }
+.abarrotes-course .ab-support-link svg { flex: 0 0 1.25rem; width: 1.25rem; height: 1.25rem; }
+.abarrotes-course .ab-support-link span { display: grid; gap: .12rem; text-align: start; }
+.abarrotes-course .ab-support-link small { font-size: .8rem; }
+.abarrotes-course .ab-support-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.abarrotes-course .ab-support-card { border-color: var(--ab-dark-line); background: var(--ab-green); }
+.abarrotes-course .ab-support-card p { color: var(--ab-cream); }
+
+.abarrotes-course .final-cta { background: var(--ab-forest); }
+.abarrotes-course .ab-enrollment-card {
+  width: min(100%, 37rem);
+  margin-inline: auto;
+  padding: clamp(1.2rem, 5vw, 2.6rem);
+  border: 1px solid var(--ab-dark-line);
+  border-top: 4px solid var(--ab-orange);
+  border-radius: 21px;
+  background: var(--ab-deep-green);
+  color: var(--ab-white);
+}
+.abarrotes-course .ab-enrollment-card h2 { margin: .85rem 0 .7rem; font-size: clamp(1.65rem, 4vw, 2.6rem); text-wrap: balance; }
+.abarrotes-course .ab-enrollment-card .tag { background: var(--ab-orange); color: var(--ab-forest); }
+.abarrotes-course .ab-enrollment-card :is(.below-cta, .price-before, .final-access, .ab-enrollment-mode) { color: var(--ab-cream); }
+.abarrotes-course .ab-enrollment-card .price-before { margin-top: 1rem; }
+.abarrotes-course .ab-enrollment-card .final-price { color: var(--ab-orange); }
+.abarrotes-course .ab-enrollment-card .saving { margin-bottom: 1rem; }
+.abarrotes-course .ab-enrollment-card .button-primary { width: 100%; }
+.abarrotes-course .ab-enrollment-benefits {
+  display: grid;
+  gap: .6rem;
+  margin: .95rem 0 1.1rem;
+  padding: .95rem 1rem;
+  border: 1px solid var(--ab-dark-line);
+  border-radius: .85rem;
+  background: var(--ab-forest);
+  list-style: none;
+  text-align: left;
+}
+.abarrotes-course .ab-enrollment-benefits li { display: flex; align-items: flex-start; gap: .58rem; line-height: 1.4; }
+.abarrotes-course .ab-enrollment-benefits li::before { flex-shrink: 0; margin-right: 0; }
+.abarrotes-course .ab-enrollment-timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem .55rem;
+  margin-bottom: 1rem;
+  padding: .7rem .85rem;
+  border-radius: .75rem;
+  background: var(--ab-cream);
+  color: var(--ab-forest);
+  font-size: .89rem;
+}
+.abarrotes-course .ab-enrollment-timer strong { font-size: 1rem; }
+
+.abarrotes-course :is(dialog, .course-payment, .course-gift)::backdrop {
+  background: color-mix(in srgb, var(--ab-forest) 77%, transparent);
+}
+.abarrotes-course .course-payment {
+  --payment-ink: var(--ab-forest);
+  --payment-muted: var(--muted);
+  --payment-line: var(--line);
+  --payment-panel: var(--ab-cream);
+  --payment-blue: var(--ab-green);
+  --payment-navy: var(--ab-forest);
+  box-shadow: 0 24px 85px color-mix(in srgb, var(--ab-forest) 35%, transparent);
+}
+.abarrotes-course .course-payment__course-icon { background: var(--ab-cream); }
+.abarrotes-course :is(.course-payment__steps li span, .course-payment__steps li:first-child::after) { border-color: var(--line); }
+.abarrotes-course .course-payment__steps li:first-child::after { background: var(--line); }
+.abarrotes-course .course-payment__steps li[aria-current="step"] span { border-color: var(--ab-green); }
+.abarrotes-course .course-payment__message { border-color: var(--ab-warm-line); border-inline-start: 3px solid var(--ab-coral); background: var(--ab-cream); color: var(--ab-forest); }
+.abarrotes-course .dialog-header { background: var(--ab-cream); }
+.abarrotes-course .aula-hero p { color: var(--ab-cream); }
+.abarrotes-course .aula-gift-list button { background: var(--ab-cream); }
+.abarrotes-course .aula-gift-list button:hover { background: color-mix(in srgb, var(--ab-cream) 88%, var(--ab-orange)); }
+.abarrotes-course .course-gift-close { border-color: var(--line); }
+.abarrotes-course #regalo-curso .course-gift-time,
+.abarrotes-course .payment-gift {
+  border: 1px solid var(--ab-warm-line);
+  border-inline-start: 3px solid var(--ab-coral);
+  background: var(--ab-cream);
+  color: var(--ab-forest);
+}
+.abarrotes-course .sticky-buy { border-top-color: var(--line); box-shadow: 0 -5px 19px color-mix(in srgb, var(--ab-forest) 12%, transparent); }
+.abarrotes-course :is(.hero, .final-cta, .ab-support-inner, .course-gift-banner) :is(a, button):focus-visible { outline-color: var(--ab-orange); }
+
+@media (max-width: 60rem) {
+  .abarrotes-course .ab-access-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 45rem) {
+  .abarrotes-course .ab-support-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .abarrotes-course .ab-offer-badges { justify-content: center; }
+}
+@media (max-width: 34rem) {
+  .abarrotes-course .ab-access-grid { grid-template-columns: minmax(0, 1fr); }
+  .abarrotes-course :is(.ab-access-intro, .ab-support-copy) { text-align: start; }
+  .abarrotes-course :is(.ab-access-intro, .ab-support-copy) p { margin-inline: 0; }
+  .abarrotes-course .ab-support-link { width: 100%; }
+}

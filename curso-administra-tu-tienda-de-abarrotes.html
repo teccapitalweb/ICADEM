@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Administra tu tienda de abarrotes | ICADEM</title>
   <meta name="description" content="Curso ICADEM con la L.C. Fayne Cristel Gómez Barrios. Aprende a controlar inventarios, calcular ganancias y mejorar las ventas de tu tienda de abarrotes.">
+  <meta name="theme-color" content="#123D32">
   <link rel="canonical" href="https://www.icademx.com/curso-administra-tu-tienda-de-abarrotes.html">
   <meta property="og:title" content="Administra tu tienda de abarrotes | ICADEM">
   <meta property="og:description" content="Aprende a controlar inventarios, calcular ganancias y mejorar las ventas de tu tienda.">
@@ -24,16 +25,17 @@
   <link rel="stylesheet" href="css/curso-abarrotes-pago.css">
   <link rel="stylesheet" href="css/curso-abarrotes-resenas.css?v=2">
   <link rel="stylesheet" href="css/curso-abarrotes-regalo.css?v=3">
+  <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css">
   <script>
     // Los enlaces publicados con #temario ahora abren la presentación del curso.
     if (location.hash === '#temario') {
       history.replaceState(history.state, '', location.pathname + location.search);
     }
   </script>
-  <script src="js/curso-abarrotes.js?v=5" type="module"></script>
-  <script src="js/curso-abarrotes-presentacion.js?v=7" type="module"></script>
+  <script src="js/curso-abarrotes.js?v=6" type="module"></script>
+  <script src="js/curso-abarrotes-presentacion.js?v=8" type="module"></script>
 </head>
-<body>
+<body class="abarrotes-course">
   <header class="top">
     <div class="wrap top-inner">
       <a class="brand" href="/" aria-label="Inicio de ICADEM">
@@ -53,18 +55,21 @@
   <main>
     <section class="hero">
       <div class="wrap hero-timing">
-        <div class="course-countdown" id="launch-clock" role="timer" aria-live="off" hidden>
-          <p><span aria-hidden="true"></span> Cuenta regresiva de lanzamiento</p>
+        <div class="course-countdown" id="launch-clock" role="timer" aria-live="off" data-ab-gift-window hidden>
+          <p><span aria-hidden="true"></span> Tiempo para obtener tu regalo</p>
           <div class="course-countdown__time">
-            <span><b data-launch-hour>12</b><small>Horas</small></span>
-            <span><b data-launch-minute>00</b><small>Min</small></span>
-            <span><b data-launch-second>00</b><small>Seg</small></span>
+            <span><b data-ab-gift-part>00</b><small>Horas</small></span>
+            <span><b data-ab-gift-part>00</b><small>Min</small></span>
+            <span><b data-ab-gift-part>00</b><small>Seg</small></span>
           </div>
         </div>
       </div>
       <div class="wrap hero-grid">
         <div class="hero-offer">
-          <span class="tag"><span aria-hidden="true">✦</span> Oferta de lanzamiento</span>
+          <div class="ab-offer-badges">
+            <span class="tag"><span aria-hidden="true">✦</span> Oferta del curso</span>
+            <span class="tag ab-seats" data-ab-seats hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m5 9v-2a4 4 0 0 0-4-4"/></svg><span data-ab-seat-count></span></span>
+          </div>
         </div>
         <div class="course-media">
           <div class="media-frame">
@@ -84,7 +89,7 @@
             <p class="price-today"><span class="sr-only">Ahora </span><strong data-current>$599</strong> <span>MXN</span></p>
             <span class="saving" data-saving>Ahorras $451 MXN</span>
           </div>
-          <ul class="perks">
+          <ul class="perks ab-benefits">
             <li>Curso pregrabado · A tu ritmo</li>
             <li>Acceso al aula al confirmar tu pago</li>
             <li>Certificado digital IPCIL con QR y folio</li>
@@ -241,6 +246,40 @@
         </div>
       </div>
     </section>
+    <section class="ab-access section" id="acceso-aula" aria-labelledby="ab-access-title">
+      <div class="wrap">
+        <div class="ab-access-intro">
+          <p class="eyebrow">Al confirmar tu pago</p>
+          <h2 id="ab-access-title">Accedes de inmediato a tu <em>aula virtual</em></h2>
+          <p>Entra con el mismo correo que usaste al pagar. Consulta el temario, las clases y los materiales que se publiquen para tu curso.</p>
+        </div>
+        <div class="ab-access-grid">
+          <article class="ab-access-card">
+            <span class="ab-access-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8.5 13-1.5 8 5-3 5 3-1.5-8"/></svg></span>
+            <h3>Tu certificado IPCIL</h3>
+            <p>Al acreditar el curso, podrás solicitar tu certificado digital con código QR y folio verificable.</p>
+            <a href="#muestra-certificado">Ver muestra</a>
+          </article>
+          <article class="ab-access-card">
+            <span class="ab-access-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg></span>
+            <h3>Clases pregrabadas</h3>
+            <p>Avanza a tu ritmo en los cinco módulos, desde el diagnóstico de tu tienda hasta la mejora de sus ventas.</p>
+          </article>
+          <article class="ab-access-card">
+            <span class="ab-access-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Zm8 0v5h4M9 12h6m-6 4h6"/></svg></span>
+            <h3>Materiales y ejercicios</h3>
+            <p>Practica el control de inventarios, el cálculo de márgenes y el diseño de promociones. Los archivos de apoyo aparecerán en el aula cuando se publiquen.</p>
+          </article>
+          <article class="ab-access-card">
+            <span class="ab-access-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7m-7 4h7m-7 4h4"/></svg></span>
+            <h3>Temario completo</h3>
+            <p>Consulta los cinco módulos, sus ejercicios y el caso final para elaborar un plan de mejora de tu tienda.</p>
+            <a href="#programa" data-open-content="programa">Ver temario</a>
+          </article>
+        </div>
+        <p class="ab-access-footer"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8m-4-4v4"/></svg>Acceso al confirmarse tu pago · Compatible con celular, tablet y computadora</p>
+      </div>
+    </section>
     <section class="questions">
       <div class="wrap section">
         <h2>Preguntas <em>frecuentes</em></h2>
@@ -250,14 +289,38 @@
         <details><summary>¿Recibiré un certificado?</summary><p>Al concluir el curso, podrás solicitar el certificado digital avalado por IPCIL, con QR y folio verificable.</p></details>
       </div>
     </section>
+    <section class="ab-support section" id="contacto-abarrotes" aria-labelledby="ab-support-title">
+      <div class="wrap ab-support-inner">
+        <div class="ab-support-copy">
+          <h2 id="ab-support-title">¿Tienes dudas antes de inscribirte?</h2>
+          <p>Habla con el equipo de ICADEM sobre el contenido, el pago o el ingreso al aula.</p>
+          <a class="button button-primary ab-support-link" href="https://wa.me/522383738143?text=Hola%20ICADEM%2C%20tengo%20una%20duda%20sobre%20el%20curso%20Administra%20tu%20tienda%20de%20abarrotes." target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L5 19l1-3.4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9.5 9.5c.6 2.4 1.8 3.6 4 4.1l1-1"/></svg><span><strong>WhatsApp directo</strong><small>238 373 8143</small></span></a>
+        </div>
+        <div class="ab-support-grid">
+          <article class="ab-support-card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3.3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h7"/></svg><div><h3>Ayuda con tu inscripción</h3><p>Resuelve dudas sobre el pago y el acceso a tu aula.</p></div></article>
+          <article class="ab-support-card"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5Zm4 2v5c2.7 2.7 9.3 2.7 12 0v-5"/></svg><div><h3>Orientación personalizada</h3><p>Consulta si el curso se ajusta a las necesidades de tu negocio.</p></div></article>
+          <article class="ab-support-card"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m5 9v-2a4 4 0 0 0-4-4"/></svg><div><h3>Inscripciones en grupo</h3><p>Si son tres o más personas, consulta las opciones con ICADEM.</p></div></article>
+        </div>
+      </div>
+    </section>
     <section class="final-cta">
       <div class="wrap">
-        <h2>Empieza a mejorar la gestión de tu tienda</h2>
-        <div class="final-offer">
+        <div class="final-offer ab-enrollment-card">
+          <span class="tag">Inscripciones abiertas</span>
+          <h2>Empieza a mejorar la gestión de tu tienda</h2>
+          <p class="ab-enrollment-mode">Curso pregrabado · Accede al aula al confirmar tu pago</p>
           <p class="price-before">Antes <s data-normal>$1,050 MXN</s></p>
           <p class="final-price"><strong data-current>$599</strong> MXN</p>
-          <button class="button button-primary" type="button" data-offer>Inscribirme</button>
-          <p class="below-cta">Pago único seguro con Stripe</p>
+          <p class="saving" data-saving>Ahorras $451 MXN</p>
+          <ul class="perks ab-enrollment-benefits">
+            <li>Cinco módulos a tu ritmo con la L.C. Fayne Cristel Gómez Barrios</li>
+            <li>Inventario, proveedores, finanzas y marketing local</li>
+            <li>Caso práctico para elaborar un plan de mejora de tu tienda</li>
+            <li>Certificado digital IPCIL con QR y folio verificable</li>
+          </ul>
+          <p class="ab-enrollment-timer" data-ab-gift-window hidden>Tiempo para obtener tu regalo <strong data-gift-clock role="timer" aria-live="off"></strong></p>
+          <button class="button button-primary" type="button" data-offer>Quiero mi lugar</button>
+          <p class="below-cta">Pago único con tarjeta mediante Stripe</p>
           <a class="final-access" href="#mi-curso">Ya compré · Entrar a mi curso</a>
         </div>
       </div>
@@ -356,13 +419,13 @@
     </div>
     <div class="course-gift-content">
       <h2 id="gift-title">Llévate gratis Indicadores de RRHH con Tableros de Control</h2>
-      <p id="gift-description">Aprende a organizar tus métricas en Excel. Confirma el pago de <strong>Administra tu tienda de abarrotes</strong> antes de que termine el contador para recibir el regalo.</p>
-      <div class="course-gift-time" id="gift-time">
+      <p id="gift-description">Aprende a organizar tus métricas en Excel. Confirma el pago de <strong>Administra tu tienda de abarrotes</strong> dentro del tiempo de tu reserva para recibir el regalo en tu aula.</p>
+      <div class="course-gift-time" id="gift-time" hidden>
         <span>Tiempo para confirmar tu pago</span>
         <strong data-gift-clock role="timer" aria-live="off"></strong>
       </div>
       <div class="course-gift-actions">
-        <button class="button button-primary" type="button" data-gift-claim autofocus>Quiero mi regalo</button>
+        <button class="button button-primary" type="button" data-gift-claim autofocus hidden>Inscribirme con regalo</button>
         <form method="dialog"><button class="course-gift-dismiss" type="submit" data-gift-dismiss>Ahora no</button></form>
       </div>
     </div>

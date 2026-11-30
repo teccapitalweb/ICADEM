@@ -9,13 +9,14 @@ const banner = document.querySelector('#gift-banner');
 const summary = document.querySelector('#gift-summary');
 const checkoutNotice = document.querySelector('#gift-checkout');
 const giftClocks = document.querySelectorAll('[data-gift-clock]');
-const shownKey = 'icadem:abarrotes:oferta-regalo-v2';
+const heroAndFooterWindows = document.querySelectorAll('[data-ab-gift-window]');
+const timeParts = [...document.querySelectorAll('[data-ab-gift-part]')];
 const browserKey = 'icadem:abarrotes:navegador-regalo';
-const launchKey = 'icadem:abarrotes:cierre-lanzamiento';
+const maxDuration = 12 * 60 * 60 * 1000;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const twoDigits = n => String(n).padStart(2, '0');
 
-let shown = read('sessionStorage', shownKey) === 'yes';
+let shown = false;
 let browserId;
 let reservation;
 let pending;
@@ -48,17 +49,19 @@ function updateGift() {
   clearTimeout(tickTimer);
   const remaining = giftRemaining();
   const seconds = Math.ceil(remaining / 1000);
-  const text = twoDigits(Math.floor(seconds / 60)) + ':' + twoDigits(seconds % 60);
+  const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(twoDigits);
+  const text = parts.join(':');
   for (const clock of giftClocks) clock.textContent = text;
+  for (const window of heroAndFooterWindows) window.hidden = !seconds;
+  timeParts.forEach((part, index) => { part.textContent = parts[index]; });
   banner.hidden = !seconds || gift.open || isReturning();
   summary.hidden = !seconds;
   checkoutNotice.hidden = !seconds || checkoutReservedUntil !== reservation?.expires;
   giftTime.hidden = !seconds;
   claim.hidden = !seconds;
-  if (reservation && !seconds) giftTrigger.hidden = true;
   if (seconds || gift.open) {
     if (seconds && description.innerHTML !== giftDescription) description.innerHTML = giftDescription;
-    if (!seconds) description.textContent = reservation ? 'El plazo para recibir este regalo terminó.' : 'El regalo no está disponible en este momento.';
+    if (!seconds) description.textContent = reservation ? 'El plazo de esta reserva terminó. Las inscripciones siguen abiertas.' : 'El regalo no está disponible en este momento.';
   }
   if (seconds) tickTimer = setTimeout(updateGift, Math.min(1000, remaining));
 }
@@ -85,9 +88,9 @@ async function fetchReservation() {
     const data = await response.json();
     const expires = Date.parse(data.venceEn);
     const duration = expires - Date.parse(data.ahora);
-    if (!data.cursoRegaloSlug || !Number.isFinite(duration) || duration > 3600000) return;
+    if (data.cursoRegaloSlug !== 'indicadores-de-rrhh-con-tableros-de-control' ||
+        !Number.isFinite(duration) || duration <= 0 || duration > maxDuration) return;
     reservation = { expires, wallDeadline: Date.now() + duration, monoDeadline: start + duration };
-    if (duration <= 0) giftTrigger.hidden = true;
     updateGift();
   } catch {
     // El pago permanece disponible cuando la consulta del regalo no responde.
@@ -104,7 +107,7 @@ function prepareGift() {
 
 export async function giftCheckoutData() {
   await prepareGift();
-  return { navegadorId: getBrowserId(), reservationKey: giftRemaining() ? reservation.expires : null };
+  return giftRemaining() ? { navegadorId: getBrowserId(), reservationKey: reservation.expires } : { reservationKey: null };
 }
 
 export function setGiftCheckout(giftReservation) {
@@ -119,7 +122,6 @@ async function showGift(automatic = false) {
   if (automatic && (shown || !giftRemaining())) return;
   gift.showModal();
   shown = true;
-  remember('sessionStorage', shownKey, 'yes');
   updateGift();
 }
 
@@ -129,8 +131,7 @@ function showAutomatically() {
     document.addEventListener('visibilitychange', showAutomatically, { once: true });
     return;
   }
-  if (shown) prepareGift();
-  else showGift(true);
+  showGift(true);
 }
 
 function celebrate() {
@@ -147,7 +148,7 @@ function celebrate() {
   canvas.height = height * scale;
   paint.scale(scale, scale);
   document.body.append(canvas);
-  const colors = ['#154ac8', '#69a1ff', '#f7b945', '#f9d56f', '#fff'];
+  const colors = ['#123D32', '#206B4F', '#FF9F1C', '#F25445', '#FFF7E9'];
   const pieces = Array.from({ length: 120 }, (_, i) => {
     const side = i % 2 ? 1 : -1;
     return {
@@ -175,39 +176,29 @@ function celebrate() {
   requestAnimationFrame(frame);
 }
 
-const launch = document.querySelector('#launch-clock');
-const savedDeadline = Number(read('localStorage', launchKey));
-const savedLaunch = Number.isFinite(savedDeadline) && savedDeadline > 0;
-const launchDeadline = savedLaunch ? savedDeadline : Date.now() + 12 * 3600000;
-if (!savedLaunch) remember('localStorage', launchKey, String(launchDeadline));
-const launchHour = launch.querySelector('[data-launch-hour]');
-const launchMinute = launch.querySelector('[data-launch-minute]');
-const launchSecond = launch.querySelector('[data-launch-second]');
-function updateLaunch() {
-  const seconds = Math.ceil((launchDeadline - Date.now()) / 1000);
-  launch.hidden = seconds <= 0;
-  if (seconds <= 0) return;
-  launchHour.textContent = twoDigits(Math.floor(seconds / 3600));
-  launchMinute.textContent = twoDigits(Math.floor(seconds % 3600 / 60));
-  launchSecond.textContent = twoDigits(seconds % 60);
-  setTimeout(updateLaunch, 1000);
-}
-
 giftTrigger.addEventListener('click', () => showGift());
 for (const button of document.querySelectorAll('[data-offer]')) {
   button.addEventListener('click', prepareGift);
 }
 claim.addEventListener('click', () => {
-  if (claim.hidden) return;
+  if (!giftRemaining()) return;
   gift.close();
   celebrate();
-  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  document.querySelector('.hero [data-offer]').click();
 });
 gift.addEventListener('close', updateGift);
 window.addEventListener('hashchange', () => {
   if (location.hash === '#regalo-curso') showGift();
   else if (reservation) updateGift();
 });
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  shown = false;
+  if (!giftRemaining()) {
+    reservation = undefined;
+    unavailable = false;
+  }
+  setTimeout(showAutomatically, 1500);
+});
 if (location.hash === '#regalo-curso') showGift();
-updateLaunch();
-setTimeout(showAutomatically, 1900);
+else setTimeout(showAutomatically, 1500);
