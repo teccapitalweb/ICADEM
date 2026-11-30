@@ -190,7 +190,7 @@ async function openPaymentForm() {
     }
     const { clientSecret, regaloReservado } = await json('/checkout', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...context, intento: checkoutAttempt.id, precio: amountShown, navegadorId }),
+      body: JSON.stringify({ ...context, intento: checkoutAttempt.id, precio: amountShown, navegadorId, meta: window.icademPx?.datosCheckout() }),
     });
     if (!isCurrent()) return;
     if (!clientSecret) throw new Error('Stripe no devolvió un formulario de pago.');
@@ -203,6 +203,7 @@ async function openPaymentForm() {
     checkoutContainer.hidden = false;
     setGiftCheckout(regaloReservado);
     checkout.mount(checkoutContainer);
+    window.icademPx?.iniciarPago(amountShown);
     paymentMessage.textContent = '';
     pauseTime('oferta');
     startTime('checkout');
@@ -231,11 +232,16 @@ for (const link of document.querySelectorAll('[data-classroom-link]')) {
   link.addEventListener('click', () => startTime('yaPague'));
 }
 
-function routeClassroom() {
+async function routeClassroom() {
   if (location.hash !== '#mi-curso') return;
   startTime('yaPague');
   const checkoutId = search.get('checkout');
-  if (checkoutId) classroomUrl.searchParams.set('checkout', checkoutId);
+  if (checkoutId) {
+    classroomUrl.searchParams.set('checkout', checkoutId);
+    // Regreso de Stripe con el pago completado: registra la compra en Meta antes de ir al aula.
+    await Promise.race([refreshPrices(), new Promise(resolve => setTimeout(resolve, 1500))]);
+    await window.icademPx?.compra(checkoutId, currentPrice);
+  }
   location.replace(classroomUrl.href);
 }
 window.addEventListener('hashchange', routeClassroom);
