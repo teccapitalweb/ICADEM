@@ -1,8 +1,10 @@
 import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=5';
 import { trackCourseActivity } from './curso-actividad.js';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
+import { checkoutProof, purchaseCheckoutId, readPurchaseProof, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
 
-const coursePath = '/api/cursos-individuales/administra-tu-tienda-de-abarrotes';
+const courseSlug = 'administra-tu-tienda-de-abarrotes';
+const coursePath = '/api/cursos-individuales/' + courseSlug;
 const api = 'https://icadem-webhook-production.up.railway.app' + coursePath;
 const stripeKey = 'pk_live_51TMAcSA7If2CqXs9NuKsM1cVT9n5agProkMR8HFiT6QTXzS0g9PtiokZ4cpT1Qo3rk9bbsrZHx9sOUbE9UEOjgGs00n1OM3Y9b';
 const promoUrl = 'https://vz-3dce7590-a3f.b-cdn.net/bc116ee3-6ded-42bc-981a-b15560f0a420/play_720p.mp4';
@@ -164,12 +166,16 @@ async function openPaymentForm() {
     if (checkoutAttempt?.price !== amountShown || checkoutAttempt?.reservationKey !== reservationKey) {
       checkoutAttempt = { id: crypto.randomUUID(), price: amountShown, reservationKey };
     }
-    const { clientSecret, regaloReservado } = await json('/checkout', {
+    const attemptId = checkoutAttempt.id;
+    const { pruebaAula, pruebaAulaHash } = await checkoutProof(courseSlug, attemptId);
+    if (!isCurrent()) return;
+    const { clientSecret, regaloReservado, checkout: checkoutId } = await json('/checkout', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...context, intento: checkoutAttempt.id, precio: amountShown, navegadorId, meta: window.icademPx?.datosCheckout() }),
+      body: JSON.stringify({ ...context, intento: attemptId, precio: amountShown, navegadorId, pruebaAulaHash, meta: window.icademPx?.datosCheckout() }),
     });
     if (!isCurrent()) return;
     if (!clientSecret) throw new Error('Stripe no devolvió un formulario de pago.');
+    rememberPurchaseProof(courseSlug, checkoutId, pruebaAula);
     const instance = await stripe.initEmbeddedCheckout({ clientSecret });
     if (!isCurrent()) {
       instance.destroy();
@@ -202,22 +208,30 @@ async function openPaymentForm() {
 
 
 const classroomUrl = new URL('/aula/', location.origin);
-classroomUrl.searchParams.set('curso', 'administra-tu-tienda-de-abarrotes');
+classroomUrl.searchParams.set('curso', courseSlug);
 classroomUrl.searchParams.set('visitaId', visitId);
 for (const link of document.querySelectorAll('[data-classroom-link]')) {
   link.href = classroomUrl.href;
   link.addEventListener('click', () => startTime('yaPague'));
 }
 
+let routingClassroom = false;
 async function routeClassroom() {
   if (location.hash !== '#mi-curso') return;
+  if (routingClassroom) return;
+  routingClassroom = true;
   startTime('yaPague');
-  const checkoutId = search.get('checkout');
+  const checkoutId = purchaseCheckoutId(search.get('checkout'));
   if (checkoutId) {
     classroomUrl.searchParams.set('checkout', checkoutId);
-    // Regreso de Stripe con el pago completado: registra la compra en Meta antes de ir al aula.
-    await Promise.race([refreshPrices(), new Promise(resolve => setTimeout(resolve, 1500))]);
-    await window.icademPx?.compra(checkoutId, currentPrice);
+    if (window.icademPx && readPurchaseProof(courseSlug, checkoutId)) {
+      const verified = json('/inscripcion?' + new URLSearchParams({ checkout: checkoutId })).then(data => {
+        if (data.estado === 'pagado' && data.moneda === 'MXN' && Number.isSafeInteger(data.monto)) {
+          return window.icademPx.compra(checkoutId, data.monto / 100);
+        }
+      }).catch(() => {});
+      await Promise.race([verified, new Promise(resolve => setTimeout(resolve, 850))]);
+    }
   }
   location.replace(classroomUrl.href);
 }

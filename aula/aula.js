@@ -1,4 +1,5 @@
 import { playConfetti } from '/js/curso-regalo-celebracion.js?v=2';
+import { forgetPurchaseProof, purchaseCheckoutId, readPurchaseProof } from '/js/curso-acceso-compra.js?v=1';
 import { createProgress } from './progreso.js';
 
 const courses = {
@@ -60,16 +61,15 @@ const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', cer
 const url = new URL(location.href);
 const slug = url.searchParams.get('curso');
 const course = Object.hasOwn(courses, slug) ? courses[slug] : null;
-const checkout = url.searchParams.get('checkout') || '';
-let checkoutId = /^cs_(test|live)_[a-zA-Z0-9]{10,150}$/.test(checkout) ? checkout : '';
+let checkoutId = purchaseCheckoutId(url.searchParams.get('checkout'));
 const api = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/';
 const byId = id => document.getElementById(id);
 const access = byId('access');
 const classroom = byId('classroom');
 const google = byId('google');
-const emailLogin = byId('email-login');
 const retry = byId('retry');
 const verify = byId('verify');
+const returnToPurchase = byId('return-to-purchase');
 const changeAccount = access.querySelector('[data-sign-out]');
 const account = byId('account');
 const accountMenu = byId('account-menu');
@@ -99,6 +99,12 @@ const certificateStatuses = {
 
 let firebase;
 let auth;
+let accessMode;
+let checkoutNotice;
+let purchaseIdentity;
+let purchaseSession;
+let openingAccess;
+let verificationEmail;
 let attempt = 0;
 let request;
 let gift;
@@ -413,9 +419,12 @@ function renderCertificate(user, submission, { editing = false, allowed = true }
   const email = submission?.email || user?.email || '';
   byId('certificate-heading').textContent = showStatus ? status[0] : !allowed ? 'Vista previa del certificado'
     : editing ? 'Corregir datos de mi certificado' : 'Solicitar mi certificado';
-  byId('certificate-description').textContent = showStatus ? status[2] : !allowed
-    ? 'El formulario está disponible para las personas inscritas en este curso.'
+  const verifyPurchase = !allowed && user && user === purchaseIdentity;
+  byId('certificate-description').textContent = showStatus ? status[2] : verifyPurchase
+    ? 'Verifica el correo de compra para solicitar tu certificado.'
+    : !allowed ? 'El formulario está disponible para las personas inscritas en este curso.'
     : 'Escribe tu nombre tal como debe aparecer en el certificado.';
+  byId('certificate-verify-purchase').hidden = !verifyPurchase;
   byId('certificate-email').textContent = email;
   byId('certificate-status').hidden = !showStatus;
   byId('certificate-notice').textContent = '';
@@ -544,17 +553,8 @@ function selectedTab() {
   return Object.hasOwn(tabs, key) && allowed ? key : 'inicio';
 }
 
-function updateLoginLink() {
-  const target = new URL('/aula/', location.origin);
-  target.searchParams.set('curso', slug);
-  if (checkoutId) target.searchParams.set('checkout', checkoutId);
-  if (url.searchParams.has('visitaId')) target.searchParams.set('visitaId', url.searchParams.get('visitaId'));
-  const tab = selectedTab();
-  target.hash = tab === 'regalo' ? 'inicio' : tab;
-  emailLogin.href = '/vip-auth.html?' + new URLSearchParams({ redirect: target.pathname + target.search + target.hash });
-}
-
 function showAccess(title, description, mode = 'loading') {
+  accessMode = mode;
   classroom.hidden = true;
   access.hidden = false;
   byId('access-title').textContent = title;
@@ -562,10 +562,12 @@ function showAccess(title, description, mode = 'loading') {
   access.setAttribute('aria-busy', String(mode === 'loading'));
   byId('access-actions').hidden = mode === 'loading';
   byId('access-feedback').hidden = true;
-  google.hidden = mode !== 'sign-in' || !firebase;
-  emailLogin.hidden = mode !== 'sign-in' && mode !== 'unavailable';
-  retry.hidden = !['verify-email', 'no-purchase', 'unavailable', 'retry'].includes(mode);
-  retry.textContent = mode === 'verify-email' ? 'Ya verifiqué mi correo' : mode === 'no-purchase' ? 'Comprobar acceso' : 'Reintentar';
+  const canSignIn = Boolean(firebase) && (mode === 'sign-in' || mode === 'payment-pending');
+  google.hidden = !canSignIn;
+  returnToPurchase.hidden = !verificationEmail || !validPurchaseSession(purchaseSession);
+  retry.hidden = !['verify-email', 'no-purchase', 'unavailable', 'retry', 'payment-pending'].includes(mode);
+  retry.textContent = mode === 'verify-email' ? 'Ya verifiqué mi correo' : mode === 'payment-pending' ? 'Comprobar pago' :
+    mode === 'no-purchase' ? 'Comprobar acceso' : 'Reintentar';
   verify.hidden = mode !== 'verify-email';
   changeAccount.hidden = !auth?.currentUser;
 }
@@ -734,14 +736,13 @@ async function waitForGift(endpoint, headers, user, revision, controller) {
   }
 }
 
-function openClassroom(user, confirmedCheckout) {
+async function openClassroom(user, confirmedCheckout, revision) {
   const returningCheckout = checkoutId;
   if (url.searchParams.has('checkout')) {
     checkoutId = '';
     url.searchParams.delete('checkout');
     url.hash = location.hash;
     history.replaceState(history.state, '', url);
-    updateLoginLink();
   }
   const email = user.email || '';
   byId('account-email').textContent = email;
@@ -761,21 +762,27 @@ function openClassroom(user, confirmedCheckout) {
       account.replaceChildren(avatar);
     }
   } catch {}
-  byId('classroom-feedback').hidden = true;
+  const feedback = byId('classroom-feedback');
+  feedback.hidden = true;
+  if (returningCheckout && confirmedCheckout === true) {
+    const key = 'icadem:compra-celebrada:' + slug + ':' + returningCheckout;
+    let celebrated = false;
+    try {
+      celebrated = sessionStorage.getItem(key) === '1';
+      sessionStorage.setItem(key, '1');
+    } catch {}
+    if (!celebrated && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      showAccess('¡Pago confirmado!', 'Estamos abriendo tu curso.');
+      playConfetti('purchase-celebration', ['#205580', '#7fb8f0', '#ffad45', '#4fc6a1', '#ffffff']);
+      await new Promise(resolve => setTimeout(resolve, 600));
+      if (revision !== attempt) return;
+    }
+    feedback.textContent = '¡Pago confirmado! Ya puedes acceder al contenido de tu curso.';
+    feedback.hidden = false;
+  }
   access.hidden = true;
   classroom.hidden = false;
   updateView();
-  if (returningCheckout && confirmedCheckout === true) {
-    const key = 'icadem:compra-celebrada:' + slug;
-    const feedback = byId('classroom-feedback');
-    feedback.textContent = '¡Pago confirmado! Ya puedes acceder al contenido de tu curso.';
-    feedback.hidden = false;
-    try {
-      if (sessionStorage.getItem(key) === returningCheckout) return;
-      sessionStorage.setItem(key, returningCheckout);
-    } catch {}
-    playConfetti('purchase-celebration', ['#205580', '#7fb8f0', '#ffad45', '#4fc6a1', '#ffffff']);
-  }
 }
 
 async function checkAccess(user) {
@@ -805,7 +812,12 @@ async function checkAccess(user) {
   byId('gift-title').textContent = '';
   giftDescription.textContent = '';
   if (!user) {
-    showAccess('Entra a tu curso', 'Usa el mismo correo que registraste al pagar tu inscripción.', 'sign-in');
+    if (checkoutNotice) showAccess(...checkoutNotice);
+    else showAccess('Entra a tu curso', 'Usa el mismo correo que registraste al pagar tu inscripción.', 'sign-in');
+    return;
+  }
+  if (verificationEmail && user.email?.trim().toLowerCase() !== verificationEmail) {
+    showAccess('Elige el correo de tu compra', 'Cambia de cuenta y selecciona el correo que registraste al pagar.', 'sign-in');
     return;
   }
   showAccess('Verificando tu acceso', 'Estamos comprobando la inscripción de esta cuenta.');
@@ -827,16 +839,27 @@ async function checkAccess(user) {
     const data = await response.json();
     if (revision !== attempt) return;
     if (response.ok && typeof data.curso === 'string' && Array.isArray(data.clases) && Array.isArray(data.materiales)) {
+      if (user === purchaseIdentity) {
+        if (data.accesoPorCompra !== true) throw Error('Acceso de compra inválido');
+        user.email = typeof data.correoCompra === 'string' ? data.correoCompra : '';
+      }
+      if (verificationEmail) clearPurchaseSession();
       renderMedia(data, user);
       displayGift(data, user);
-      openClassroom(user, data.checkoutConfirmado);
+      await openClassroom(user, data.checkoutConfirmado === true, revision);
+      if (revision !== attempt) return;
       if (data.regaloPendiente === true && !gift) {
         waitForGift(endpoint, headers, user, revision, controller);
       }
+    } else if (user === purchaseIdentity && [401, 403].includes(response.status)) {
+      clearPurchaseSession();
+      checkoutNotice = ['Confirma tu acceso', 'Entra con el correo que usaste al pagar el curso.', 'sign-in'];
+      await connectAuth();
     } else if (response.status === 403 && data.code === 'verificar-correo') {
       showAccess('Verifica tu correo', 'Confirma tu correo para vincular la compra a esta cuenta.', 'verify-email');
     } else if (response.status === 403 && data.code === 'sin-compra') {
-      showAccess('Inscripción por confirmar', 'Usa el correo con el que pagaste. Si terminaste el pago, vuelve a comprobar el acceso.', 'no-purchase');
+      if (checkoutNotice?.at(-1) === 'payment-pending') showAccess(...checkoutNotice);
+      else showAccess('Inscripción por confirmar', 'Usa el correo con el que pagaste. Si terminaste el pago, vuelve a comprobar el acceso.', 'no-purchase');
     } else {
       showAccess('No pudimos comprobar tu inscripción', 'Espera un momento y vuelve a intentarlo.', 'retry');
     }
@@ -847,25 +870,151 @@ async function checkAccess(user) {
   }
 }
 
-async function connectAuth() {
-  showAccess('Abriendo el aula', 'Verificamos si ya iniciaste sesión.');
+async function connectAuth({ signOut = false } = {}) {
+  if (firebase && auth) {
+    if (signOut && auth.currentUser) return firebase.signOut(auth);
+    return checkAccess(auth.currentUser);
+  }
+  showAccess('Abriendo el aula', 'Preparando el acceso a tu curso.');
   try {
     const [app, sdk] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
     ]);
-    const instance = app.getApps()[0] || app.initializeApp({
+    const classroomAppName = 'icadem-cursos-individuales';
+    const instance = app.getApps().find(item => item.name === classroomAppName) || app.initializeApp({
       apiKey: 'AIzaSyBzPC1wxbzOYutcECtwYBWTTbo76cqrmdA',
       authDomain: 'icadem-vip.firebaseapp.com',
       projectId: 'icadem-vip',
       appId: '1:12508983783:web:b12be6f1fab9bb91fb8d42',
-    });
+    }, classroomAppName);
     auth = sdk.getAuth(instance);
+    if (signOut) {
+      await auth.authStateReady?.();
+      if (auth.currentUser) await sdk.signOut(auth);
+    }
     firebase = sdk;
-    sdk.onAuthStateChanged(auth, checkAccess);
+    sdk.onAuthStateChanged(auth, user => { if (!purchaseIdentity) checkAccess(user); });
+    sdk.getRedirectResult?.(auth)?.catch(() => showFeedback('No pudimos iniciar sesión con Google. Intenta otra vez.'));
   } catch {
-    showAccess('No pudimos iniciar el aula', 'Revisa tu conexión o inicia sesión con tu cuenta de ICADEM.', 'unavailable');
+    showAccess('No pudimos iniciar el aula', 'Revisa tu conexión y vuelve a intentarlo.', 'unavailable');
   }
+}
+
+function purchaseSessionKey() {
+  return 'icadem:aula:sesion-compra:' + slug;
+}
+
+function verificationKey() {
+  return 'icadem:aula:verificar-compra:' + slug;
+}
+
+function clearPurchaseVerification() {
+  verificationEmail = undefined;
+  checkoutNotice = undefined;
+  try { sessionStorage.removeItem(verificationKey()); } catch {}
+}
+
+function clearPurchaseSession() {
+  if (purchaseSession) forgetPurchaseProof(slug, purchaseSession.checkout);
+  purchaseSession = undefined;
+  purchaseIdentity = undefined;
+  clearPurchaseVerification();
+  try { sessionStorage.removeItem(purchaseSessionKey()); } catch {}
+}
+
+function validPurchaseSession(session) {
+  if (!session || !purchaseCheckoutId(session.checkout) || typeof session.token !== 'string' ||
+      typeof session.venceEn !== 'string' || !(Date.parse(session.venceEn) > Date.now())) return false;
+  const prefix = 'icadem_aula_v1.' + session.checkout + '.';
+  return session.token.startsWith(prefix) && /^[A-Za-z0-9_-]{43}$/.test(session.token.slice(prefix.length));
+}
+
+function savedPurchaseSession() {
+  let saved = purchaseSession;
+  if (!saved) {
+    try { saved = JSON.parse(sessionStorage.getItem(purchaseSessionKey())); } catch {}
+  }
+  if (!validPurchaseSession(saved) || (checkoutId && saved.checkout !== checkoutId)) return;
+  return saved;
+}
+
+function usePurchaseSession(session) {
+  purchaseSession = session;
+  purchaseIdentity = { email: '', getIdToken: async () => session.token };
+  try {
+    sessionStorage.setItem(purchaseSessionKey(), JSON.stringify(session));
+    forgetPurchaseProof(slug, session.checkout);
+  } catch {}
+  return checkAccess(purchaseIdentity);
+}
+
+async function confirmPurchase(proof) {
+  showAccess('Confirmando tu pago', 'Estamos comprobando la compra para abrir tu curso.');
+  checkoutNotice = ['Pago por confirmar', 'Si tu pago tarda en reflejarse, vuelve a comprobarlo o verifica el correo de la compra.', 'payment-pending'];
+  for (let round = 0; round < 8; round++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    let response;
+    let data;
+    try {
+      response = await fetch(api + slug + '/aula/acceso-compra', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checkout: checkoutId, pruebaAula: proof }),
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      data = await response.json();
+    } catch {
+      return;
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (response.ok && data?.estado === 'pagado') {
+      const session = { checkout: checkoutId, token: data.token, venceEn: data.venceEn };
+      if (validPurchaseSession(session)) {
+        checkoutNotice = undefined;
+        return session;
+      }
+    }
+    if (data?.estado === 'pendiente') {
+      if (round < 7) await new Promise(resolve => setTimeout(resolve, 1500));
+      continue;
+    }
+    if (data?.estado === 'expirado' || data?.estado === 'reembolsado') {
+      const title = data.estado === 'expirado' ? 'La sesión de pago venció' : 'Pago reembolsado';
+      checkoutNotice = [title, 'Entra con el correo de una compra confirmada de este curso.', 'sign-in'];
+    } else if (response.status === 403 || response.status === 404) {
+      checkoutNotice = ['Entra a tu curso', 'Usa el correo que registraste al pagar tu inscripción.', 'sign-in'];
+    }
+    return;
+  }
+}
+
+function connectCourse() {
+  if (openingAccess) return openingAccess;
+  openingAccess = (async () => {
+    const saved = savedPurchaseSession();
+    if (saved) {
+      try { verificationEmail = sessionStorage.getItem(verificationKey()) || verificationEmail; } catch {}
+      if (verificationEmail) {
+        purchaseSession = saved;
+        checkoutNotice = ['Verifica tu correo de compra', 'Continúa con Google para solicitar el certificado.', 'sign-in'];
+        return connectAuth();
+      }
+      return usePurchaseSession(saved);
+    }
+    if (purchaseIdentity) clearPurchaseSession();
+    else clearPurchaseVerification();
+    const proof = checkoutId && readPurchaseProof(slug, checkoutId);
+    if (proof) {
+      const session = await confirmPurchase(proof);
+      if (session) return usePurchaseSession(session);
+    }
+    return connectAuth();
+  })().finally(() => { openingAccess = undefined; });
+  return openingAccess;
 }
 
 if (!course) {
@@ -886,8 +1035,6 @@ if (!course) {
   byId('course-image').src = course.cover;
   byId('course-instructor').textContent = course.instructor;
   byId('course-description').textContent = course.description;
-  updateLoginLink();
-
   certificateForm.elements.namedItem('estado').append(...certificateStates.map(state => new Option(state, state)));
   certificateForm.addEventListener('submit', submitCertificate);
   certificateForm.addEventListener('input', event => {
@@ -902,6 +1049,20 @@ if (!course) {
     renderCertificate(student, mediaData.solicitudCertificado);
     byId('certificate-edit').focus();
   });
+  byId('certificate-verify-purchase').addEventListener('click', () => {
+    if (!purchaseIdentity || !validPurchaseSession(purchaseSession)) return;
+    flushPlayback?.();
+    verificationEmail = purchaseIdentity.email.trim().toLowerCase();
+    if (!verificationEmail) return;
+    try { sessionStorage.setItem(verificationKey(), verificationEmail); } catch {}
+    purchaseIdentity = undefined;
+    checkoutNotice = ['Verifica tu correo de compra', 'Continúa con Google para solicitar el certificado.', 'sign-in'];
+    connectAuth();
+  });
+  returnToPurchase.addEventListener('click', () => {
+    clearPurchaseVerification();
+    connectCourse();
+  });
 
   google.addEventListener('click', async () => {
     google.disabled = true;
@@ -910,14 +1071,24 @@ if (!course) {
     try {
       await firebase.signInWithPopup(auth, provider);
     } catch (error) {
-      if (error.code !== 'auth/popup-closed-by-user') {
-        showFeedback('No pudimos abrir Google. También puedes ingresar con tu cuenta ICADEM.');
+      if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error.code)) {
+        try {
+          await firebase.signInWithRedirect(auth, provider);
+          return;
+        } catch {}
+      }
+      if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code)) {
+        showFeedback('No pudimos iniciar sesión con Google. Intenta otra vez.');
       }
     } finally {
       google.disabled = false;
     }
   });
-  retry.addEventListener('click', () => firebase ? checkAccess(auth.currentUser) : connectAuth());
+  retry.addEventListener('click', async () => {
+    if (accessMode === 'payment-pending' || purchaseIdentity || !firebase) return connectCourse();
+    if (accessMode === 'verify-email') await auth.currentUser?.reload().catch(() => {});
+    checkAccess(auth.currentUser);
+  });
   verify.addEventListener('click', async () => {
     verify.disabled = true;
     try {
@@ -933,7 +1104,13 @@ if (!course) {
     button.addEventListener('click', async () => {
       button.disabled = true;
       try {
-        await firebase.signOut(auth);
+        checkoutNotice = undefined;
+        if (purchaseIdentity) {
+          clearPurchaseSession();
+          await connectAuth({ signOut: true });
+        } else {
+          await firebase.signOut(auth);
+        }
       } catch {
         showFeedback('No pudimos cerrar tu sesión. Intenta de nuevo.');
       } finally {
@@ -956,7 +1133,6 @@ if (!course) {
     }
   });
   window.addEventListener('hashchange', () => {
-    updateLoginLink();
     updateView(true);
   });
   for (const link of document.querySelectorAll('[data-resume-class]')) {
@@ -997,5 +1173,5 @@ if (!course) {
   });
   window.addEventListener('pagehide', () => flushPlayback?.());
   for (const tab of giftTabs) tab.addEventListener('click', () => showGiftItems(tab.dataset.giftKind));
-  connectAuth();
+  connectCourse();
 }
