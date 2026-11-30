@@ -8,6 +8,7 @@ const courses = {
     cover: '/assets/curso-abarrotes/portada-abarrotes.jpg',
     description: 'Controla tu inventario, conoce tus ganancias y mejora las ventas de tu tienda con ejercicios prácticos.',
     times: [3387, 4435, 3539, 3526, 3231],
+    artPrefix: '/assets/aula-covers/abarrotes-',
     lessonArt: ['diagnostico', 'inventarios', 'finanzas', 'ventas', 'digitalizacion'],
     materialArt: ['stock', 'finanzas', 'inventarios', 'diagnostico', 'finanzas', 'clientes', 'terminal', 'stock'],
     materialTypes: ['PDF', 'PDF', 'PDF', 'PDF', 'PDF', 'PDF', 'PDF', 'Excel'],
@@ -25,6 +26,10 @@ const courses = {
     cover: '/assets/curso-auxiliar-rh/portada-video.webp',
     description: 'Practica el cálculo de finiquitos, aguinaldos y nómina, y conoce las funciones de un auxiliar de Recursos Humanos.',
     times: [3933, 3812, 4226, 3418, 4102],
+    artPrefix: '/assets/aula-covers/rh-',
+    lessonArt: ['clase-01', 'clase-02', 'clase-03', 'clase-04', 'clase-05'],
+    materialArt: ['material-01', 'material-02', 'material-02', 'material-04', 'material-05'],
+    materialTypeBelowArt: true,
     materialTypes: ['Excel', 'Excel', 'Excel', 'Excel', 'Excel'],
     modules: [
       'Funciones y objetivos de Recursos Humanos',
@@ -94,7 +99,7 @@ let flushPlayback;
 function courseArt(kind, index) {
   const name = (kind === 'clase' ? course.lessonArt : course.materialArt)?.[index];
   if (!name) return course.cover;
-  const prefix = slug === 'administra-tu-tienda-de-abarrotes' ? '/assets/aula-covers/abarrotes-' : '/assets/materiales/covers/';
+  const prefix = course.artPrefix || '/assets/materiales/covers/';
   return prefix + name + '.webp';
 }
 
@@ -324,13 +329,15 @@ function materialRows(resources, user) {
     button.type = 'button';
     button.className = 'media-row material-button';
     const art = label('material-art', '');
-    art.append(
-      illustration(courseArt('material', index)),
-      label('material-badge', course.materialTypes?.[index] || 'Recursos'),
-      label('material-index', String(index + 1).padStart(2, '0')),
-    );
+    const type = course.materialTypes?.[index] || 'Recursos';
+    art.append(illustration(courseArt('material', index)));
+    if (!course.materialTypeBelowArt) {
+      art.append(label('material-badge', type), label('material-index', String(index + 1).padStart(2, '0')));
+    }
     const copy = label('material-card-copy', '');
-    copy.append(label('material-title', resource.titulo), label('material-card-action', 'Descargar'));
+    copy.append(label('material-title', resource.titulo));
+    if (course.materialTypeBelowArt) copy.append(label('material-description', type));
+    copy.append(label('material-card-action', 'Descargar'));
     button.append(art, copy);
     button.addEventListener('click', () => openMedia(user, resource, 'material', button));
     row.append(button);
