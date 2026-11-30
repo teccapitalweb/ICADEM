@@ -20,12 +20,13 @@
   <link rel="stylesheet" href="/css/curso-auxiliar-de-recursos-humanos.css?v=9">
   <link rel="stylesheet" href="/css/curso-oferta-icadem.css?v=2">
   <link rel="stylesheet" href="/css/curso-acento-comercial.css?v=1">
-  <link rel="stylesheet" href="/css/curso-auxiliar-rh-paleta.css?v=7">
+  <link rel="stylesheet" href="/css/curso-auxiliar-rh-paleta.css?v=8">
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=2">
   <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=1">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
   <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=14"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-video.js?v=1"></script>
   <script type="module" src="/js/curso-cuenta-inscripcion.js?v=1"></script>
 </head>
 <body class="rh-course">
@@ -76,10 +77,15 @@
         </div>
         <div class="hero-visual">
           <figure class="promo" id="video-promocional">
-            <img src="/assets/curso-auxiliar-rh/portada-video.webp" width="1280" height="720" alt="Equipo de oficina revisando documentación de Recursos Humanos" fetchpriority="high">
-            <figcaption class="promo-caption">
+            <img data-promo-cover src="/assets/curso-auxiliar-rh/portada-video.webp" width="1280" height="720" alt="Equipo de oficina revisando documentación de Recursos Humanos" fetchpriority="high">
+            <video id="rh-promo-player" data-video-source="https://vz-3dce7590-a3f.b-cdn.net/7890d1d3-6db6-4ec7-adf2-88358254beb9/play_720p.mp4" controls muted playsinline preload="metadata" poster="/assets/curso-auxiliar-rh/portada-video.webp" aria-label="Video promocional de Auxiliar de Recursos Humanos" hidden></video>
+            <button type="button" class="rh-promo-sound" data-promo-sound aria-controls="rh-promo-player" hidden>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6"/></svg>
+              Activar sonido
+            </button>
+            <figcaption class="promo-caption" data-promo-caption>
               <span class="promo-icon-box" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="2.5" y="5" width="13" height="14" rx="2.5"/><path d="m15.5 10 5.5-3v10l-5.5-3"/></svg></span>
-              <span><strong>Video promocional</strong><small>Próximamente</small></span>
+              <span><strong>Video promocional</strong><small data-promo-error role="status" hidden>No se pudo cargar el video.</small></span>
             </figcaption>
           </figure>
         </div>
