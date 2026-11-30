@@ -1,0 +1,248 @@
+:root[data-course-slug="auxiliar-de-recursos-humanos"] {
+  --navy: #09142e;
+  --blue: #14254b;
+  --accent: #ffc83d;
+  --rh-orange: #ff9332;
+  --white: #ffffff;
+  --rh-steel: #aab5ca;
+  --ink: var(--navy);
+  --quiet: color-mix(in srgb, var(--blue) 76%, var(--rh-steel));
+  --blue-hover: color-mix(in srgb, var(--blue) 87%, var(--rh-steel));
+  --line: color-mix(in srgb, var(--rh-steel) 60%, var(--white));
+  --pale: color-mix(in srgb, var(--rh-steel) 15%, var(--white));
+  --rh-dark-line: color-mix(in srgb, var(--rh-steel) 32%, var(--blue));
+  --course-cta: var(--accent);
+  --course-cta-hover: var(--rh-orange);
+  --course-cta-halo: color-mix(in srgb, var(--accent) 28%, transparent);
+  --course-warm-edge: color-mix(in srgb, var(--accent) 42%, var(--blue));
+  --course-warm-bg: var(--blue);
+  --course-warm-ink: var(--accent);
+  --course-promo-bg: var(--accent);
+  --course-promo-ink: var(--navy);
+  --course-clock-accent: var(--accent);
+}
+
+.rh-course :is(a, summary, button, .course-panel):focus-visible { outline-color: var(--blue); }
+.rh-course :is(.hero, .rh-reviews, .rh-support-inner, .rh-faq-intro, .course-enrollment) :is(a, button):focus-visible { outline-color: var(--accent); }
+.rh-course .rh-review-card a:focus-visible { outline-color: var(--blue); }
+
+.rh-course .header {
+  border-bottom-color: var(--line);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--navy) 8%, transparent);
+}
+
+.rh-course .button:is(.button-primary, .rh-buy-button, [data-rh-buy], .rh-support-link) {
+  background: var(--accent);
+  color: var(--navy);
+}
+
+.rh-course .button:is(.button-primary, .rh-buy-button, [data-rh-buy], .rh-support-link):hover {
+  background: var(--rh-orange);
+  color: var(--navy);
+}
+
+.rh-course .hero {
+  background: radial-gradient(ellipse at 88% 13%, var(--blue), var(--navy) 66%);
+  color: var(--white);
+}
+
+.rh-course .hero h1 span { color: var(--accent); }
+.rh-course .hero-intro { color: var(--rh-steel); }
+.rh-course .hero .button-quiet { border-color: var(--rh-dark-line); background: transparent; color: var(--white); }
+.rh-course .hero .button-quiet:hover { border-color: var(--rh-steel); background: var(--blue); }
+
+.rh-hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .48rem; }
+.rh-course .hero .hero-kicker { min-height: 2rem; line-height: 1.25; }
+.rh-course .hero .hero-kicker:has(.icon)::before { display: none; }
+.rh-hero-badges .icon { width: 1rem; height: 1rem; }
+.rh-seat-badge {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: .38rem;
+  padding: .34rem .68rem;
+  border: 1px solid var(--rh-dark-line);
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--white);
+  font-size: .81rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.rh-seat-badge .icon { color: var(--rh-orange); }
+.rh-course .rh-launch { border-color: var(--rh-dark-line); background: var(--blue); }
+.rh-course .rh-clock span { background: var(--navy); color: var(--accent); }
+.rh-course .rh-clock small { color: var(--rh-steel); }
+
+.rh-hero-benefits {
+  display: grid;
+  gap: .3rem;
+  margin: .95rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .91rem;
+  font-weight: 700;
+}
+
+.rh-hero-benefits li { display: flex; align-items: flex-start; gap: .54rem; }
+.rh-hero-benefits .icon { width: 1rem; height: 1rem; margin-top: .23rem; color: var(--accent); stroke-width: 2.4; }
+.rh-course .hero .rh-hero-price { border-color: var(--rh-dark-line); border-inline-start-color: var(--rh-orange); color: var(--white); }
+.rh-course .rh-hero-price strong { color: var(--accent); }
+.rh-course .rh-hero-price > span { color: var(--rh-steel); }
+.rh-course .promo { border-color: var(--rh-dark-line); box-shadow: 0 12px 36px color-mix(in srgb, var(--navy) 65%, transparent); }
+.rh-course .hero .promo-icon-box { color: var(--navy); }
+.rh-course .promo-caption { border: 1px solid var(--rh-dark-line); }
+.rh-course .promo-caption small { color: var(--rh-steel); }
+
+.rh-course .course-metrics { border-color: var(--rh-dark-line); background: var(--blue); }
+.rh-course .course-metrics li + li { border-color: var(--rh-dark-line); }
+.rh-course .course-metrics strong { color: var(--accent); }
+.rh-course .course-metrics li > span { color: var(--white); }
+
+.rh-course .course-tabs { scrollbar-color: var(--rh-steel) transparent; }
+.rh-course .course-tabs button[aria-selected="true"] .tab-icon { color: var(--accent); }
+.rh-course .course-text { border-inline-start-color: var(--rh-orange); }
+.rh-course :is(.modules, .rh-faq-list) details[open],
+.rh-course .rh-pasos li:hover .rh-step-content { border-color: var(--rh-steel); }
+.rh-course .rh-reviews { background: var(--blue); color: var(--white); }
+.rh-course .rh-reviews-copy h2 span { color: var(--accent); }
+.rh-course .rh-reviews-copy p { color: var(--rh-steel); }
+.rh-course .rh-review-indicators span { background: var(--rh-dark-line); }
+.rh-course .rh-review-indicators [data-current] { background: var(--accent); }
+
+.rh-course .rh-inscripcion { background: var(--pale); }
+.rh-course .rh-pasos::before,
+.rh-course .rh-pasos li:not(:last-child)::before { background: var(--rh-steel); }
+.rh-course .rh-step-marker .icon { color: var(--accent); }
+.rh-course .rh-step-marker span { background: var(--accent); color: var(--navy); }
+.rh-course .rh-faq-icon { border-color: var(--rh-dark-line); background: var(--blue); color: var(--accent); }
+.rh-course .rh-faq-intro p { color: var(--rh-steel); }
+
+.rh-access { background: var(--pale); }
+.rh-access-intro { max-width: 52rem; margin: 0 auto; text-align: center; }
+.rh-access-intro > p:last-child { max-width: 54ch; margin: .8rem auto 0; color: var(--quiet); }
+.rh-access-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.75rem, 2vw, 1.35rem);
+  margin-top: clamp(1.4rem, 4vw, 2.5rem);
+}
+
+.rh-access-card, .rh-support-card {
+  min-width: 0;
+  padding: clamp(1rem, 2.6vw, 1.48rem);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--white);
+}
+
+.rh-access-card h3, .rh-support-card h3 {
+  font-size: clamp(1.03rem, 1.8vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+.rh-access-card p, .rh-support-card p { margin-top: .52rem; color: var(--quiet); line-height: 1.55; }
+.rh-access-icon, .rh-support-icon {
+  display: inline-grid;
+  width: 2.7rem;
+  height: 2.7rem;
+  place-items: center;
+  margin-bottom: .8rem;
+  border-radius: .68rem;
+  background: var(--blue);
+  color: var(--accent);
+}
+
+.rh-access-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem .68rem;
+  margin-top: 1.1rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  color: var(--blue);
+  background: var(--white);
+  font-size: .91rem;
+  font-weight: 750;
+  text-align: center;
+}
+.rh-access-footer > .icon { width: 1.13rem; height: 1.13rem; }
+
+.rh-support { background: var(--white); }
+.rh-support-inner {
+  padding: clamp(1.3rem, 5vw, 3rem);
+  border-radius: 1.4rem;
+  background: linear-gradient(128deg, var(--navy), var(--blue));
+  color: var(--white);
+}
+.rh-support-copy { text-align: center; }
+.rh-support-copy p { max-width: 58ch; margin: .75rem auto 0; color: var(--rh-steel); }
+.rh-support-direct { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .65rem; margin-top: 1.15rem; }
+.rh-support-link small, .rh-support-link strong { display: block; }
+.rh-support-link span { text-align: left; }
+.rh-support-link small { font-size: .8rem; white-space: nowrap; }
+.rh-support-link .icon { width: 1.25rem; height: 1.25rem; }
+.rh-support-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.65rem, 2vw, 1.25rem); margin-top: 1.5rem; }
+.rh-support-card { border-color: var(--rh-dark-line); background: var(--blue); }
+.rh-support-card p { color: var(--rh-steel); }
+.rh-support-icon { border: 1px solid var(--rh-dark-line); background: var(--navy); }
+
+.rh-course .course-enrollment {
+  background: radial-gradient(ellipse at 50% 0%, var(--blue), var(--navy) 76%);
+}
+.rh-course .course-enrollment-card {
+  border-color: var(--rh-dark-line);
+  border-top-color: var(--accent);
+  background: var(--blue);
+  color: var(--white);
+  box-shadow: 0 17px 46px color-mix(in srgb, var(--navy) 75%, transparent);
+}
+.rh-course .course-enrollment-card h2,
+.rh-course .course-enrollment-payment,
+.rh-course .course-enrollment .course-aula-link { color: var(--white); }
+.rh-course .course-enrollment-state { color: var(--navy); }
+.rh-course .course-enrollment-price strong { color: var(--accent); }
+.rh-course .course-enrollment-once,
+.rh-course .course-enrollment-mode,
+.rh-course .course-enrollment-note { color: var(--rh-steel); }
+.rh-course .course-enrollment-mode { margin-top: .6rem; font-size: .95rem; }
+.rh-course .course-enrollment-benefits {
+  border-color: var(--rh-dark-line);
+  background: var(--navy);
+}
+.rh-course .course-enrollment-benefits .icon,
+.rh-course .course-enrollment-payment .icon { color: var(--accent); }
+.rh-course .course-enrollment-timer { background: var(--navy); }
+.rh-course .course-enrollment-timer .rh-clock span { background: var(--blue); }
+
+.rh-course .rh-mobile-buy {
+  border-top-color: var(--line);
+  box-shadow: 0 -4px 18px color-mix(in srgb, var(--navy) 13%, transparent);
+}
+.rh-course .rh-payment::backdrop { background: color-mix(in srgb, var(--navy) 75%, transparent); }
+.rh-course .rh-payment-result[data-confirmed] { border-color: var(--rh-steel); }
+
+@media (max-width: 60rem) {
+  .rh-access-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 45rem) {
+  .rh-course .hero h1 { color: var(--white); }
+  .rh-hero-badges { justify-content: center; }
+  .rh-course .hero .rh-launch { margin-inline: auto; }
+  .rh-support-grid { grid-template-columns: 1fr; }
+  .rh-support-card h3 { display: inline-block; }
+  .rh-support-icon { margin: 0 .54rem 0 0; vertical-align: middle; }
+}
+
+@media (max-width: 34rem) {
+  .rh-access-grid { grid-template-columns: 1fr; }
+  .rh-access-intro, .rh-support-copy { text-align: start; }
+  .rh-access-intro > p:last-child, .rh-support-copy p { margin-inline: 0; }
+  .rh-support-direct { justify-content: flex-start; }
+}

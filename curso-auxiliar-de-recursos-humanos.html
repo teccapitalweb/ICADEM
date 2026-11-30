@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Auxiliar de Recursos Humanos | ICADEM</title>
   <meta name="description" content="Curso de Auxiliar de Recursos Humanos con la Mtra. Marilyn Cabrera. Conoce sus cinco módulos sobre funciones de RH, seguridad laboral, finiquitos, aguinaldo y nómina.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#09142E">
   <link rel="canonical" href="https://www.icademx.com/curso-auxiliar-de-recursos-humanos.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Auxiliar de Recursos Humanos | ICADEM">
@@ -20,11 +20,12 @@
   <link rel="stylesheet" href="/css/curso-auxiliar-de-recursos-humanos.css?v=9">
   <link rel="stylesheet" href="/css/curso-oferta-icadem.css?v=2">
   <link rel="stylesheet" href="/css/curso-acento-comercial.css?v=1">
+  <link rel="stylesheet" href="/css/curso-auxiliar-rh-paleta.css">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
-  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=3"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=4"></script>
 </head>
-<body>
+<body class="rh-course">
   <a class="skip-link" href="#contenido">Ir al contenido</a>
   <header class="header">
     <div class="shell header-inner">
@@ -49,10 +50,14 @@
       <div class="shell hero-grid">
         <div class="hero-offer">
           <div class="rh-launch" data-rh-countdown hidden>
-            <span class="rh-launch-label">Lanzamiento del curso</span>
+            <span class="rh-launch-label" data-rh-launch-caption>Cierre de la oferta de lanzamiento</span>
             <span class="rh-clock" data-rh-time role="timer" aria-live="off"></span>
           </div>
-          <p class="eyebrow hero-kicker">Inscripciones abiertas</p>
+          <div class="rh-hero-badges">
+            <p class="eyebrow hero-kicker" data-rh-open-enrollment>Inscripciones abiertas</p>
+            <p class="eyebrow hero-kicker" data-rh-promotion hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2.5 12 9.5-9.5h7a2.5 2.5 0 0 1 2.5 2.5v7L12 21.5Z"/><circle cx="16.5" cy="7.5" r="1"/></svg>Oferta por lanzamiento</p>
+            <p class="rh-seat-badge" data-rh-seats hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m5 9v-2a4 4 0 0 0-4-4"/></svg><span data-rh-seat-count></span></p>
+          </div>
         </div>
         <div class="hero-visual">
           <figure class="promo" id="video-promocional">
@@ -66,7 +71,11 @@
         <div class="hero-copy">
           <h1 id="titulo-curso" class="rh-hero-title">Auxiliar de <span>Recursos Humanos</span></h1>
           <p class="hero-intro">Prepárate para apoyar al área de RH. Practica cómo prevenir riesgos laborales, calcular finiquitos y aguinaldos, e identificar los componentes de una nómina.</p>
-          <p class="hero-format"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8m-8 4h5"/></svg>5 módulos con ejercicios prácticos</p>
+          <ul class="rh-hero-benefits" role="list">
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>5 módulos con ejercicios prácticos</li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Aprende sobre finiquito, aguinaldo y nómina</li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Acceso a tu aula al confirmar el pago</li>
+          </ul>
           <p class="rh-hero-price"><strong>$650 <span>MXN</span></strong><span>Pago único</span></p>
           <div class="hero-actions">
             <a class="button button-primary" href="#informes" data-rh-buy>Inscribirme <span aria-hidden="true">→</span></a>
@@ -289,6 +298,40 @@
       </div>
     </section>
 
+    <section id="acceso-aula" class="rh-access section" aria-labelledby="titulo-acceso-aula">
+      <div class="shell">
+        <div class="rh-access-intro">
+          <p class="eyebrow">Al confirmar tu pago</p>
+          <h2 id="titulo-acceso-aula">Accedes de inmediato a tu aula virtual</h2>
+          <p>Entra con el mismo correo que usaste para pagar. Ahí podrás consultar el temario y los recursos que ICADEM publique para tu curso.</p>
+        </div>
+        <div class="rh-access-grid">
+          <article class="rh-access-card">
+            <span class="rh-access-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="m8.5 13-1.5 8 5-3 5 3-1.5-8"/></svg></span>
+            <h3>Tu certificado</h3>
+            <p>Consulta en el aula las indicaciones de certificación cuando ICADEM las publique.</p>
+          </article>
+          <article class="rh-access-card">
+            <span class="rh-access-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg></span>
+            <h3>Clases del curso</h3>
+            <p>Los cinco módulos cubren las funciones de RH, seguridad laboral, finiquito, aguinaldo y nómina. Las grabaciones se incorporarán al aula conforme se publiquen.</p>
+          </article>
+          <article class="rh-access-card">
+            <span class="rh-access-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Zm8 0v5h4M9 12h6m-6 4h6"/></svg></span>
+            <h3>Materiales de apoyo</h3>
+            <p>Revisa los ejercicios sobre finiquito, aguinaldo proporcional y recibos de nómina. Los archivos de apoyo aparecerán en la sección de Materiales cuando estén disponibles.</p>
+          </article>
+          <article class="rh-access-card">
+            <span class="rh-access-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7m-7 4h7m-7 4h4"/></svg></span>
+            <h3>Temario completo</h3>
+            <p>Consulta los cinco módulos y la actividad práctica de cada uno antes de inscribirte.</p>
+            <a href="#temario">Ver temario</a>
+          </article>
+        </div>
+        <p class="rh-access-footer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8m-4-4v4"/></svg>Acceso al confirmarse tu pago · Compatible con celular, tablet y computadora</p>
+      </div>
+    </section>
+
     <section id="preguntas-frecuentes" class="rh-faq section" aria-labelledby="titulo-faq">
       <div class="shell rh-faq-grid">
         <div class="rh-faq-intro">
@@ -324,26 +367,56 @@
       </div>
     </section>
 
+    <section id="contacto-rh" class="rh-support section" aria-labelledby="titulo-contacto-rh">
+      <div class="shell rh-support-inner">
+        <div class="rh-support-copy">
+          <h2 id="titulo-contacto-rh">¿Tienes dudas antes de inscribirte?</h2>
+          <p>Habla con el equipo de ICADEM por WhatsApp sobre el curso, el pago o el ingreso al aula.</p>
+          <div class="rh-support-direct">
+            <a class="button button-primary rh-support-link" href="https://wa.me/522383738143?text=Hola%20ICADEM%2C%20tengo%20una%20duda%20sobre%20el%20curso%20de%20Auxiliar%20de%20Recursos%20Humanos." target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L5 19l1-3.4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9.5 9.5c.6 2.4 1.8 3.6 4 4.1l1-1"/></svg><span><strong>WhatsApp directo</strong><small>238 373 8143</small></span></a>
+          </div>
+        </div>
+        <div class="rh-support-grid">
+          <article class="rh-support-card">
+            <span class="rh-support-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3.3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h7"/></svg></span>
+            <div><h3>Ayuda con tu inscripción</h3><p>Resuelve dudas sobre el pago y cómo entrar a tu aula.</p></div>
+          </article>
+          <article class="rh-support-card">
+            <span class="rh-support-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5Zm4 2v5c2.7 2.7 9.3 2.7 12 0v-5"/></svg></span>
+            <div><h3>Orientación personalizada</h3><p>Aclara qué vas a aprender y si el curso se ajusta a lo que buscas.</p></div>
+          </article>
+          <article class="rh-support-card">
+            <span class="rh-support-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m5 9v-2a4 4 0 0 0-4-4"/></svg></span>
+            <div><h3>Inscripciones en grupo</h3><p>Si son tres o más personas, consulta las opciones con el equipo de ICADEM.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section id="informes" class="course-enrollment section" aria-labelledby="titulo-informes">
       <div class="shell">
         <div class="course-enrollment-card">
           <p class="course-enrollment-state">Inscripciones abiertas</p>
-          <h2 id="titulo-informes">Auxiliar de Recursos Humanos</h2>
+          <h2 id="titulo-informes">Prepárate como auxiliar de Recursos Humanos</h2>
+          <p class="course-enrollment-mode">Curso en línea · Aula disponible al confirmar tu pago</p>
           <div class="course-enrollment-price">
             <p><strong>$650 <span>MXN</span></strong></p>
             <p class="course-enrollment-once">Pago único</p>
           </div>
           <ul class="course-enrollment-benefits" role="list">
-            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>5 módulos con ejercicios prácticos</span></li>
-            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Seguridad laboral, finiquitos, aguinaldo y nómina</span></li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>5 módulos para conocer las funciones del área de RH</span></li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Casos de seguridad laboral y prevención de riesgos</span></li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Práctica de finiquito y aguinaldo proporcional</span></li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Prestaciones de ley y elaboración de un recibo de nómina</span></li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Con la Mtra. Marilyn de los Ángeles Cabrera Rodríguez</span></li>
           </ul>
           <div class="rh-launch course-enrollment-timer" data-rh-countdown hidden>
-            <span class="rh-launch-label">Lanzamiento del curso</span>
+            <span class="rh-launch-label" data-rh-launch-caption>Cierre de la oferta de lanzamiento</span>
             <span class="rh-clock" data-rh-time role="timer" aria-live="off"></span>
           </div>
           <a class="button rh-buy-button course-enrollment-button" href="#informes" data-rh-buy>Quiero mi lugar</a>
-          <p class="course-enrollment-payment"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-15 5h4"/></svg>Pago con tarjeta mediante Stripe</p>
+          <a class="course-aula-link" href="/aula/?curso=auxiliar-de-recursos-humanos">Ya compré · Entrar a mi curso</a>
+          <p class="course-enrollment-payment"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-15 5h4"/></svg>Tarjeta de crédito o débito mediante Stripe</p>
           <p class="course-enrollment-note">Inscripción anticipada. La fecha de inicio está por anunciarse.</p>
         </div>
       </div>
