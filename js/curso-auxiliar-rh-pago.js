@@ -181,7 +181,9 @@ async function checkPayment() {
     result.replaceChildren(message);
     if (estado === 'pagado' && aula) {
       const link = document.createElement('a');
-      link.href = aula.href;
+      const destination = new URL(aula.href);
+      destination.searchParams.set('checkout', checkoutId);
+      link.href = destination.href;
       link.className = 'button rh-buy-button';
       link.textContent = 'Entrar a mi aula';
       link.addEventListener('click', () => activity.start('yaPague'));

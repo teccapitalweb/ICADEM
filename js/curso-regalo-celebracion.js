@@ -14,12 +14,16 @@ export function celebrateGift(button, colors) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   button.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
-  if (reducedMotion || document.querySelector('#gift-celebration')) return;
+  playConfetti('gift-celebration', colors);
+}
+
+export function playConfetti(id, colors) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.getElementById(id)) return;
 
   const canvas = document.createElement('canvas');
   const paint = canvas.getContext('2d');
   if (!paint) return;
-  canvas.id = 'gift-celebration';
+  canvas.id = id;
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, {
     position: 'fixed', inset: '0', zIndex: '2147483646',

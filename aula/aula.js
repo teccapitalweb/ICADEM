@@ -1,3 +1,5 @@
+import { playConfetti } from '/js/curso-regalo-celebracion.js?v=2';
+
 const courses = {
   'administra-tu-tienda-de-abarrotes': {
     name: 'Administra tu tienda de abarrotes',
@@ -70,6 +72,18 @@ let giftKind;
 let giftRequest;
 let mediaRequest;
 let materialRequest;
+let firstClass;
+
+function showPlayerMessage(output, message) {
+  const cover = document.createElement('img');
+  cover.className = 'player-cover';
+  cover.src = course.cover;
+  cover.alt = '';
+  const copy = document.createElement('p');
+  copy.className = 'player-cover-copy';
+  copy.textContent = message;
+  output.replaceChildren(cover, copy);
+}
 
 function clearMedia() {
   mediaRequest?.abort();
@@ -85,8 +99,13 @@ function clearMedia() {
   player.hidden = true;
 }
 
-async function openMedia(user, resource, kind, button) {
-  if (kind === 'clase') clearMedia();
+async function openMedia(user, resource, kind, button, selected = true) {
+  if (kind === 'clase') {
+    firstClass = undefined;
+    clearMedia();
+    for (const item of byId('module-list').querySelectorAll('button[aria-current]')) item.removeAttribute('aria-current');
+    button.setAttribute('aria-current', 'true');
+  }
   else materialRequest?.abort();
   const controller = new AbortController();
   if (kind === 'clase') mediaRequest = controller;
@@ -95,7 +114,8 @@ async function openMedia(user, resource, kind, button) {
   const revision = attempt;
   const output = byId(kind === 'clase' ? 'course-player' : 'material-result');
   output.hidden = false;
-  output.textContent = kind === 'clase' ? 'Preparando la clase…' : 'Preparando el archivo…';
+  if (kind === 'clase') showPlayerMessage(output, 'Preparando ' + resource.titulo.toLowerCase() + '…');
+  else output.textContent = 'Preparando el archivo…';
   button.disabled = true;
   try {
     const token = await user.getIdToken();
@@ -113,26 +133,30 @@ async function openMedia(user, resource, kind, button) {
       video.controls = true;
       video.playsInline = true;
       video.preload = 'metadata';
+      video.poster = course.cover;
       video.setAttribute('aria-label', resource.titulo);
       video.addEventListener('error', () => {
-        if (video.isConnected) output.textContent = 'No pudimos reproducir esta clase. Selecciónala para volver a intentar.';
+        if (video.isConnected) showPlayerMessage(output, 'No pudimos reproducir esta clase. Selecciónala para volver a intentar.');
       });
       video.src = file.href;
       output.replaceChildren(video);
-      output.scrollIntoView({ block: 'nearest' });
+      if (selected && selectedTab() === 'clases') output.scrollIntoView({ block: 'nearest' });
       return;
     }
     const link = document.createElement('a');
     link.className = 'button';
     link.href = file.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    link.referrerPolicy = 'no-referrer';
     link.textContent = 'Descargar ' + resource.titulo;
     output.replaceChildren(link);
-    link.focus();
+    if (selectedTab() === 'materiales') link.click();
   } catch {
     if ((!controller.signal.aborted || controller.signal.reason === 'timeout') && revision === attempt) {
-      output.textContent = 'No pudimos abrir este recurso. Intenta de nuevo.';
+      if (kind === 'clase') showPlayerMessage(output, 'No pudimos abrir esta clase. Selecciónala para volver a intentar.');
+      else {
+        output.textContent = 'No pudimos descargar este archivo. Intenta de nuevo.';
+        if (selectedTab() === 'materiales') output.scrollIntoView({ block: 'nearest' });
+      }
     }
   } finally {
     clearTimeout(timeout);
@@ -142,11 +166,12 @@ async function openMedia(user, resource, kind, button) {
 
 function renderMedia(data, user) {
   const hasClasses = data.clases.length > 0;
+  const hasMaterials = data.materiales.length > 0;
   byId('class-placeholder').hidden = hasClasses;
   if (hasClasses) {
     const player = byId('course-player');
     player.hidden = false;
-    player.textContent = 'Selecciona una clase del temario para reproducirla.';
+    showPlayerMessage(player, 'Selecciona una clase del temario para reproducirla.');
   }
   function rows(resources, kind) {
     return resources.map((resource, index) => {
@@ -154,18 +179,31 @@ function renderMedia(data, user) {
       const button = document.createElement('button');
       button.className = 'media-row';
       button.type = 'button';
-      button.textContent = kind === 'clase' && course.modules[index]
+      const copy = document.createElement('span');
+      copy.className = 'media-row-copy';
+      copy.textContent = kind === 'clase' && course.modules[index]
         ? resource.titulo + ' · ' + course.modules[index] : resource.titulo;
+      button.append(copy);
+      if (kind === 'material') {
+        const action = document.createElement('span');
+        action.className = 'media-row-action';
+        action.textContent = 'Descargar';
+        button.append(action);
+      } else if (index === 0) {
+        firstClass = () => openMedia(user, resource, 'clase', button, false);
+      }
       button.addEventListener('click', () => openMedia(user, resource, kind, button));
       row.append(button);
       return row;
     });
   }
   if (hasClasses) byId('module-list').replaceChildren(...rows(data.clases, 'clase'));
-  byId('materials-placeholder').hidden = data.materiales.length > 0;
+  byId('materials-placeholder').hidden = hasMaterials;
   byId('material-list').replaceChildren(...rows(data.materiales, 'material'));
-  byId('classroom-welcome').textContent = hasClasses
-    ? 'Consulta las grabaciones y los archivos de tu curso en las secciones del aula.'
+  const hasMedia = hasClasses || hasMaterials;
+  byId('start-title').textContent = hasMedia ? 'Contenido disponible' : 'Contenido en preparación';
+  byId('classroom-welcome').textContent = hasMedia
+    ? 'Encuentra las grabaciones y los archivos publicados en las secciones del aula.'
     : 'Tu lugar está reservado. Aquí aparecerán las clases y los materiales cuando se publiquen.';
 }
 
@@ -220,6 +258,7 @@ function updateView(focus = false) {
   toggleAccount(false);
   byId('topbar-title').textContent = tabs[tab];
   for (const view of document.querySelectorAll('.course-view')) view.hidden = view.id !== tab;
+  if (tab === 'clases') firstClass?.();
   for (const link of document.querySelectorAll('[data-view]')) {
     if (link.dataset.view === tab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -357,7 +396,8 @@ async function waitForGift(endpoint, headers, user, revision, controller) {
   }
 }
 
-function openClassroom(user) {
+function openClassroom(user, confirmedCheckout) {
+  const returningCheckout = checkoutId;
   if (url.searchParams.has('checkout')) {
     checkoutId = '';
     url.searchParams.delete('checkout');
@@ -373,12 +413,24 @@ function openClassroom(user) {
   access.hidden = true;
   classroom.hidden = false;
   updateView();
+  if (returningCheckout && confirmedCheckout === true) {
+    const key = 'icadem:compra-celebrada:' + slug;
+    const feedback = byId('classroom-feedback');
+    feedback.textContent = '¡Pago confirmado! Ya puedes acceder al contenido de tu curso.';
+    feedback.hidden = false;
+    try {
+      if (sessionStorage.getItem(key) === returningCheckout) return;
+      sessionStorage.setItem(key, returningCheckout);
+    } catch {}
+    playConfetti('purchase-celebration', ['#205580', '#7fb8f0', '#ffad45', '#4fc6a1', '#ffffff']);
+  }
 }
 
 async function checkAccess(user) {
   const revision = ++attempt;
   request?.abort();
   materialRequest?.abort();
+  firstClass = undefined;
   clearMedia();
   byId('material-list').replaceChildren();
   byId('material-result').replaceChildren();
@@ -416,7 +468,7 @@ async function checkAccess(user) {
     if (response.ok && typeof data.curso === 'string' && Array.isArray(data.clases) && Array.isArray(data.materiales)) {
       renderMedia(data, user);
       displayGift(data, user);
-      openClassroom(user);
+      openClassroom(user, data.checkoutConfirmado);
       if (data.regaloPendiente === true && !gift) {
         waitForGift(endpoint, headers, user, revision, controller);
       }
