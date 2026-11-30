@@ -70,7 +70,9 @@ const google = byId('google');
 const retry = byId('retry');
 const verify = byId('verify');
 const returnToPurchase = byId('return-to-purchase');
-const changeAccount = access.querySelector('[data-sign-out]');
+const chooseAccount = byId('choose-account');
+const noPurchaseDialog = byId('no-purchase-dialog');
+const noPurchaseAccount = byId('no-purchase-account');
 const account = byId('account');
 const accountMenu = byId('account-menu');
 const giftEntry = byId('gift-entry');
@@ -105,6 +107,7 @@ let purchaseIdentity;
 let purchaseSession;
 let openingAccess;
 let verificationEmail;
+let signingIn = false;
 let attempt = 0;
 let request;
 let gift;
@@ -555,6 +558,7 @@ function selectedTab() {
 
 function showAccess(title, description, mode = 'loading') {
   accessMode = mode;
+  if (noPurchaseDialog.open) noPurchaseDialog.close();
   classroom.hidden = true;
   access.hidden = false;
   byId('access-title').textContent = title;
@@ -562,20 +566,27 @@ function showAccess(title, description, mode = 'loading') {
   access.setAttribute('aria-busy', String(mode === 'loading'));
   byId('access-actions').hidden = mode === 'loading';
   byId('access-feedback').hidden = true;
-  const canSignIn = Boolean(firebase) && (mode === 'sign-in' || mode === 'payment-pending');
+  const canSignIn = Boolean(firebase) && ['sign-in', 'payment-pending', 'purchase-retry'].includes(mode);
   google.hidden = !canSignIn;
   returnToPurchase.hidden = !verificationEmail || !validPurchaseSession(purchaseSession);
-  retry.hidden = !['verify-email', 'no-purchase', 'unavailable', 'retry', 'payment-pending'].includes(mode);
-  retry.textContent = mode === 'verify-email' ? 'Ya verifiqué mi correo' : mode === 'payment-pending' ? 'Comprobar pago' :
-    mode === 'no-purchase' ? 'Comprobar acceso' : 'Reintentar';
+  retry.hidden = !['verify-email', 'no-purchase', 'unavailable', 'retry', 'payment-pending', 'purchase-retry'].includes(mode);
+  retry.textContent = mode === 'verify-email' ? 'Ya verifiqué mi correo' : mode === 'payment-pending' ? 'Comprobar pago' : 'Reintentar';
   verify.hidden = mode !== 'verify-email';
-  changeAccount.hidden = !auth?.currentUser;
+  chooseAccount.hidden = !auth?.currentUser;
 }
 
 function showFeedback(message) {
-  const output = access.hidden ? byId('classroom-feedback') : byId('access-feedback');
+  const output = noPurchaseDialog.open ? byId('no-purchase-feedback') :
+    access.hidden ? byId('classroom-feedback') : byId('access-feedback');
   output.textContent = message;
   output.hidden = false;
+}
+
+function showNoPurchase(email) {
+  showAccess('Revisa tu correo de compra', 'Si ya pagaste, usa el correo que registraste al inscribirte.', 'no-purchase');
+  byId('no-purchase-email').textContent = email;
+  byId('no-purchase-feedback').hidden = true;
+  noPurchaseDialog.showModal();
 }
 
 function toggleAccount(open) {
@@ -780,6 +791,8 @@ async function openClassroom(user, confirmedCheckout, revision) {
     feedback.textContent = '¡Pago confirmado! Ya puedes acceder al contenido de tu curso.';
     feedback.hidden = false;
   }
+  if (noPurchaseDialog.open) noPurchaseDialog.close();
+  byId('course-image').src = course.cover;
   access.hidden = true;
   classroom.hidden = false;
   updateView();
@@ -813,7 +826,7 @@ async function checkAccess(user) {
   giftDescription.textContent = '';
   if (!user) {
     if (checkoutNotice) showAccess(...checkoutNotice);
-    else showAccess('Entra a tu curso', 'Usa el mismo correo que registraste al pagar tu inscripción.', 'sign-in');
+    else showAccess('Confirma tu correo de compra', 'Verifica con Google el correo que usaste al pagar para abrir tu curso.', 'sign-in');
     return;
   }
   if (verificationEmail && user.email?.trim().toLowerCase() !== verificationEmail) {
@@ -825,17 +838,18 @@ async function checkAccess(user) {
   request = controller;
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const token = await user.getIdToken(true);
-    if (revision !== attempt) return;
     const endpoint = new URL(api + slug + '/aula');
     if (checkoutId) endpoint.searchParams.set('checkout', checkoutId);
     if (url.searchParams.has('visitaId')) endpoint.searchParams.set('visitaId', url.searchParams.get('visitaId'));
-    const headers = { Authorization: 'Bearer ' + token };
-    const response = await fetch(endpoint, {
-      headers,
-      signal: controller.signal,
-      cache: 'no-store',
-    });
+    const headers = { Authorization: 'Bearer ' + await user.getIdToken() };
+    const loadClassroom = () => fetch(endpoint, { headers, signal: controller.signal, cache: 'no-store' });
+    if (revision !== attempt) return;
+    let response = await loadClassroom();
+    if (response.status === 401 && user !== purchaseIdentity && revision === attempt) {
+      headers.Authorization = 'Bearer ' + await user.getIdToken(true);
+      if (revision !== attempt) return;
+      response = await loadClassroom();
+    }
     const data = await response.json();
     if (revision !== attempt) return;
     if (response.ok && typeof data.curso === 'string' && Array.isArray(data.clases) && Array.isArray(data.materiales)) {
@@ -857,9 +871,10 @@ async function checkAccess(user) {
       await connectAuth();
     } else if (response.status === 403 && data.code === 'verificar-correo') {
       showAccess('Verifica tu correo', 'Confirma tu correo para vincular la compra a esta cuenta.', 'verify-email');
+    } else if (response.status === 202 && data.code === 'pago-pendiente') {
+      showAccess('Pago en proceso', 'Estamos esperando la confirmación de tu pago. Puedes comprobarlo nuevamente en unos minutos.', 'payment-pending');
     } else if (response.status === 403 && data.code === 'sin-compra') {
-      if (checkoutNotice?.at(-1) === 'payment-pending') showAccess(...checkoutNotice);
-      else showAccess('Inscripción por confirmar', 'Usa el correo con el que pagaste. Si terminaste el pago, vuelve a comprobar el acceso.', 'no-purchase');
+      showNoPurchase(user.email || '');
     } else {
       showAccess('No pudimos comprobar tu inscripción', 'Espera un momento y vuelve a intentarlo.', 'retry');
     }
@@ -921,6 +936,7 @@ function clearPurchaseSession() {
   purchaseIdentity = undefined;
   clearPurchaseVerification();
   try { sessionStorage.removeItem(purchaseSessionKey()); } catch {}
+  try { localStorage.removeItem(purchaseSessionKey()); } catch {}
 }
 
 function validPurchaseSession(session) {
@@ -931,28 +947,39 @@ function validPurchaseSession(session) {
 }
 
 function savedPurchaseSession() {
-  let saved = purchaseSession;
-  if (!saved) {
-    try { saved = JSON.parse(sessionStorage.getItem(purchaseSessionKey())); } catch {}
+  const key = purchaseSessionKey();
+  for (const storageName of ['localStorage', 'sessionStorage']) {
+    try {
+      const storage = window[storageName];
+      const raw = storage.getItem(key);
+      if (!raw) continue;
+      const saved = JSON.parse(raw);
+      if (!validPurchaseSession(saved)) storage.removeItem(key);
+      else if (!checkoutId || saved.checkout === checkoutId) return saved;
+    } catch {}
   }
-  if (!validPurchaseSession(saved) || (checkoutId && saved.checkout !== checkoutId)) return;
-  return saved;
+  if (validPurchaseSession(purchaseSession) && (!checkoutId || purchaseSession.checkout === checkoutId)) return purchaseSession;
 }
 
 function usePurchaseSession(session) {
   purchaseSession = session;
   purchaseIdentity = { email: '', getIdToken: async () => session.token };
   try {
-    sessionStorage.setItem(purchaseSessionKey(), JSON.stringify(session));
-    forgetPurchaseProof(slug, session.checkout);
-  } catch {}
+    localStorage.setItem(purchaseSessionKey(), JSON.stringify(session));
+    sessionStorage.removeItem(purchaseSessionKey());
+  } catch {
+    try { sessionStorage.setItem(purchaseSessionKey(), JSON.stringify(session)); } catch {}
+  }
+  forgetPurchaseProof(slug, session.checkout);
   return checkAccess(purchaseIdentity);
 }
 
 async function confirmPurchase(proof) {
   showAccess('Confirmando tu pago', 'Estamos comprobando la compra para abrir tu curso.');
-  checkoutNotice = ['Pago por confirmar', 'Si tu pago tarda en reflejarse, vuelve a comprobarlo o verifica el correo de la compra.', 'payment-pending'];
-  for (let round = 0; round < 8; round++) {
+  const retryNotice = ['No pudimos comprobar tu pago', 'Vuelve a intentarlo o verifica el correo de tu compra.', 'purchase-retry'];
+  checkoutNotice = retryNotice;
+  const maxChecks = 4;
+  for (let round = 0; round < maxChecks; round++) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     let response;
@@ -967,6 +994,7 @@ async function confirmPurchase(proof) {
       });
       data = await response.json();
     } catch {
+      checkoutNotice = retryNotice;
       return;
     } finally {
       clearTimeout(timeout);
@@ -979,14 +1007,19 @@ async function confirmPurchase(proof) {
       }
     }
     if (data?.estado === 'pendiente') {
-      if (round < 7) await new Promise(resolve => setTimeout(resolve, 1500));
+      checkoutNotice = ['Pago en proceso', 'Estamos esperando la confirmación de tu pago. Puedes comprobarlo nuevamente en unos minutos.', 'payment-pending'];
+      if (round + 1 < maxChecks) await new Promise(resolve => setTimeout(resolve, 1500));
       continue;
     }
-    if (data?.estado === 'expirado' || data?.estado === 'reembolsado') {
+    if (data?.code === 'acceso-caducado') {
+      checkoutNotice = ['Confirma tu correo de compra', 'Verifica el correo con el que pagaste para volver a entrar.', 'sign-in'];
+    } else if (data?.estado === 'expirado' || data?.estado === 'reembolsado') {
       const title = data.estado === 'expirado' ? 'La sesión de pago venció' : 'Pago reembolsado';
       checkoutNotice = [title, 'Entra con el correo de una compra confirmada de este curso.', 'sign-in'];
     } else if (response.status === 403 || response.status === 404) {
-      checkoutNotice = ['Entra a tu curso', 'Usa el correo que registraste al pagar tu inscripción.', 'sign-in'];
+      checkoutNotice = ['Confirma tu correo de compra', 'Verifica el correo que registraste al pagar.', 'sign-in'];
+    } else {
+      checkoutNotice = retryNotice;
     }
     return;
   }
@@ -1030,9 +1063,6 @@ if (!course) {
     if (link.classList.contains('back-link')) link.textContent = 'Volver a la página del curso';
   }
   access.querySelector('.access-course').hidden = false;
-  byId('access-cover').hidden = false;
-  byId('access-image').src = course.cover;
-  byId('course-image').src = course.cover;
   byId('course-instructor').textContent = course.instructor;
   byId('course-description').textContent = course.description;
   certificateForm.elements.namedItem('estado').append(...certificateStates.map(state => new Option(state, state)));
@@ -1064,12 +1094,16 @@ if (!course) {
     connectCourse();
   });
 
-  google.addEventListener('click', async () => {
-    google.disabled = true;
+  async function verifyWithGoogle(button, selectAccount = false) {
+    if (!firebase || signingIn) return;
+    signingIn = true;
+    button.disabled = true;
+    const currentUid = auth.currentUser?.uid;
     const provider = new firebase.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
+    if (selectAccount) provider.setCustomParameters({ prompt: 'select_account' });
     try {
-      await firebase.signInWithPopup(auth, provider);
+      const { user } = await firebase.signInWithPopup(auth, provider);
+      if (currentUid && user?.uid === currentUid) checkAccess(user);
     } catch (error) {
       if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error.code)) {
         try {
@@ -1081,11 +1115,15 @@ if (!course) {
         showFeedback('No pudimos iniciar sesión con Google. Intenta otra vez.');
       }
     } finally {
-      google.disabled = false;
+      signingIn = false;
+      button.disabled = false;
     }
-  });
+  }
+  google.addEventListener('click', () => verifyWithGoogle(google));
+  chooseAccount.addEventListener('click', () => verifyWithGoogle(chooseAccount, true));
+  noPurchaseAccount.addEventListener('click', () => verifyWithGoogle(noPurchaseAccount, true));
   retry.addEventListener('click', async () => {
-    if (accessMode === 'payment-pending' || purchaseIdentity || !firebase) return connectCourse();
+    if (['payment-pending', 'purchase-retry'].includes(accessMode) || purchaseIdentity || !firebase) return connectCourse();
     if (accessMode === 'verify-email') await auth.currentUser?.reload().catch(() => {});
     checkAccess(auth.currentUser);
   });
@@ -1118,6 +1156,13 @@ if (!course) {
       }
     });
   }
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage || event.key !== purchaseSessionKey() || event.newValue || !purchaseIdentity) return;
+    purchaseSession = undefined;
+    purchaseIdentity = undefined;
+    clearPurchaseVerification();
+    connectAuth();
+  });
   account.addEventListener('click', () => toggleAccount(accountMenu.hidden));
   for (const button of document.querySelectorAll('[data-account-trigger]')) {
     button.addEventListener('click', () => toggleAccount(accountMenu.hidden));
