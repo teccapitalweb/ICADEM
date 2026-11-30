@@ -24,7 +24,7 @@ const courses = {
     ],
   },
 };
-const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', certificado: 'Certificado' };
+const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', certificado: 'Certificado', regalo: 'Curso de regalo' };
 const url = new URL(location.href);
 const slug = url.searchParams.get('curso');
 const course = Object.hasOwn(courses, slug) ? courses[slug] : null;
@@ -41,22 +41,34 @@ const verify = byId('verify');
 const changeAccount = access.querySelector('[data-sign-out]');
 const account = byId('account');
 const accountMenu = byId('account-menu');
+const giftEntry = byId('gift-entry');
+const giftDescription = byId('gift-entry-description');
+const giftLink = byId('gift-entry-link');
+const giftList = byId('gift-list');
+const giftResult = byId('gift-result');
+const giftTabs = [...document.querySelectorAll('[data-gift-kind]')];
+const giftHosts = new Set(['storage.googleapis.com', 'icadem-vip.firebasestorage.app']);
 
 let firebase;
 let auth;
 let attempt = 0;
 let request;
+let gift;
+let giftKind;
+let giftRequest;
 
 function selectedTab() {
   const key = location.hash.slice(1);
-  return Object.hasOwn(tabs, key) ? key : 'inicio';
+  const allowed = key !== 'regalo' || Boolean(gift);
+  return Object.hasOwn(tabs, key) && allowed ? key : 'inicio';
 }
 
 function updateLoginLink() {
   const target = new URL('/aula/', location.origin);
   target.searchParams.set('curso', slug);
   if (checkoutId) target.searchParams.set('checkout', checkoutId);
-  target.hash = selectedTab();
+  const tab = selectedTab();
+  target.hash = tab === 'regalo' ? 'inicio' : tab;
   emailLogin.href = '/vip-auth.html?' + new URLSearchParams({ redirect: target.pathname + target.search + target.hash });
 }
 
@@ -90,6 +102,7 @@ function toggleAccount(open) {
 function updateView(focus = false) {
   if (classroom.hidden) return;
   const tab = selectedTab();
+  if (tab !== 'regalo' && !byId('regalo').hidden) clearGiftResult(giftPrompt());
   toggleAccount(false);
   byId('topbar-title').textContent = tabs[tab];
   for (const view of document.querySelectorAll('.course-view')) view.hidden = view.id !== tab;
@@ -100,6 +113,134 @@ function updateView(focus = false) {
   if (focus) {
     window.scrollTo(0, 0);
     byId(tab).querySelector('h1').focus({ preventScroll: true });
+  }
+}
+
+function giftPrompt() {
+  return giftKind === 'material' ? 'Selecciona un material para abrirlo.' : 'Selecciona una clase para reproducirla.';
+}
+
+function clearGiftResult(message = '') {
+  giftRequest?.abort();
+  giftRequest = undefined;
+  const video = giftResult.querySelector('video');
+  if (video) {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }
+  giftResult.textContent = message;
+}
+
+async function loadGiftItem(item, button) {
+  const kind = giftKind;
+  const user = gift.user;
+  clearGiftResult(kind === 'clase' ? 'Cargando clase…' : 'Preparando archivo…');
+  const controller = new AbortController();
+  giftRequest = controller;
+  button.disabled = true;
+  const timeout = setTimeout(() => controller.abort('timeout'), 12000);
+  try {
+    const token = await user.getIdToken();
+    if (controller.signal.aborted) return;
+    const response = await fetch(api + slug + '/regalo/' + kind + '/' + encodeURIComponent(item.id), {
+      headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal: controller.signal,
+    });
+    if (!response.ok) throw new Error('Gift resource unavailable');
+    const data = await response.json();
+    if (controller.signal.aborted) return;
+    const signedUrl = new URL(data.url);
+    if (signedUrl.protocol !== 'https:' || signedUrl.username || signedUrl.password ||
+        signedUrl.port || !giftHosts.has(signedUrl.hostname)) throw new Error('Invalid signed URL');
+    if (kind === 'clase') {
+      if (data.tipo !== 'video/mp4') throw new Error('Invalid video content type');
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.setAttribute('aria-label', item.titulo);
+      video.addEventListener('error', () => {
+        if (video.isConnected && !controller.signal.aborted) giftResult.textContent = 'No pudimos cargar la clase. Selecciónala para reintentar.';
+      }, { once: true });
+      video.src = signedUrl.href;
+      giftResult.replaceChildren(video);
+    } else {
+      const link = document.createElement('a');
+      link.className = 'button';
+      link.href = signedUrl.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Abrir ' + item.titulo;
+      giftResult.replaceChildren(link);
+      link.focus();
+    }
+  } catch {
+    if (giftRequest === controller && (!controller.signal.aborted || controller.signal.reason === 'timeout')) {
+      giftResult.textContent = 'No pudimos abrir este recurso. Intenta de nuevo.';
+    }
+  } finally {
+    clearTimeout(timeout);
+    button.disabled = false;
+  }
+}
+
+function showGiftItems(kind) {
+  if (!gift) return;
+  giftKind = kind;
+  clearGiftResult(giftPrompt());
+  for (const tab of giftTabs) tab.setAttribute('aria-pressed', String(tab.dataset.giftKind === kind));
+  const resources = kind === 'material' ? gift.materiales : gift.clases;
+  const rows = resources.filter(item => typeof item?.id === 'string' && /^[a-z0-9-]{1,64}$/.test(item.id) && typeof item.titulo === 'string')
+    .map(item => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.titulo;
+      button.addEventListener('click', () => loadGiftItem(item, button));
+      row.append(button);
+      return row;
+    });
+  giftList.replaceChildren(...rows);
+  if (!rows.length) giftResult.textContent = 'Todavía no hay contenido en esta sección.';
+}
+
+function displayGift(data, user) {
+  if (slug !== 'auxiliar-de-recursos-humanos') return;
+  const bundle = data.regalo;
+  if (bundle && typeof bundle.titulo === 'string' && Array.isArray(bundle.clases) && Array.isArray(bundle.materiales)) {
+    gift = { user, clases: bundle.clases, materiales: bundle.materiales };
+    giftDescription.textContent = bundle.titulo;
+    byId('gift-title').textContent = bundle.titulo;
+    giftEntry.hidden = false;
+    giftLink.hidden = false;
+    showGiftItems('clase');
+    updateView();
+  } else {
+    giftEntry.hidden = data.regaloPendiente !== true;
+    giftDescription.textContent = data.regaloPendiente ? 'Estamos comprobando el acceso al regalo.' : '';
+  }
+}
+
+async function waitForGift(endpoint, headers, user, revision, controller) {
+  const timeout = setTimeout(() => controller.abort(), 18000);
+  try {
+    for (let retry = 0; retry < 5; retry++) {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      if (revision !== attempt || controller.signal.aborted) return;
+      const response = await fetch(endpoint, { headers, signal: controller.signal, cache: 'no-store' }).catch(() => null);
+      if (!response?.ok) continue;
+      const data = await response.json().catch(() => null);
+      if (revision !== attempt || controller.signal.aborted) return;
+      if (data && (data.regalo || data.regaloPendiente !== true)) {
+        displayGift(data, user);
+        return;
+      }
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (revision === attempt && !gift && !giftEntry.hidden) {
+      giftDescription.textContent = 'La verificación continúa. Regresa al aula en unos minutos.';
+    }
   }
 }
 
@@ -124,6 +265,15 @@ function openClassroom(user) {
 async function checkAccess(user) {
   const revision = ++attempt;
   request?.abort();
+  if (slug === 'auxiliar-de-recursos-humanos') {
+    clearGiftResult();
+    gift = null;
+    giftEntry.hidden = true;
+    giftLink.hidden = true;
+    giftList.replaceChildren();
+    byId('gift-title').textContent = '';
+    giftDescription.textContent = '';
+  }
   if (!user) {
     showAccess('Entra a tu curso', 'Usa el mismo correo que registraste al pagar tu inscripción.', 'sign-in');
     return;
@@ -137,15 +287,20 @@ async function checkAccess(user) {
     if (revision !== attempt) return;
     const endpoint = new URL(api + slug + '/aula');
     if (checkoutId) endpoint.searchParams.set('checkout', checkoutId);
+    const headers = { Authorization: 'Bearer ' + token };
     const response = await fetch(endpoint, {
-      headers: { Authorization: 'Bearer ' + token },
+      headers,
       signal: controller.signal,
       cache: 'no-store',
     });
     const data = await response.json();
     if (revision !== attempt) return;
     if (response.ok && typeof data.curso === 'string' && Array.isArray(data.clases) && Array.isArray(data.materiales)) {
+      displayGift(data, user);
       openClassroom(user);
+      if (slug === 'auxiliar-de-recursos-humanos' && data.regaloPendiente === true && !gift) {
+        waitForGift(endpoint, headers, user, revision, controller);
+      }
     } else if (response.status === 403 && data.code === 'verificar-correo') {
       showAccess('Verifica tu correo', 'Confirma tu correo para vincular la compra a esta cuenta.', 'verify-email');
     } else if (response.status === 403 && data.code === 'sin-compra') {
@@ -261,5 +416,6 @@ if (!course) {
     updateLoginLink();
     updateView(true);
   });
+  for (const tab of giftTabs) tab.addEventListener('click', () => showGiftItems(tab.dataset.giftKind));
   connectAuth();
 }

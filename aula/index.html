@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=1">
-  <script type="module" src="/aula/aula.js?v=1"></script>
+  <link rel="stylesheet" href="/aula/aula.css?v=2">
+  <script type="module" src="/aula/aula.js?v=2"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -110,6 +110,13 @@
             </div>
             <a class="button" href="#clases">Ver clases</a>
           </section>
+          <section class="start gift-entry" id="gift-entry" aria-labelledby="gift-entry-title" hidden>
+            <div class="start-copy">
+              <h2 id="gift-entry-title">Tu curso de regalo</h2>
+              <p id="gift-entry-description" aria-live="polite"></p>
+            </div>
+            <a class="button" id="gift-entry-link" href="#regalo" hidden>Abrir curso de regalo</a>
+          </section>
           <div class="quick-links">
             <a class="quick-card" href="#clases"><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg><div><strong>Clases</strong><span>Consulta los cinco módulos</span></div></a>
             <a class="quick-card" href="#materiales"><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><div><strong>Materiales</strong><span>Guías y recursos del curso</span></div></a>
@@ -149,6 +156,21 @@
             <svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg>
             <div><h2>Información pendiente</h2><p>Publicaremos aquí las indicaciones del certificado cuando estén disponibles.</p></div>
           </article>
+        </section>
+        <section id="regalo" class="course-view" aria-labelledby="gift-title" hidden>
+          <a class="back-link gift-back" href="#inicio">Volver al inicio del aula</a>
+          <h1 class="view-title" id="gift-title" tabindex="-1"></h1>
+          <p class="view-description">Clases y materiales de tu curso de regalo.</p>
+          <div class="gift-tabs" role="group" aria-label="Contenido del curso de regalo">
+            <button class="button button-outline" type="button" data-gift-kind="clase" aria-pressed="true">Clases</button>
+            <button class="button button-outline" type="button" data-gift-kind="material" aria-pressed="false">Materiales</button>
+          </div>
+          <div class="gift-layout">
+            <div class="program">
+              <ol class="gift-list" id="gift-list" aria-label="Recursos del curso de regalo"></ol>
+            </div>
+            <div class="gift-result" id="gift-result" aria-live="polite"></div>
+          </div>
         </section>
       </main>
     </div>

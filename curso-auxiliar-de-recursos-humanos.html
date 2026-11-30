@@ -20,10 +20,10 @@
   <link rel="stylesheet" href="/css/curso-auxiliar-de-recursos-humanos.css?v=9">
   <link rel="stylesheet" href="/css/curso-oferta-icadem.css?v=2">
   <link rel="stylesheet" href="/css/curso-acento-comercial.css?v=1">
-  <link rel="stylesheet" href="/css/curso-auxiliar-rh-paleta.css">
+  <link rel="stylesheet" href="/css/curso-auxiliar-rh-paleta.css?v=2">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
-  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=4"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=5"></script>
 </head>
 <body class="rh-course">
   <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -49,13 +49,12 @@
     <section class="hero" aria-labelledby="titulo-curso">
       <div class="shell hero-grid">
         <div class="hero-offer">
-          <div class="rh-launch" data-rh-countdown hidden>
-            <span class="rh-launch-label" data-rh-launch-caption>Cierre de la oferta de lanzamiento</span>
-            <span class="rh-clock" data-rh-time role="timer" aria-live="off"></span>
+          <div class="rh-launch" data-rh-gift-window hidden>
+            <span class="rh-launch-label">Tiempo para obtener tu regalo</span>
+            <strong class="rh-gift-clock" data-rh-gift-clock role="timer" aria-live="off"></strong>
           </div>
           <div class="rh-hero-badges">
-            <p class="eyebrow hero-kicker" data-rh-open-enrollment>Inscripciones abiertas</p>
-            <p class="eyebrow hero-kicker" data-rh-promotion hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2.5 12 9.5-9.5h7a2.5 2.5 0 0 1 2.5 2.5v7L12 21.5Z"/><circle cx="16.5" cy="7.5" r="1"/></svg>Oferta por lanzamiento</p>
+            <p class="eyebrow hero-kicker"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2.5 12 9.5-9.5h7a2.5 2.5 0 0 1 2.5 2.5v7L12 21.5Z"/><circle cx="16.5" cy="7.5" r="1"/></svg>Oferta del curso</p>
             <p class="rh-seat-badge" data-rh-seats hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m5 9v-2a4 4 0 0 0-4-4"/></svg><span data-rh-seat-count></span></p>
           </div>
         </div>
@@ -73,13 +72,15 @@
           <p class="hero-intro">Prepárate para apoyar al área de RH. Practica cómo prevenir riesgos laborales, calcular finiquitos y aguinaldos, e identificar los componentes de una nómina.</p>
           <ul class="rh-hero-benefits" role="list">
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>5 módulos con ejercicios prácticos</li>
-            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Aprende sobre finiquito, aguinaldo y nómina</li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Curso pregrabado, a tu ritmo</li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Acceso a tu aula al confirmar el pago</li>
           </ul>
-          <p class="rh-hero-price"><strong>$650 <span>MXN</span></strong><span>Pago único</span></p>
+          <p class="rh-price-before">Antes: <s>$1050 MXN</s></p>
+          <p class="rh-hero-price"><strong>$650 <span>MXN</span></strong><span>Ahorras $400 MXN</span></p>
           <div class="hero-actions">
             <a class="button button-primary" href="#informes" data-rh-buy>Inscribirme <span aria-hidden="true">→</span></a>
             <a class="button button-quiet" href="#ponente">Conoce a la ponente</a>
+            <button class="button button-quiet rh-gift-trigger" type="button" data-rh-gift-open aria-haspopup="dialog" aria-controls="regalo-curso">Ver el curso de regalo</button>
           </div>
         </div>
       </div>
@@ -398,10 +399,11 @@
         <div class="course-enrollment-card">
           <p class="course-enrollment-state">Inscripciones abiertas</p>
           <h2 id="titulo-informes">Prepárate como auxiliar de Recursos Humanos</h2>
-          <p class="course-enrollment-mode">Curso en línea · Aula disponible al confirmar tu pago</p>
+          <p class="course-enrollment-mode">Curso pregrabado · Aula disponible al confirmar tu pago</p>
           <div class="course-enrollment-price">
+            <p class="rh-price-before">Antes: <s>$1050 MXN</s></p>
             <p><strong>$650 <span>MXN</span></strong></p>
-            <p class="course-enrollment-once">Pago único</p>
+            <p class="course-enrollment-once">Pago único · Ahorras $400 MXN</p>
           </div>
           <ul class="course-enrollment-benefits" role="list">
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>5 módulos para conocer las funciones del área de RH</span></li>
@@ -410,9 +412,9 @@
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Prestaciones de ley y elaboración de un recibo de nómina</span></li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Con la Mtra. Marilyn de los Ángeles Cabrera Rodríguez</span></li>
           </ul>
-          <div class="rh-launch course-enrollment-timer" data-rh-countdown hidden>
-            <span class="rh-launch-label" data-rh-launch-caption>Cierre de la oferta de lanzamiento</span>
-            <span class="rh-clock" data-rh-time role="timer" aria-live="off"></span>
+          <div class="rh-launch course-enrollment-timer" data-rh-gift-window hidden>
+            <span class="rh-launch-label">Tiempo para obtener tu regalo</span>
+            <strong class="rh-gift-clock" data-rh-gift-clock role="timer" aria-live="off"></strong>
           </div>
           <a class="button rh-buy-button course-enrollment-button" href="#informes" data-rh-buy>Quiero mi lugar</a>
           <a class="course-aula-link" href="/aula/?curso=auxiliar-de-recursos-humanos">Ya compré · Entrar a mi curso</a>
@@ -445,9 +447,27 @@
     </div>
     <div class="rh-payment-body">
       <p class="rh-offer-note">Inscripción anticipada. ICADEM aún no ha publicado la fecha de inicio del curso.</p>
+      <p class="rh-offer-note" data-rh-checkout-gift hidden>Si se confirma tu pago antes de <strong data-rh-gift-clock role="timer" aria-live="off"></strong>, se agrega el curso de Indicadores de RRHH a tu aula.</p>
       <p data-rh-checkout-status role="status">Preparando el pago seguro con Stripe…</p>
       <button class="button rh-buy-button" type="button" data-rh-retry hidden>Reintentar</button>
       <div data-rh-checkout-mount hidden></div>
+    </div>
+  </dialog>
+  <dialog class="rh-gift-dialog" id="regalo-curso" aria-labelledby="rh-gift-title" aria-describedby="rh-gift-description">
+    <div class="rh-gift-cover">
+      <img src="/assets/curso-abarrotes/portada-indicadores-rrhh.webp" width="960" height="540" alt="" fetchpriority="low">
+      <span>Curso de regalo</span>
+      <form method="dialog"><button class="rh-payment-close" type="submit" aria-label="Cerrar oferta de regalo" autofocus>×</button></form>
+    </div>
+    <div class="rh-gift-content">
+      <h2 id="rh-gift-title">Indicadores de RRHH con Tableros de Control</h2>
+      <p id="rh-gift-description" data-rh-gift-description>Inscríbete a Auxiliar de Recursos Humanos y confirma tu pago dentro de esta reserva de 12 horas para recibir el curso de regalo en tu aula.</p>
+      <div class="rh-launch" data-rh-gift-window hidden>
+        <span class="rh-launch-label">Tiempo restante de tu reserva</span>
+        <strong class="rh-gift-clock" data-rh-gift-clock role="timer" aria-live="off"></strong>
+      </div>
+      <button class="button button-primary" type="button" data-rh-gift-claim hidden>Inscribirme con regalo</button>
+      <form method="dialog"><button class="rh-gift-later" type="submit">Ahora no</button></form>
     </div>
   </dialog>
 </body>
