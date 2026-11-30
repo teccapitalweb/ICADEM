@@ -10,9 +10,10 @@
   <link rel="icon" href="/assets/logo/icadem-professional-mark-2026.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://icadem-webhook-production.up.railway.app" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=6">
-  <script type="module" src="/aula/aula.js?v=9"></script>
+  <link rel="stylesheet" href="/aula/aula.css?v=7">
+  <script type="module" src="/aula/aula.js?v=10"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -30,11 +31,7 @@
     <symbol id="icon-cerrar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
-  <main class="access" id="access">
-    <div class="access-cover" id="access-cover" hidden>
-      <img id="access-image" alt="" width="1280" height="720">
-      <div class="access-cover-copy"><span>Aula virtual</span><p data-course-title></p></div>
-    </div>
+  <main class="access" id="access" aria-busy="true">
     <section class="access-content" aria-labelledby="access-title">
       <div class="access-card">
         <a class="brand" href="/" aria-label="Inicio de ICADEM">
@@ -45,10 +42,10 @@
         <h1 id="access-title">Abriendo el aula</h1>
         <p class="access-description" id="access-description" role="status">Preparando el acceso a tu curso.</p>
         <div class="access-actions" id="access-actions" hidden>
-          <button type="button" class="button button-google" id="google" hidden>Continuar con Google</button>
+          <button type="button" class="button" id="google" hidden>Verificar mi correo con Google</button>
           <button type="button" class="button" id="retry" hidden>Comprobar acceso</button>
           <button type="button" class="button button-outline" id="verify" hidden>Enviar correo de verificación</button>
-          <button type="button" class="button button-link" data-sign-out hidden>Cambiar de cuenta</button>
+          <button type="button" class="button button-outline" id="choose-account" hidden>Usar otro correo</button>
           <button type="button" class="button button-outline" id="return-to-purchase" hidden>Volver a mi curso</button>
           <a class="button button-link" href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Necesito ayuda para entrar</a>
         </div>
@@ -63,6 +60,17 @@
       </div>
     </section>
   </main>
+
+  <dialog id="no-purchase-dialog" class="access-dialog" aria-labelledby="no-purchase-title" aria-describedby="no-purchase-message">
+    <form method="dialog">
+      <button class="access-dialog-close button button-outline" aria-label="Cerrar aviso"><svg class="icon" aria-hidden="true"><use href="#icon-cerrar"/></svg></button>
+    </form>
+    <h2 id="no-purchase-title">No encontramos un pago para este curso</h2>
+    <p id="no-purchase-message">El correo <strong id="no-purchase-email"></strong> no tiene una compra confirmada para este curso. Si pagaste con otro correo, úsalo para entrar.</p>
+    <button type="button" class="button" id="no-purchase-account" autofocus>Usar otro correo</button>
+    <p id="no-purchase-feedback" class="access-feedback" role="status" hidden></p>
+    <a class="back-link" href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Necesito ayuda para entrar</a>
+  </dialog>
 
   <div class="classroom" id="classroom" hidden>
     <header class="topbar">

@@ -44,15 +44,10 @@ button:disabled { opacity: .65; cursor: wait; }
 .button-link { background: none; color: var(--accent); }
 .button-link:not(:disabled):hover { background: var(--soft); }
 
-.access { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
-.access:has(.access-cover[hidden]) { grid-template-columns: minmax(0, 1fr); }
-.access-cover { display: flex; align-items: end; isolation: isolate; position: relative; padding: clamp(28px, 5vw, 72px); color: var(--white); background: var(--navy-deep); overflow: hidden; }
-.access-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.access-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0e23342b 12%, #0e2334c2 63%, #102236 100%); z-index: -1; }
-.access-cover-copy span { display: block; margin-bottom: 10px; color: #cee2f2; font-size: 1rem; font-weight: 800; }
-.access-cover-copy p { max-width: 14ch; font-size: clamp(2.5rem, 4.1vw, 4.5rem); line-height: 1.02; font-weight: 800; letter-spacing: -.04em; }
+.access { display: grid; min-height: 100vh; min-height: 100dvh; }
 .access-content { display: grid; align-items: center; justify-items: center; padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); }
 .access-card { width: min(100%, 410px); padding: 28px; background: var(--white); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.access[aria-busy="true"] .access-card { background: transparent; border-color: transparent; box-shadow: none; }
 .access-card .brand { margin-bottom: 22px; }
 .access-course { margin-bottom: 10px; color: var(--accent); font-size: .88rem; font-weight: 800; }
 .access-card h1 { font-size: 1.68rem; }
@@ -63,6 +58,14 @@ button:disabled { opacity: .65; cursor: wait; }
 .access-feedback, .classroom-feedback { padding: 9px 12px; border-radius: 8px; background: var(--soft); color: var(--ink); font-size: .9rem; }
 .access-feedback { margin-top: 12px; }
 .back-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 9px; color: var(--accent); font-size: .9rem; font-weight: 700; text-underline-offset: 3px; }
+
+.access-dialog { width: min(calc(100% - 28px), 415px); max-height: calc(100% - 28px); padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); color: var(--ink); box-shadow: 0 24px 72px #10223640; }
+.access-dialog::backdrop { background: #10223680; }
+.access-dialog form { display: flex; justify-content: flex-end; margin: -10px -10px 4px; }
+.access-dialog-close { width: 44px; min-height: 44px; padding: 0; }
+.access-dialog h2 { font-size: clamp(1.25rem, 4vw, 1.5rem); }
+#no-purchase-message { margin: 10px 0 18px; color: var(--muted); overflow-wrap: anywhere; }
+#no-purchase-account { width: 100%; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -350,8 +353,6 @@ progress::-moz-progress-bar { border-radius: 999px; background: var(--accent); }
   .course-hero-actions { margin-top: 15px; }
   .overview-lessons { margin-top: 26px; }
   .gift-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .access { grid-template-columns: minmax(0, 1fr); }
-  .access-cover { display: none; }
   .access-card { padding: 23px 19px; }
 }
 
