@@ -1,10 +1,16 @@
 import { playConfetti } from '/js/curso-regalo-celebracion.js?v=2';
+import { createProgress } from './progreso.js';
 
 const courses = {
   'administra-tu-tienda-de-abarrotes': {
     name: 'Administra tu tienda de abarrotes',
     instructor: 'L.C. Fayne Cristel Gómez Barrios',
     cover: '/assets/curso-abarrotes/portada-abarrotes.jpg',
+    description: 'Controla tu inventario, conoce tus ganancias y mejora las ventas de tu tienda con ejercicios prácticos.',
+    times: [3387, 4435, 3539, 3526, 3231],
+    lessonArt: ['diagnostico', 'inventarios', 'finanzas', 'ventas', 'digitalizacion'],
+    materialArt: ['stock', 'finanzas', 'inventarios', 'diagnostico', 'finanzas', 'clientes', 'terminal', 'stock'],
+    materialTypes: ['PDF', 'PDF', 'PDF', 'PDF', 'PDF', 'PDF', 'PDF', 'Excel'],
     modules: [
       'Diagnóstico y estructura del negocio',
       'Control de inventarios y proveedores',
@@ -17,6 +23,9 @@ const courses = {
     name: 'Auxiliar de Recursos Humanos',
     instructor: 'Mtra. Marilyn de los Ángeles Cabrera Rodríguez',
     cover: '/assets/curso-auxiliar-rh/portada-video.webp',
+    description: 'Practica el cálculo de finiquitos, aguinaldos y nómina, y conoce las funciones de un auxiliar de Recursos Humanos.',
+    times: [3933, 3812, 4226, 3418, 4102],
+    materialTypes: ['Excel', 'Excel', 'Excel', 'Excel', 'Excel'],
     modules: [
       'Funciones y objetivos de Recursos Humanos',
       'Salud ocupacional y seguridad laboral',
@@ -29,6 +38,10 @@ const courses = {
     name: 'Práctico de Auxiliar Contable',
     instructor: 'C.P. Daniela Patricia Correa Vázquez',
     cover: '/assets/curso-practico-de-auxiliar-contable/portada-video.webp',
+    description: 'Aplica los fundamentos contables a registros, estados financieros, nómina y herramientas digitales.',
+    times: [2570, 3768, 4654, 3568, 2739],
+    materialArt: ['fundamentos-auxiliar-contable', '', 'catalogo-cuentas-sat', 'cuotas-imss-2026', 'manual-auxiliar-contable', 'plantilla-polizas'],
+    materialTypes: ['Presentación', 'PDF', 'Word', 'PDF', 'Word', 'Excel'],
     modules: [
       'Fundamentos del auxiliar contable',
       'Registros contables y control de operaciones',
@@ -72,12 +85,34 @@ let giftKind;
 let giftRequest;
 let mediaRequest;
 let materialRequest;
-let firstClass;
+let mediaData;
+let student;
+let progress;
+let activeClass;
+let flushPlayback;
 
-function showPlayerMessage(output, message) {
+function courseArt(kind, index) {
+  const name = (kind === 'clase' ? course.lessonArt : course.materialArt)?.[index];
+  if (!name) return course.cover;
+  const prefix = slug === 'administra-tu-tienda-de-abarrotes' ? '/assets/aula-covers/abarrotes-' : '/assets/materiales/covers/';
+  return prefix + name + '.webp';
+}
+
+function illustration(source, className = '') {
+  const image = document.createElement('img');
+  image.src = source;
+  image.className = className;
+  image.alt = '';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.addEventListener('error', () => { if (source !== course.cover) image.src = course.cover; }, { once: true });
+  return image;
+}
+
+function showPlayerMessage(output, message, source = course.cover) {
   const cover = document.createElement('img');
   cover.className = 'player-cover';
-  cover.src = course.cover;
+  cover.src = source;
   cover.alt = '';
   const copy = document.createElement('p');
   copy.className = 'player-cover-copy';
@@ -85,7 +120,9 @@ function showPlayerMessage(output, message) {
   output.replaceChildren(cover, copy);
 }
 
-function clearMedia() {
+function clearMedia(save = true) {
+  if (save) flushPlayback?.();
+  flushPlayback = undefined;
   mediaRequest?.abort();
   mediaRequest = undefined;
   const player = byId('course-player');
@@ -99,12 +136,40 @@ function clearMedia() {
   player.hidden = true;
 }
 
-async function openMedia(user, resource, kind, button, selected = true) {
+function watchPlayback(video, id, model) {
+  const position = model?.state.clases[id]?.posicion;
+  if (position > 0) video.addEventListener('loadedmetadata', () => {
+    if (position < video.duration - 3) video.currentTime = position;
+  }, { once: true });
+  let last = 0;
+  flushPlayback = () => {
+    if (video.readyState > 0) model?.record(id, video.currentTime);
+  };
+  video.addEventListener('timeupdate', () => {
+    if (!video.isConnected || Math.abs(video.currentTime - last) < 15) return;
+    last = video.currentTime;
+    flushPlayback?.();
+  });
+  video.addEventListener('pause', () => {
+    if (video.isConnected) flushPlayback?.();
+  });
+  video.addEventListener('ended', () => {
+    if (video.isConnected) model?.record(id, video.currentTime, { complete: true });
+  });
+}
+
+async function openMedia(user, resource, kind, button) {
   if (kind === 'clase') {
-    firstClass = undefined;
     clearMedia();
-    for (const item of byId('module-list').querySelectorAll('button[aria-current]')) item.removeAttribute('aria-current');
-    button.setAttribute('aria-current', 'true');
+    activeClass = resource;
+    const index = mediaData.clases.indexOf(resource);
+    byId('active-class-title').textContent = course.modules[index] || resource.titulo;
+    progress?.record(resource.id, progress.state.clases[resource.id]?.posicion || 0, { select: true });
+    if (selectedTab() !== 'clases') location.hash = '#clases';
+    updateView();
+    refreshLearning();
+    window.scrollTo(0, 0);
+    byId('active-class-title').focus({ preventScroll: true });
   }
   else materialRequest?.abort();
   const controller = new AbortController();
@@ -114,9 +179,10 @@ async function openMedia(user, resource, kind, button, selected = true) {
   const revision = attempt;
   const output = byId(kind === 'clase' ? 'course-player' : 'material-result');
   output.hidden = false;
-  if (kind === 'clase') showPlayerMessage(output, 'Preparando ' + resource.titulo.toLowerCase() + '…');
+  const art = kind === 'clase' ? courseArt(kind, mediaData.clases.indexOf(resource)) : '';
+  if (kind === 'clase') showPlayerMessage(output, 'Preparando ' + resource.titulo.toLowerCase() + '…', art);
   else output.textContent = 'Preparando el archivo…';
-  button.disabled = true;
+  if (button) button.disabled = true;
   try {
     const token = await user.getIdToken();
     const response = await fetch(api + slug + '/aula/' + kind + '/' + encodeURIComponent(resource.id), {
@@ -133,14 +199,14 @@ async function openMedia(user, resource, kind, button, selected = true) {
       video.controls = true;
       video.playsInline = true;
       video.preload = 'metadata';
-      video.poster = course.cover;
+      video.poster = art;
       video.setAttribute('aria-label', resource.titulo);
       video.addEventListener('error', () => {
-        if (video.isConnected) showPlayerMessage(output, 'No pudimos reproducir esta clase. Selecciónala para volver a intentar.');
+        if (video.isConnected) showPlayerMessage(output, 'No pudimos reproducir esta clase. Selecciónala para volver a intentar.', art);
       });
+      watchPlayback(video, resource.id, progress);
       video.src = file.href;
       output.replaceChildren(video);
-      if (selected && selectedTab() === 'clases') output.scrollIntoView({ block: 'nearest' });
       return;
     }
     const link = document.createElement('a');
@@ -152,7 +218,7 @@ async function openMedia(user, resource, kind, button, selected = true) {
     if (selectedTab() === 'materiales') link.click();
   } catch {
     if ((!controller.signal.aborted || controller.signal.reason === 'timeout') && revision === attempt) {
-      if (kind === 'clase') showPlayerMessage(output, 'No pudimos abrir esta clase. Selecciónala para volver a intentar.');
+      if (kind === 'clase') showPlayerMessage(output, 'No pudimos abrir esta clase. Selecciónala para volver a intentar.', art);
       else {
         output.textContent = 'No pudimos descargar este archivo. Intenta de nuevo.';
         if (selectedTab() === 'materiales') output.scrollIntoView({ block: 'nearest' });
@@ -160,51 +226,158 @@ async function openMedia(user, resource, kind, button, selected = true) {
     }
   } finally {
     clearTimeout(timeout);
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
 
+function label(className, value) {
+  const element = document.createElement('span');
+  element.className = className;
+  element.textContent = value;
+  return element;
+}
+
+function nextLesson() {
+  if (!mediaData || !progress) return undefined;
+  const { clases, ultimaClaseId } = progress.state;
+  const resume = mediaData.clases.find(item => item.id === ultimaClaseId && !clases[item.id]?.completada);
+  return resume || mediaData.clases.find(item => !clases[item.id]?.completada) || mediaData.clases[0];
+}
+
+function updateCount(marker, text) {
+  for (const element of document.querySelectorAll('[' + marker + ']')) element.textContent = text;
+}
+
+function refreshLearning() {
+  if (!mediaData || !progress) return;
+  const total = mediaData.clases.length;
+  const { clases, ultimaClaseId } = progress.state;
+  const completed = mediaData.clases.filter(item => clases[item.id]?.completada).length;
+  const percent = total ? Math.round(completed * 100 / total) : 0;
+  updateCount('data-class-count', total + (total === 1 ? ' clase' : ' clases'));
+  const materials = mediaData.materiales.length;
+  updateCount('data-material-count', materials + (materials === 1 ? ' recurso' : ' recursos'));
+  updateCount('data-progress-value', percent + '%');
+  updateCount('data-progress-summary', completed + ' de ' + total + ' clases completadas');
+  updateCount('data-completed-count', completed);
+  updateCount('data-pending-count', total - completed);
+  for (const meter of document.querySelectorAll('[data-progress-meter]')) meter.value = percent;
+  for (const ring of document.querySelectorAll('[data-progress-ring]')) {
+    ring.style.setProperty('--progress', percent + '%');
+    ring.setAttribute('aria-label', 'Avance del ' + percent + '%');
+  }
+  byId('start-title').textContent = !total ? 'Contenido en preparación'
+    : percent === 100 ? 'Completado' : ultimaClaseId ? 'En progreso' : 'Por empezar';
+  const next = nextLesson();
+  for (const row of document.querySelectorAll('[data-lesson-id]')) {
+    const id = row.dataset.lessonId;
+    const done = clases[id]?.completada === true;
+    const isNext = !done && id === next?.id;
+    row.classList.toggle('is-next', isNext);
+    row.classList.toggle('is-complete', done);
+    row.querySelector('.lesson-status').textContent = done ? 'Completada' : isNext ? 'Tu siguiente clase' : 'Disponible';
+    row.querySelector('.lesson-action').textContent = done ? 'Repasar' : 'Ver clase';
+    if (id === activeClass?.id) row.setAttribute('aria-current', 'true');
+    else row.removeAttribute('aria-current');
+  }
+  if (activeClass) {
+    const index = mediaData.clases.indexOf(activeClass);
+    const done = clases[activeClass.id]?.completada === true;
+    const complete = byId('mark-class-complete');
+    complete.disabled = done;
+    complete.textContent = done ? 'Clase completada' : 'Marcar como completada';
+    const duration = course.times[index] ? Math.round(course.times[index] / 60) + ' min' : 'Clase del curso';
+    byId('active-class-status').textContent = done ? 'Completada · ' + duration : duration;
+    byId('next-class').hidden = index >= total - 1;
+  }
+}
+
+function lessonRows(resources, user) {
+  return resources.map((resource, index) => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'media-row lesson-row';
+    button.dataset.lessonId = resource.id;
+    const thumb = illustration(courseArt('clase', index), 'lesson-thumb');
+    const copy = label('lesson-copy', '');
+    const duration = course.times[index] ? Math.round(course.times[index] / 60) + ' min' : '';
+    copy.append(
+      label('lesson-status', 'Disponible'),
+      label('lesson-title', course.modules[index] || resource.titulo),
+      label('lesson-meta', duration),
+    );
+    const number = label('module-number', String(index + 1).padStart(2, '0'));
+    number.setAttribute('aria-hidden', 'true');
+    button.append(number, thumb, copy, label('lesson-action', 'Ver clase'));
+    button.addEventListener('click', () => openMedia(user, resource, 'clase', button));
+    row.append(button);
+    return row;
+  });
+}
+
+function materialRows(resources, user) {
+  return resources.map((resource, index) => {
+    const row = document.createElement('li');
+    row.className = 'material-card';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'media-row material-button';
+    const art = label('material-art', '');
+    art.append(
+      illustration(courseArt('material', index)),
+      label('material-badge', course.materialTypes?.[index] || 'Recursos'),
+      label('material-index', String(index + 1).padStart(2, '0')),
+    );
+    const copy = label('material-card-copy', '');
+    copy.append(label('material-title', resource.titulo), label('material-card-action', 'Descargar'));
+    button.append(art, copy);
+    button.addEventListener('click', () => openMedia(user, resource, 'material', button));
+    row.append(button);
+    return row;
+  });
+}
+
+function relatedCourse(purchases) {
+  const variants = Object.keys(courses).filter(id => id !== slug);
+  const owned = Array.isArray(purchases) ? variants.find(id => purchases.includes(id)) : undefined;
+  const id = owned || (slug === 'practico-de-auxiliar-contable' ? 'auxiliar-de-recursos-humanos' : 'practico-de-auxiliar-contable');
+  byId('related-course-image').src = courses[id].cover;
+  byId('related-course-title').textContent = courses[id].name;
+  byId('related-course-status').textContent = owned ? 'Ya tienes acceso' : 'Ver información del curso';
+  byId('related-course-link').href = owned ? '/aula/?curso=' + id : '/curso-' + id + '.html';
+  const card = byId('related-course-card');
+  card.hidden = false;
+  const rail = document.querySelector('#class-syllabus .rail');
+  rail.querySelector('.related-card')?.remove();
+  const copy = card.cloneNode(true);
+  copy.removeAttribute('id');
+  for (const element of copy.querySelectorAll('[id]')) element.removeAttribute('id');
+  rail.append(copy);
+}
+
 function renderMedia(data, user) {
+  mediaData = data;
+  student = user;
+  progress = createProgress({
+    slug, user, endpoint: api + slug + '/aula/progreso',
+    ids: data.clases.map(item => item.id), initial: data.progreso, onChange: refreshLearning,
+  });
   const hasClasses = data.clases.length > 0;
   const hasMaterials = data.materiales.length > 0;
   byId('class-placeholder').hidden = hasClasses;
-  if (hasClasses) {
-    const player = byId('course-player');
-    player.hidden = false;
-    showPlayerMessage(player, 'Selecciona una clase del temario para reproducirla.');
-  }
-  function rows(resources, kind) {
-    return resources.map((resource, index) => {
-      const row = document.createElement('li');
-      const button = document.createElement('button');
-      button.className = 'media-row';
-      button.type = 'button';
-      const copy = document.createElement('span');
-      copy.className = 'media-row-copy';
-      copy.textContent = kind === 'clase' && course.modules[index]
-        ? resource.titulo + ' · ' + course.modules[index] : resource.titulo;
-      button.append(copy);
-      if (kind === 'material') {
-        const action = document.createElement('span');
-        action.className = 'media-row-action';
-        action.textContent = 'Descargar';
-        button.append(action);
-      } else if (index === 0) {
-        firstClass = () => openMedia(user, resource, 'clase', button, false);
-      }
-      button.addEventListener('click', () => openMedia(user, resource, kind, button));
-      row.append(button);
-      return row;
-    });
-  }
-  if (hasClasses) byId('module-list').replaceChildren(...rows(data.clases, 'clase'));
   byId('materials-placeholder').hidden = hasMaterials;
-  byId('material-list').replaceChildren(...rows(data.materiales, 'material'));
-  const hasMedia = hasClasses || hasMaterials;
-  byId('start-title').textContent = hasMedia ? 'Contenido disponible' : 'Contenido en preparación';
-  byId('classroom-welcome').textContent = hasMedia
+  byId('overview-list').replaceChildren(...lessonRows(data.clases, user));
+  byId('module-list').replaceChildren(...lessonRows(data.clases, user));
+  byId('material-list').replaceChildren(...materialRows(data.materiales, user));
+  for (const link of document.querySelectorAll('[data-resume-class]')) link.hidden = !hasClasses;
+  const totalMinutes = Math.round(course.times.slice(0, data.clases.length).reduce((total, seconds) => total + seconds, 0) / 60);
+  updateCount('data-course-duration', totalMinutes ? Math.floor(totalMinutes / 60) + ' h ' + totalMinutes % 60 + ' min' : 'A tu ritmo');
+  byId('classroom-welcome').textContent = hasClasses || hasMaterials
     ? 'Encuentra las grabaciones y los archivos publicados en las secciones del aula.'
-    : 'Tu lugar está reservado. Aquí aparecerán las clases y los materiales cuando se publiquen.';
+    : 'Tu lugar está reservado. Aquí aparecerá el contenido cuando se publique.';
+  relatedCourse(data.cursosConAcceso);
+  refreshLearning();
 }
 
 function selectedTab() {
@@ -248,24 +421,31 @@ function showFeedback(message) {
 function toggleAccount(open) {
   accountMenu.hidden = !open;
   account.setAttribute('aria-expanded', String(open));
+  for (const button of document.querySelectorAll('[data-account-trigger]')) button.setAttribute('aria-expanded', String(open));
 }
 
 function updateView(focus = false) {
   if (classroom.hidden) return;
   const tab = selectedTab();
-  if (tab !== 'clases') byId('course-player').querySelector('video')?.pause();
+  if (tab !== 'clases' && activeClass) {
+    clearMedia();
+    activeClass = undefined;
+    refreshLearning();
+  }
   if (tab !== 'regalo' && !byId('regalo').hidden) clearGiftResult(giftPrompt());
   toggleAccount(false);
   byId('topbar-title').textContent = tabs[tab];
   for (const view of document.querySelectorAll('.course-view')) view.hidden = view.id !== tab;
-  if (tab === 'clases') firstClass?.();
+  byId('class-player-section').hidden = !activeClass;
+  byId('class-syllabus').hidden = Boolean(activeClass);
   for (const link of document.querySelectorAll('[data-view]')) {
     if (link.dataset.view === tab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   if (focus) {
     window.scrollTo(0, 0);
-    byId(tab).querySelector('h1').focus({ preventScroll: true });
+    const heading = tab === 'clases' && activeClass ? byId('active-class-title') : byId(tab).querySelector('h1');
+    heading?.focus({ preventScroll: true });
   }
 }
 
@@ -408,7 +588,21 @@ function openClassroom(user, confirmedCheckout) {
   const email = user.email || '';
   byId('account-email').textContent = email;
   byId('account-menu-email').textContent = email;
-  account.textContent = (user.displayName?.trim() || email || 'I').slice(0, 1).toUpperCase();
+  const initial = (user.displayName?.trim() || email || 'I').slice(0, 1).toUpperCase();
+  account.textContent = initial;
+  try {
+    const photo = new URL(user.photoURL);
+    if (photo.protocol === 'https:' && ['lh3.googleusercontent.com', 'firebasestorage.googleapis.com'].includes(photo.hostname)) {
+      const avatar = document.createElement('img');
+      avatar.alt = '';
+      avatar.referrerPolicy = 'no-referrer';
+      avatar.addEventListener('error', () => {
+        if (avatar.isConnected) account.textContent = initial;
+      }, { once: true });
+      avatar.src = photo.href;
+      account.replaceChildren(avatar);
+    }
+  } catch {}
   byId('classroom-feedback').hidden = true;
   access.hidden = true;
   classroom.hidden = false;
@@ -430,12 +624,17 @@ async function checkAccess(user) {
   const revision = ++attempt;
   request?.abort();
   materialRequest?.abort();
-  firstClass = undefined;
-  clearMedia();
+  clearMedia(false);
+  activeClass = undefined;
+  student = undefined;
+  mediaData = undefined;
+  progress?.close();
+  progress = undefined;
   byId('material-list').replaceChildren();
   byId('material-result').replaceChildren();
   byId('material-result').hidden = true;
-  for (const button of byId('module-list').querySelectorAll('button')) button.disabled = true;
+  byId('overview-list').replaceChildren();
+  byId('module-list').replaceChildren();
   clearGiftResult();
   gift = null;
   giftEntry.hidden = true;
@@ -512,6 +711,7 @@ if (!course) {
   byId('access-actions').hidden = true;
   byId('course-options').hidden = false;
 } else {
+  document.documentElement.dataset.course = slug;
   document.title = course.name + ' · Aula ICADEM';
   for (const title of document.querySelectorAll('[data-course-title]')) title.textContent = course.name;
   for (const link of document.querySelectorAll('[data-landing]')) {
@@ -523,16 +723,7 @@ if (!course) {
   byId('access-image').src = course.cover;
   byId('course-image').src = course.cover;
   byId('course-instructor').textContent = course.instructor;
-  const modules = course.modules.map((title, index) => {
-    const item = document.createElement('li');
-    const number = document.createElement('span');
-    number.className = 'module-number';
-    number.textContent = index + 1;
-    number.setAttribute('aria-hidden', 'true');
-    item.append(number, title);
-    return item;
-  });
-  byId('module-list').replaceChildren(...modules);
+  byId('course-description').textContent = course.description;
   updateLoginLink();
 
   google.addEventListener('click', async () => {
@@ -574,8 +765,12 @@ if (!course) {
     });
   }
   account.addEventListener('click', () => toggleAccount(accountMenu.hidden));
+  for (const button of document.querySelectorAll('[data-account-trigger]')) {
+    button.addEventListener('click', () => toggleAccount(accountMenu.hidden));
+  }
   document.addEventListener('pointerdown', event => {
-    if (!accountMenu.contains(event.target) && !account.contains(event.target)) toggleAccount(false);
+    if (!accountMenu.contains(event.target) && !account.contains(event.target) &&
+        !event.target.closest('[data-account-trigger]')) toggleAccount(false);
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !accountMenu.hidden) {
@@ -587,6 +782,35 @@ if (!course) {
     updateLoginLink();
     updateView(true);
   });
+  for (const link of document.querySelectorAll('[data-resume-class]')) {
+    link.addEventListener('click', event => {
+      const lesson = nextLesson();
+      if (!student || !lesson) return;
+      event.preventDefault();
+      openMedia(student, lesson, 'clase');
+    });
+  }
+  byId('back-to-syllabus').addEventListener('click', () => {
+    const prior = activeClass?.id;
+    clearMedia();
+    activeClass = undefined;
+    updateView(true);
+    refreshLearning();
+    const row = [...byId('module-list').querySelectorAll('[data-lesson-id]')].find(button => button.dataset.lessonId === prior);
+    row?.focus();
+  });
+  byId('mark-class-complete').addEventListener('click', () => {
+    if (!activeClass || !progress) return;
+    const video = byId('course-player').querySelector('video');
+    const position = video?.readyState ? video.currentTime : progress.state.clases[activeClass.id]?.posicion;
+    progress.record(activeClass.id, position, { complete: true });
+  });
+  byId('next-class').addEventListener('click', () => {
+    if (!student || !mediaData || !activeClass) return;
+    const next = mediaData.clases[mediaData.clases.indexOf(activeClass) + 1];
+    if (next) openMedia(student, next, 'clase');
+  });
+  window.addEventListener('pagehide', () => flushPlayback?.());
   for (const tab of giftTabs) tab.addEventListener('click', () => showGiftItems(tab.dataset.giftKind));
   connectAuth();
 }
