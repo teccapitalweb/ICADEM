@@ -264,6 +264,37 @@ progress::-moz-progress-bar { border-radius: 999px; background: var(--accent); }
 .start h2, .empty-card h2 { font-size: 1.08rem; }
 .start p, .empty-card p { margin-top: 6px; color: var(--muted); font-size: .92rem; }
 .empty-card > .icon { box-sizing: content-box; padding: 10px; border-radius: 10px; background: var(--soft); color: var(--accent); }
+.certificate-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 296px); align-items: start; gap: clamp(16px, 2.6vw, 28px); max-width: 1000px; }
+.certificate-card { min-width: 0; padding: clamp(16px, 2.8vw, 30px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); }
+.certificate-card-head { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 20px; }
+.certificate-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: var(--soft); color: var(--accent); }
+.certificate-card-head h2 { font-size: clamp(1.06rem, 1.8vw, 1.32rem); }
+.certificate-card-head p, .certificate-guide li { color: var(--muted); font-size: .87rem; }
+.certificate-card-head p { margin-top: 4px; }
+.certificate-fields, .certificate-optional { display: grid; min-width: 0; gap: 15px; }
+.certificate-fields { border: 0; margin: 0; padding: 0; }
+.certificate-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.certificate-form :is(label, .certificate-field) { display: grid; min-width: 0; gap: 5px; color: var(--ink); font-size: .87rem; font-weight: 800; }
+.certificate-form input, .certificate-form select, .certificate-form textarea { width: 100%; min-width: 0; min-height: 46px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 500; }
+.certificate-form input::placeholder { color: var(--muted); opacity: 1; }
+.certificate-form textarea { resize: vertical; }
+.certificate-form input:focus, .certificate-form select:focus, .certificate-form textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.certificate-delivery { display: grid; gap: 3px; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.certificate-delivery dt { color: var(--muted); font-size: .77rem; font-weight: 700; }
+.certificate-delivery dd { margin: 0; color: var(--ink); font-size: .91rem; font-weight: 750; overflow-wrap: anywhere; }
+.certificate-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: baseline; gap: 9px 12px; margin-top: 13px; }
+.certificate-details { padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; }
+.certificate-details summary { padding-block: 10px; color: var(--accent-deep); font-size: .84rem; font-weight: 800; cursor: pointer; }
+.certificate-optional { padding: 2px 0 12px; }
+.certificate-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.certificate-error, .certificate-notice { margin-top: 12px; padding: 9px 12px; border-radius: 8px; font-size: .85rem; }
+.certificate-error { background: #fff1f1; color: #8a212b; }
+.certificate-notice { background: var(--soft); color: var(--ink); }
+.certificate-guide > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+.certificate-guide strong { color: var(--accent-deep); font-size: .91rem; }
+.certificate-guide ol { display: grid; gap: 10px; margin-top: 14px; padding-inline-start: 24px; }
+.certificate-guide li::marker { color: var(--accent); font-weight: 800; }
+.certificate-guide li[data-complete="true"] { color: var(--accent-deep); font-weight: 700; }
 .gift-entry { border-color: var(--progress-track); background: var(--soft); }
 .gift-entry .button { flex: none; white-space: normal; }
 .gift-back { margin: 0 0 10px; }
@@ -309,6 +340,7 @@ progress::-moz-progress-bar { border-radius: 999px; background: var(--accent); }
 }
 
 @media (max-width: 700px) {
+  .certificate-layout { grid-template-columns: minmax(0, 1fr); }
   .course-hero { min-height: 0; grid-template-columns: minmax(0, 1fr); border-radius: 20px; }
   .course-hero > img { grid-row: 1; width: 100%; height: auto; aspect-ratio: 16 / 8; }
   .course-hero-copy { padding: 20px 18px; }
@@ -324,6 +356,8 @@ progress::-moz-progress-bar { border-radius: 999px; background: var(--accent); }
 }
 
 @media (max-width: 540px) {
+  .certificate-field-row { grid-template-columns: minmax(0, 1fr); }
+  .certificate-actions > * { flex: 1 1 100%; }
   .view { padding-inline: 13px; }
   .dashboard-grid { margin-top: 17px; gap: 17px; }
   .rail { grid-template-columns: minmax(0, 1fr); gap: 12px; }

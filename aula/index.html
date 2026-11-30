@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=5">
-  <script type="module" src="/aula/aula.js?v=7"></script>
+  <link rel="stylesheet" href="/aula/aula.css?v=6">
+  <script type="module" src="/aula/aula.js?v=8"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -217,12 +217,69 @@
         </section>
 
         <section id="certificado" class="course-view" aria-labelledby="cert-title" hidden>
-          <h1 class="view-title" id="cert-title" tabindex="-1">Certificado</h1>
-          <p class="view-description">Consulta la información del certificado de tu curso.</p>
-          <article class="empty-card">
-            <svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg>
-            <div><h2>Información pendiente</h2><p>Publicaremos aquí las indicaciones del certificado cuando estén disponibles.</p></div>
-          </article>
+          <h1 class="view-title" id="cert-title" tabindex="-1">Mi certificado</h1>
+          <p class="view-description">Solicita tu certificado y consulta el estado de la entrega.</p>
+          <div class="certificate-layout">
+            <article class="certificate-card" aria-labelledby="certificate-heading">
+              <header class="certificate-card-head">
+                <span class="certificate-icon"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg></span>
+                <div><h2 id="certificate-heading" tabindex="-1">Solicitar mi certificado</h2><p id="certificate-description">Escribe tu nombre tal como debe aparecer en el certificado.</p></div>
+              </header>
+              <form id="certificate-form" class="certificate-form">
+                <fieldset id="certificate-fields" class="certificate-fields">
+                  <legend class="sr-only">Datos de tu certificado</legend>
+                  <label>Nombre completo<input name="nombreCompleto" autocomplete="name" maxlength="120" placeholder="Nombre y apellidos" required></label>
+                  <div class="certificate-field-row">
+                    <label>WhatsApp<input name="whatsapp" type="tel" autocomplete="tel" maxlength="24" placeholder="Ej. 238 123 4567" required></label>
+                    <div class="certificate-field">
+                      <label for="certificate-state">Estado</label>
+                      <select id="certificate-state" name="estado" autocomplete="address-level1" required><option value="">Selecciona tu estado</option></select>
+                    </div>
+                  </div>
+                  <dl class="certificate-delivery"><dt>Correo de entrega</dt><dd id="certificate-email"></dd></dl>
+                  <details id="certificate-optional" class="certificate-details">
+                    <summary>Datos opcionales</summary>
+                    <div class="certificate-optional">
+                      <div class="certificate-field-row">
+                        <label>Ciudad o municipio<input name="ciudad" autocomplete="address-level2" maxlength="80"></label>
+                        <label>Ocupación<input name="ocupacion" autocomplete="organization-title" maxlength="80"></label>
+                      </div>
+                      <label>Comentarios<textarea name="comentarios" rows="3" maxlength="400"></textarea></label>
+                    </div>
+                  </details>
+                </fieldset>
+                <p id="certificate-error" class="certificate-error" role="alert" tabindex="-1" hidden></p>
+                <div class="certificate-actions">
+                  <button class="button" type="submit" id="certificate-submit"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg><span>Solicitar mi certificado</span></button>
+                  <button class="button button-outline" type="button" id="certificate-cancel" hidden>Cancelar</button>
+                </div>
+              </form>
+              <div id="certificate-status" hidden>
+                <span class="course-state" id="certificate-badge"></span>
+                <p id="certificate-notice" class="certificate-notice" role="status" hidden></p>
+                <dl class="certificate-delivery certificate-summary">
+                  <dt>Nombre en el certificado</dt><dd id="certificate-summary-name"></dd>
+                  <dt>WhatsApp</dt><dd id="certificate-summary-phone"></dd>
+                  <dt>Ubicación</dt><dd id="certificate-summary-location"></dd>
+                  <dt>Correo de entrega</dt><dd id="certificate-summary-email"></dd>
+                  <dt id="certificate-folio-label" hidden>Folio</dt><dd id="certificate-folio" hidden></dd>
+                </dl>
+                <div class="certificate-actions" id="certificate-status-actions" hidden>
+                  <button class="button button-outline" type="button" id="certificate-edit" hidden>Corregir mis datos</button>
+                  <a class="button" id="certificate-link" target="_blank" rel="noopener noreferrer" hidden>Ver mi certificado</a>
+                </div>
+              </div>
+            </article>
+            <aside class="learning-card certificate-guide" aria-labelledby="certificate-guide-heading">
+              <div><h2 class="section-kicker" id="certificate-guide-heading">Avance del curso</h2><strong data-progress-value>0%</strong></div>
+              <progress data-progress-meter value="0" max="100" aria-label="Avance del curso"></progress>
+              <ol>
+                <li data-certificate-step="1">Envía tus datos.</li>
+                <li data-certificate-step="2">Nuestro equipo revisa tu solicitud.</li>
+                <li data-certificate-step="3">Recibirás tu certificado por correo.</li>
+              </ol>
+            </aside>
+          </div>
         </section>
         <section id="regalo" class="course-view" aria-labelledby="gift-title" hidden>
           <a class="back-link gift-back" href="#inicio">Volver al inicio del aula</a>

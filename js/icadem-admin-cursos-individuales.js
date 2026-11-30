@@ -1,14 +1,16 @@
 (function () {
   const tabs = [['resumen', 'Resumen'], ['inscripciones', 'Inscripciones'], ['visitas', 'Visitas'],
-    ['video', 'Video'], ['pagos', 'Pagos'], ['precios', 'Precios']];
+    ['video', 'Video'], ['pagos', 'Pagos'], ['precios', 'Precios'], ['certificados', 'Certificados']];
   const courses = [
     { slug: 'administra-tu-tienda-de-abarrotes', nombre: 'Administra tu tienda de abarrotes' },
     { slug: 'auxiliar-de-recursos-humanos', nombre: 'Auxiliar de Recursos Humanos' },
     { slug: 'practico-de-auxiliar-contable', nombre: 'Curso práctico de Auxiliar Contable' },
   ];
+  const videoPriceCourse = 'administra-tu-tienda-de-abarrotes';
   const fields = ['checkouts', 'pagos', 'pendientes', 'noCompletados', 'ingreso'];
   const groups = ['totales', 'tiempos', 'identificados', 'dispositivos'];
   const paymentStates = { pagado: 'Confirmado', pendiente: 'Pendiente', expirado: 'Vencido', fallido: 'Fallido', reembolsado: 'Reembolsado' };
+  const certificateStates = { pendiente: 'Pendiente', en_proceso: 'En proceso', emitido: 'Enviado', rechazado: 'Requiere corrección' };
   const labels = { telefono: 'Teléfono', computadora: 'Computadora', tableta: 'Tableta', desconocido: 'Sin dato' };
   const colors = ['#1c56cf', '#527edb', '#087c70', '#8c9bb3'];
   const currency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 });
@@ -187,20 +189,42 @@
           safe(data.precioNormal) + '"></label>' +
           '<label>Precio de lanzamiento (MXN)<input name="precioLanzamiento" type="number" min="10" max="100000" step="1" required value="' +
           safe(data.precioLanzamiento) + '"></label>' +
-          '<button class="ci-button" type="submit">Guardar precios</button><p class="ci-results" role="status"></p></form>';
+          '<button class="ci-button" type="submit">Guardar precios</button>' +
+          (course.slug === videoPriceCourse && Object.hasOwn(data, 'mostrarPrecioVideo')
+            ? '<fieldset class="ci-video-price"><legend>Precio mencionado en el video</legend>' +
+              '<p>Al activarlo, la página muestra la referencia del video junto al precio actual si son distintos. Stripe cobra el precio de lanzamiento.</p>' +
+              '<label class="ci-switch"><input type="checkbox" name="mostrarPrecioVideo" role="switch"' +
+              (data.mostrarPrecioVideo ? ' checked' : '') + '>Mostrar referencia y destacar el precio actual</label>' +
+              '<label>Precio del video (MXN)<input name="precioVideo" type="number" min="10" max="100000" step="1" value="' +
+              safe(data.precioVideo) + '"></label></fieldset>' : '') + '<p class="ci-results" role="status"></p></form>';
       }).join('') + '</div></section>';
     body.querySelector('[data-ci-prices-refresh]').addEventListener('click', refresh);
     const bySlug = new Map(entries.map(entry => [entry.course.slug, entry]));
     const inputs = ['precioNormal', 'precioLanzamiento'];
     for (const form of body.querySelectorAll('form[data-ci-price-course]')) {
       const { course, data } = bySlug.get(form.dataset.ciPriceCourse);
-      let original = Object.fromEntries(inputs.map(key => [key, Number(data[key])]));
+      const videoSwitch = form.elements.mostrarPrecioVideo;
+      const videoPrice = form.elements.precioVideo;
+      const snapshot = prices => ({
+        ...Object.fromEntries(inputs.map(key => [key, Number(prices[key])])),
+        ...(videoSwitch ? { mostrarPrecioVideo: prices.mostrarPrecioVideo === true, precioVideo: prices.precioVideo ?? null } : {}),
+      });
+      let original = snapshot(data);
+      if (videoSwitch) {
+        const updateRequired = () => { videoPrice.required = videoSwitch.checked; };
+        videoSwitch.addEventListener('change', updateRequired);
+        updateRequired();
+      }
       const controls = [...form.querySelectorAll('input, button')];
       const status = form.querySelector('[role="status"]');
       const current = form.querySelector('[data-ci-current]');
       form.addEventListener('submit', async e => {
         e.preventDefault();
         const submission = Object.fromEntries(inputs.map(key => [key, form.elements[key].valueAsNumber]));
+        if (videoSwitch) {
+          submission.mostrarPrecioVideo = videoSwitch.checked;
+          submission.precioVideo = videoPrice.value ? videoPrice.valueAsNumber : null;
+        }
         if (submission.precioLanzamiento > submission.precioNormal) {
           status.classList.add('ci-error');
           status.textContent = 'El precio de lanzamiento debe ser menor o igual al precio normal.';
@@ -214,8 +238,13 @@
           const saved = await request('/' + encodeURIComponent(course.slug) + '/precio', {
             method: 'PUT', body: JSON.stringify({ ...submission, anteriores: original }),
           });
-          original = Object.fromEntries(inputs.map(key => [key, Number(saved[key])]));
+          original = snapshot(saved);
           for (const key of inputs) form.elements[key].value = original[key];
+          if (videoSwitch) {
+            videoSwitch.checked = original.mostrarPrecioVideo;
+            videoPrice.value = original.precioVideo ?? '';
+            videoPrice.required = videoSwitch.checked;
+          }
           current.textContent = 'Importe público ' + amount(original.precioLanzamiento * 100) + ' MXN';
           status.textContent = 'Precios actualizados.';
         } catch (error) {
@@ -223,6 +252,100 @@
           status.textContent = error.message;
         } finally {
           controls.forEach(control => { control.disabled = false; });
+        }
+      });
+    }
+  }
+
+  function renderCertificates(body, entries, request, refresh) {
+    body.innerHTML = '<section class="ci-card ci-card-heading"><div><h3>Solicitudes de certificados</h3>' +
+      '<p>Revisa los datos del alumno. Marca el certificado como enviado después de entregarlo por correo.</p></div>' +
+      '<button class="ci-button ci-secondary" type="button" data-ci-cert-refresh>Actualizar</button></section>';
+    body.querySelector('[data-ci-cert-refresh]').addEventListener('click', refresh);
+    for (const { course, data } of entries) {
+      const section = document.createElement('section');
+      section.className = 'ci-card';
+      section.innerHTML = '<h3>' + safe(course.nombre) + '</h3><div class="ci-cert-list"></div>' +
+        '<p class="ci-results" role="status"></p>' +
+        '<button class="ci-button ci-secondary ci-cert-more" type="button" hidden>Ver más solicitudes</button>';
+      body.append(section);
+      const list = section.querySelector('.ci-cert-list');
+      const more = section.querySelector('.ci-cert-more');
+      const message = section.querySelector('[role="status"]');
+      if (!data) {
+        message.classList.add('ci-error');
+        message.textContent = 'No se pudieron cargar las solicitudes de este curso.';
+        continue;
+      }
+      const route = '/' + encodeURIComponent(course.slug) + '/certificados';
+      const seen = new Set();
+      let cursor = data.siguiente;
+      function appendRequests(rows) {
+        for (const row of rows) {
+          if (seen.has(row.id)) continue;
+          seen.add(row.id);
+          const item = document.createElement('details');
+          item.className = 'ci-cert-request';
+          item.innerHTML = '<summary><span><b>' + safe(row.nombreCompleto) + '</b>' +
+            '<small>' + safe(row.email) + ' · ' + safe(when(row.fechaSolicitud)) + '</small></span>' +
+            '<span class="ci-badge" data-ci-cert-status>' + safe(certificateStates[row.estado] || row.estado) + '</span></summary>' +
+            '<div class="ci-cert-detail"><dl>' +
+            [['WhatsApp', row.whatsapp], ['Estado y ciudad', [row.estadoRep, row.ciudad].filter(Boolean).join(' · ')],
+              ['Ocupación', row.ocupacion], ['Comentarios', row.comentarios]]
+              .map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + safe(value || '—') + '</dd></div>').join('') +
+            '</dl><form class="ci-cert-form"><label>Estado de la solicitud<select name="estado">' +
+            Object.entries(certificateStates).map(([key, label]) => '<option value="' + key + '">' + label + '</option>').join('') +
+            '</select></label><label>Folio (opcional)<input name="folio" maxlength="100" value="' + safe(row.folio) + '"></label>' +
+            '<label>Enlace al certificado (opcional)<input name="url" type="url" maxlength="2048" value="' + safe(row.url) + '"></label>' +
+            '<button class="ci-button" type="submit">Guardar estado</button><p class="ci-results" role="status"></p></form></div>';
+          list.append(item);
+          const form = item.querySelector('form');
+          const status = form.querySelector('[role="status"]');
+          const badge = item.querySelector('[data-ci-cert-status]');
+          const control = form.querySelector('button');
+          let updatedAt = row.actualizadoEn;
+          form.elements.estado.value = row.estado;
+          form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const submission = Object.fromEntries(new FormData(form));
+            control.disabled = true;
+            status.classList.remove('ci-error');
+            status.textContent = 'Guardando…';
+            try {
+              const { solicitud } = await request(route + '/' + encodeURIComponent(row.id), {
+                method: 'PUT', body: JSON.stringify({ ...submission, actualizadoEn: updatedAt }),
+              });
+              updatedAt = solicitud.actualizadoEn;
+              form.elements.folio.value = solicitud.folio;
+              form.elements.url.value = solicitud.url;
+              badge.textContent = certificateStates[solicitud.estado] || solicitud.estado;
+              status.textContent = 'Estado actualizado.';
+            } catch (error) {
+              status.classList.add('ci-error');
+              status.textContent = error.message;
+            } finally {
+              control.disabled = false;
+            }
+          });
+        }
+      }
+      appendRequests(data.solicitudes);
+      if (!seen.size) message.textContent = 'Aún no hay solicitudes.';
+      more.hidden = !cursor;
+      more.addEventListener('click', async () => {
+        more.disabled = true;
+        message.classList.remove('ci-error');
+        message.textContent = '';
+        try {
+          const page = await request(route + '?despues=' + encodeURIComponent(cursor));
+          appendRequests(page.solicitudes);
+          cursor = page.siguiente;
+          more.hidden = !cursor;
+        } catch (error) {
+          message.classList.add('ci-error');
+          message.textContent = error.message;
+        } finally {
+          more.disabled = false;
         }
       });
     }
@@ -239,7 +362,7 @@
 
   function mount(root, { getToken, api }) {
     root.innerHTML = '<section class="ci-admin" aria-labelledby="ci-title"><header><p>Administración</p>' +
-      '<h1 id="ci-title">Cursos individuales</h1><span>Actividad, inscripciones y precios de cada curso.</span></header>' +
+      '<h1 id="ci-title">Cursos individuales</h1><span>Actividad, inscripciones, precios y certificados de cada curso.</span></header>' +
       '<div class="ci-tabs" aria-label="Vistas de cursos individuales">' + tabs.map(([key, title]) =>
         '<button type="button" data-ci-tab="' + key + '" aria-pressed="' + (key === 'resumen') + '">' + title + '</button>').join('') + '</div>' +
       '<form class="ci-card ci-filters"><label>Curso<select name="curso"><option value="">Todos los cursos</option>' +
@@ -288,7 +411,7 @@
 
     function updateTabs() {
       buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.ciTab === selected));
-      filter.hidden = selected === 'precios';
+      filter.hidden = ['precios', 'certificados'].includes(selected);
     }
 
     async function readReport(course, params, force) {
@@ -303,13 +426,20 @@
     async function refresh(force = false) {
       const current = ++generation;
       body.setAttribute('aria-busy', 'true');
-      body.innerHTML = '<p class="ci-loading" role="status">' + (selected === 'precios' ? 'Cargando precios…' : 'Cargando actividad…') + '</p>';
+      body.innerHTML = '<p class="ci-loading" role="status">Cargando…</p>';
       const refreshNow = () => refresh(true);
       try {
         if (selected === 'precios') {
           const results = await Promise.allSettled(courses.map(course => request('/' + encodeURIComponent(course.slug) + '/precios')));
           if (generation === current && root.contains(view)) {
             renderPrices(body, results.map((result, index) => ({ course: courses[index], data: result.value })), request, refreshNow);
+          }
+          return;
+        }
+        if (selected === 'certificados') {
+          const results = await Promise.allSettled(courses.map(course => request('/' + course.slug + '/certificados')));
+          if (generation === current && root.contains(view)) {
+            renderCertificates(body, results.map((result, index) => ({ course: courses[index], data: result.value })), request, refreshNow);
           }
           return;
         }

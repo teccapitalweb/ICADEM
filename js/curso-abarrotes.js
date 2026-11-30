@@ -21,7 +21,7 @@ const paymentMessage = document.querySelector('#payment-message');
 const paymentRetry = document.querySelector('#payment-retry');
 const checkoutContainer = document.querySelector('#stripe-checkout');
 const paymentFinalAmount = document.querySelector('#payment-final-amount');
-let currentPrice = 599;
+let currentPrice;
 let checkout;
 let checkoutAttempt;
 let paymentGeneration = 0;
@@ -35,6 +35,17 @@ function setPrices(course) {
   currentPrice = course.precioLanzamiento;
   document.querySelectorAll('[data-normal]').forEach(el => { el.textContent = mxn(course.precioNormal) + ' MXN'; });
   document.querySelectorAll('[data-current]').forEach(el => { el.textContent = mxn(currentPrice); });
+  document.querySelectorAll('[data-priced]').forEach(el => { el.hidden = false; });
+  document.querySelectorAll('[data-price-status]').forEach(el => { el.hidden = true; });
+  if (Object.hasOwn(course, 'mostrarPrecioVideo')) {
+    const showReference = course.mostrarPrecioVideo === true &&
+      Number.isSafeInteger(course.precioVideo) && course.precioVideo !== currentPrice;
+    document.querySelectorAll('[data-video-price]').forEach(el => {
+      el.hidden = !showReference;
+      el.querySelector('strong').textContent = showReference ? mxn(course.precioVideo) + ' MXN.' : '';
+    });
+    document.querySelector('[data-primary-price]').classList.toggle('ab-price-highlight', showReference);
+  }
   const difference = course.precioNormal - currentPrice;
   document.querySelectorAll('[data-saving]').forEach(saving => {
     saving.hidden = difference <= 0;
@@ -58,7 +69,11 @@ async function json(path = '', options = {}) {
   return data;
 }
 function refreshPrices() {
-  if (!priceRequest) priceRequest = json().then(setPrices).catch(() => {}).finally(() => { priceRequest = null; });
+  if (!priceRequest) priceRequest = json().then(setPrices).catch(() => {
+    document.querySelectorAll('[data-price-status]').forEach(el => {
+      el.textContent = 'Consulta el precio al inscribirte.';
+    });
+  }).finally(() => { priceRequest = null; });
   return priceRequest;
 }
 refreshPrices();
@@ -140,11 +155,16 @@ paymentRetry.addEventListener('click', openPaymentForm);
 async function openPaymentForm() {
   const generation = ++paymentGeneration;
   const isCurrent = () => offer.open && generation === paymentGeneration;
-  const amountShown = currentPrice;
-  paymentFinalAmount.textContent = mxn(amountShown);
+  paymentFinalAmount.hidden = true;
   paymentRetry.hidden = true;
   paymentMessage.textContent = 'Preparando el pago seguro con Stripe…';
   try {
+    if (!currentPrice) await refreshPrices();
+    if (!isCurrent()) return;
+    const amountShown = currentPrice;
+    if (!amountShown) throw new Error('No pudimos consultar el precio. Revisa tu conexión y vuelve a intentar.');
+    paymentFinalAmount.textContent = mxn(amountShown) + ' MXN';
+    paymentFinalAmount.hidden = false;
     const [stripe, { navegadorId, reservationKey }] = await Promise.all([loadStripe(), giftCheckoutData()]);
     if (!isCurrent()) return;
     if (checkoutAttempt?.price !== amountShown || checkoutAttempt?.reservationKey !== reservationKey) {
@@ -176,10 +196,11 @@ async function openPaymentForm() {
     if (error.curso) {
       checkoutAttempt = null;
       setPrices(error.curso);
-      paymentFinalAmount.textContent = mxn(currentPrice);
+      paymentFinalAmount.textContent = mxn(currentPrice) + ' MXN';
       paymentRetry.textContent = 'Continuar por ' + mxn(currentPrice) + ' MXN';
     }
-    paymentMessage.textContent = error.curso ? error.message : 'No pudimos abrir Stripe. Revisa tu conexión y vuelve a intentar.';
+    paymentMessage.textContent = error.curso || !currentPrice ? error.message
+      : 'No pudimos abrir Stripe. Revisa tu conexión y vuelve a intentar.';
     paymentRetry.hidden = false;
     paymentRetry.focus({ preventScroll: true });
   }
