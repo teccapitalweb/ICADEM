@@ -65,6 +65,15 @@
 .abarrotes-course .hero .ab-seats { border: 1px solid var(--ab-dark-line); background: var(--ab-deep-green); color: var(--ab-cream); }
 .abarrotes-course .hero .ab-seats svg { color: var(--ab-orange); }
 .abarrotes-course .price { border-top-color: var(--ab-coral); box-shadow: none; }
+.abarrotes-course :is(.ab-video-price, .price-status) { color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.abarrotes-course .ab-video-price { margin: 0 0 .75rem; }
+.abarrotes-course .ab-enrollment-card :is(.ab-video-price, .price-status) { color: var(--ab-cream); }
+@media (prefers-reduced-motion: no-preference) {
+  .abarrotes-course .ab-price-highlight { animation: ab-price-highlight 900ms ease-out 1.8s; }
+  @keyframes ab-price-highlight {
+    40% { box-shadow: 0 0 0 5px var(--course-cta-halo); }
+  }
+}
 .abarrotes-course .saving { background: var(--ab-green); color: var(--ab-white); }
 .abarrotes-course .perks li::before { background: var(--ab-orange); color: var(--ab-forest); }
 .abarrotes-course .media-frame {

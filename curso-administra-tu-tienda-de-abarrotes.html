@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/curso-abarrotes-pago.css?v=2">
   <link rel="stylesheet" href="css/curso-abarrotes-resenas.css?v=2">
   <link rel="stylesheet" href="css/curso-abarrotes-regalo.css?v=4">
-  <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css?v=2">
+  <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css?v=3">
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
   <script>
     // Los enlaces publicados con #temario ahora abren la presentación del curso.
@@ -34,7 +34,7 @@
     }
   </script>
   <script src="/js/meta-pixel.js?v=1" data-curso="administra-tu-tienda-de-abarrotes"></script>
-  <script src="js/curso-abarrotes.js?v=11" type="module"></script>
+  <script src="js/curso-abarrotes.js?v=12" type="module"></script>
   <script src="js/curso-abarrotes-presentacion.js?v=8" type="module"></script>
   <script src="/js/curso-cuenta-inscripcion.js?v=1" type="module"></script>
 </head>
@@ -88,17 +88,19 @@
         <div class="hero-content">
           <h1>Administra tu tienda <em>de abarrotes</em></h1>
           <p class="lead">Controla tu inventario, conoce tus ganancias y mejora tus ventas con la <strong>L.C. Fayne Cristel Gómez Barrios.</strong></p>
-          <div class="price">
-            <p class="price-before">Antes <s data-normal>$1,050 MXN</s></p>
-            <p class="price-today"><span class="sr-only">Ahora </span><strong data-current>$599</strong> <span>MXN</span></p>
-            <span class="saving" data-saving>Ahorras $451 MXN</span>
+          <div class="price" data-primary-price>
+            <p class="price-before" data-priced hidden>Antes <s data-normal></s></p>
+            <p class="price-today" data-priced hidden><span class="sr-only">Ahora </span><strong data-current></strong> <span>MXN</span></p>
+            <p class="price-status" data-price-status>Consultando el precio actual…</p>
+            <p class="ab-video-price" data-video-price hidden>En el video se menciona <strong></strong></p>
+            <span class="saving" data-saving hidden></span>
           </div>
           <ul class="perks ab-benefits">
             <li>Curso pregrabado · A tu ritmo</li>
             <li>Acceso al aula al confirmar tu pago</li>
             <li>Certificado digital IPCIL con QR y folio</li>
           </ul>
-          <button class="button button-primary" type="button" data-offer>Inscribirme por <span data-current>$599</span></button>
+          <button class="button button-primary" type="button" data-offer>Inscribirme<span data-priced hidden> por <span data-current></span></span></button>
           <p class="below-cta">Pago único seguro con Stripe</p>
           <div class="hero-links">
             <a href="/aula/?curso=administra-tu-tienda-de-abarrotes" data-classroom-link>Ya compré · Entrar a mi curso</a>
@@ -313,9 +315,11 @@
           <span class="tag">Inscripciones abiertas</span>
           <h2>Empieza a mejorar la gestión de tu tienda</h2>
           <p class="ab-enrollment-mode">Curso pregrabado · Accede al aula al confirmar tu pago</p>
-          <p class="price-before">Antes <s data-normal>$1,050 MXN</s></p>
-          <p class="final-price"><strong data-current>$599</strong> MXN</p>
-          <p class="saving" data-saving>Ahorras $451 MXN</p>
+          <p class="price-before" data-priced hidden>Antes <s data-normal></s></p>
+          <p class="final-price" data-priced hidden><strong data-current></strong> MXN</p>
+          <p class="price-status" data-price-status>Consultando el precio actual…</p>
+          <p class="ab-video-price" data-video-price hidden>En el video se menciona <strong></strong></p>
+          <p class="saving" data-saving hidden></p>
           <ul class="perks ab-enrollment-benefits">
             <li>Cinco módulos a tu ritmo con la L.C. Fayne Cristel Gómez Barrios</li>
             <li>Inventario, proveedores, finanzas y marketing local</li>
@@ -342,7 +346,7 @@
   </main>
   <footer><div class="wrap footer-inner"><strong>ICADEM</strong><a href="privacidad.html">Aviso de privacidad</a><a href="https://wa.me/522383738143" target="_blank" rel="noopener">WhatsApp</a></div></footer>
   <div class="sticky-buy" aria-label="Inscripción">
-    <div><s data-normal>$1,050 MXN</s><strong><span data-current>$599</span> MXN</strong></div>
+    <div data-priced hidden><s data-normal></s><strong><span data-current></span> MXN</strong></div>
     <button class="button button-small" type="button" data-offer>Inscribirme</button>
   </div>
   <dialog class="purchase-dialog course-payment is-checkout" id="oferta" aria-labelledby="offer-title">
@@ -363,7 +367,7 @@
     <section aria-label="Formulario de Stripe">
       <div class="course-payment__order-strip">
         <p>Administra tu tienda de abarrotes</p>
-        <p>Pago único <strong><span id="payment-final-amount">$599</span> MXN</strong></p>
+        <p>Pago único <strong id="payment-final-amount" hidden></strong></p>
       </div>
       <p class="payment-gift payment-gift--checkout" id="gift-checkout" hidden>Tu curso de regalo se acredita si Stripe confirma el pago en <b data-gift-clock role="timer" aria-live="off"></b>.</p>
       <div class="course-payment__status">

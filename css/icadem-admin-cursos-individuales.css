@@ -53,6 +53,29 @@
 .ci-price-title { align-self: center; }
 .ci-price-title small { color: var(--text-2); display: block; margin-top: 5px; font-size: .83rem; }
 .ci-price p { grid-column: 1 / -1; }
+.ci-video-price { grid-column: 1 / -1; width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.ci-video-price legend { width: auto; padding-inline: 5px; font-size: .9rem; font-weight: 750; }
+.ci-video-price > p { margin-bottom: 10px; }
+.ci-video-price > label:not(.ci-switch) { max-width: 250px; }
+.ci-admin .ci-switch { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; min-height: 42px; cursor: pointer; }
+.ci-admin .ci-switch input { flex: 0 0 auto; appearance: none; width: 42px; min-height: 24px; margin: 0; padding: 0; border-radius: 16px; background: var(--surface-2); cursor: pointer; position: relative; }
+.ci-switch input::before { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-2); }
+.ci-switch input:checked { background: var(--primary); }
+.ci-switch input:checked::before { inset-inline-start: 20px; background: #fff; }
+.ci-cert-list { display: grid; gap: 8px; }
+.ci-cert-request { border: 1px solid var(--border); border-radius: 10px; }
+.ci-cert-request summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; cursor: pointer; overflow-wrap: anywhere; }
+.ci-cert-request summary .ci-badge { margin-inline-start: auto; }
+.ci-cert-request summary::after { content: ""; width: 7px; height: 7px; border: solid var(--text-2); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); margin-inline: 2px; }
+.ci-cert-request[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.ci-cert-request summary small { display: block; margin-top: 3px; color: var(--text-2); }
+.ci-cert-detail { padding: 12px; border-top: 1px solid var(--border); }
+.ci-cert-detail dl, .ci-cert-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); align-items: end; gap: 10px; }
+.ci-cert-detail dl { margin: 0 0 12px; align-items: start; }
+.ci-cert-detail dt { color: var(--text-2); font-size: .82rem; }
+.ci-cert-detail dd { margin: 2px 0 0; font-size: .9rem; overflow-wrap: anywhere; }
+.ci-cert-form .ci-results { grid-column: 1 / -1; margin: 0; }
+.ci-cert-more { margin-top: 12px; }
 .ci-admin .ci-error { color: var(--danger, #b52828); }
 .ci-results:empty { display: none; }
 .ci-badge { display: inline-block; white-space: nowrap; border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; color: var(--text-2); }

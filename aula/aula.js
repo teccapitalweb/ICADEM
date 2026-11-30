@@ -80,6 +80,22 @@ const giftList = byId('gift-list');
 const giftResult = byId('gift-result');
 const giftTabs = [...document.querySelectorAll('[data-gift-kind]')];
 const giftHosts = new Set(['storage.googleapis.com', 'icadem-vip.firebasestorage.app']);
+const certificateForm = byId('certificate-form');
+const certificateFields = byId('certificate-fields');
+const certificateSubmit = byId('certificate-submit');
+const certificateStates = [
+  'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua',
+  'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero',
+  'Hidalgo', 'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla',
+  'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas',
+  'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas', 'Fuera de México',
+];
+const certificateStatuses = {
+  pendiente: ['Solicitud recibida', 'Pendiente de revisión', 'Nuestro equipo revisará tus datos y te enviará el certificado por correo.'],
+  en_proceso: ['Tu certificado está en proceso', 'En revisión', 'Te enviaremos el certificado al correo indicado cuando esté listo.'],
+  rechazado: ['Revisa los datos de tu solicitud', 'Por corregir', 'Corrige tus datos y vuelve a enviar la solicitud.'],
+  emitido: ['Tu certificado está listo', 'Emitido', 'Consulta el correo de entrega para localizar tu certificado.'],
+};
 
 let firebase;
 let auth;
@@ -90,6 +106,7 @@ let giftKind;
 let giftRequest;
 let mediaRequest;
 let materialRequest;
+let certificateRequest;
 let mediaData;
 let student;
 let progress;
@@ -384,7 +401,141 @@ function renderMedia(data, user) {
     ? 'Encuentra las grabaciones y los archivos publicados en las secciones del aula.'
     : 'Tu lugar está reservado. Aquí aparecerá el contenido cuando se publique.';
   relatedCourse(data.cursosConAcceso);
+  renderCertificate(user, data.solicitudCertificado, { allowed: data.puedeSolicitarCertificado !== false });
   refreshLearning();
+}
+
+function renderCertificate(user, submission, { editing = false, allowed = true } = {}) {
+  const state = submission?.estado;
+  const status = Object.hasOwn(certificateStatuses, state) ? certificateStatuses[state] : null;
+  const showStatus = Boolean(status && !editing);
+  const canEdit = allowed && (state === 'pendiente' || state === 'rechazado');
+  const email = submission?.email || user?.email || '';
+  byId('certificate-heading').textContent = showStatus ? status[0] : !allowed ? 'Vista previa del certificado'
+    : editing ? 'Corregir datos de mi certificado' : 'Solicitar mi certificado';
+  byId('certificate-description').textContent = showStatus ? status[2] : !allowed
+    ? 'El formulario está disponible para las personas inscritas en este curso.'
+    : 'Escribe tu nombre tal como debe aparecer en el certificado.';
+  byId('certificate-email').textContent = email;
+  byId('certificate-status').hidden = !showStatus;
+  byId('certificate-notice').textContent = '';
+  byId('certificate-notice').hidden = true;
+  byId('certificate-badge').textContent = status?.[1] || '';
+  byId('certificate-edit').hidden = !canEdit;
+  byId('certificate-cancel').hidden = !editing;
+  byId('certificate-error').hidden = true;
+  byId('certificate-error').textContent = '';
+  byId('certificate-summary-name').textContent = submission?.nombreCompleto || '—';
+  byId('certificate-summary-phone').textContent = submission?.whatsapp || '—';
+  byId('certificate-summary-location').textContent = [submission?.ciudad, submission?.estadoRep].filter(Boolean).join(', ') || '—';
+  byId('certificate-summary-email').textContent = email || '—';
+  const folio = state === 'emitido' ? submission.folio : '';
+  byId('certificate-folio-label').hidden = !folio;
+  byId('certificate-folio').hidden = !folio;
+  byId('certificate-folio').textContent = folio || '';
+  const viewCertificate = byId('certificate-link');
+  viewCertificate.removeAttribute('href');
+  if (state === 'emitido' && submission.url) {
+    try {
+      const link = new URL(submission.url);
+      if (link.protocol === 'https:' && !link.username && !link.password) viewCertificate.href = link.href;
+    } catch {}
+  }
+  viewCertificate.hidden = !viewCertificate.hasAttribute('href');
+  byId('certificate-status-actions').hidden = !canEdit && viewCertificate.hidden;
+
+  certificateForm.hidden = showStatus || !allowed;
+  const values = {
+    nombreCompleto: submission?.nombreCompleto || user?.displayName || '',
+    whatsapp: submission?.whatsapp || user?.phoneNumber || '',
+    estado: submission?.estadoRep || '',
+    ciudad: submission?.ciudad || '',
+    ocupacion: submission?.ocupacion || '',
+    comentarios: submission?.comentarios || '',
+  };
+  for (const [fieldName, value] of Object.entries(values)) {
+    const field = certificateForm.elements.namedItem(fieldName);
+    field.value = value;
+    field.setCustomValidity('');
+  }
+  byId('certificate-optional').open = Boolean(editing && (values.ciudad || values.ocupacion || values.comentarios));
+  certificateSubmit.querySelector('span').textContent = editing ? 'Guardar correcciones' : 'Solicitar mi certificado';
+  const steps = [Boolean(status), state === 'en_proceso' || state === 'emitido', state === 'emitido'];
+  for (const step of document.querySelectorAll('[data-certificate-step]')) {
+    step.dataset.complete = String(steps[Number(step.dataset.certificateStep) - 1]);
+  }
+}
+
+function certificateBusy(busy) {
+  certificateForm.setAttribute('aria-busy', String(busy));
+  certificateFields.disabled = busy;
+  certificateSubmit.disabled = busy;
+  byId('certificate-cancel').disabled = busy;
+}
+
+async function submitCertificate(event) {
+  event.preventDefault();
+  if (!student || !mediaData || mediaData.puedeSolicitarCertificado === false || certificateRequest) return;
+  const fields = Object.fromEntries([...new FormData(certificateForm)].map(([name, value]) => [name, value.trim()]));
+  const phoneDigits = fields.whatsapp.replace(/\D/g, '');
+  const nameInput = certificateForm.elements.namedItem('nombreCompleto');
+  const phoneInput = certificateForm.elements.namedItem('whatsapp');
+  nameInput.setCustomValidity(fields.nombreCompleto.split(/\s+/).length < 2
+    ? 'Escribe tu nombre y apellidos.' : '');
+  const validPhoneLength = fields.whatsapp.startsWith('+')
+    ? phoneDigits.length >= 10 && phoneDigits.length <= 15 : phoneDigits.length === 10;
+  phoneInput.setCustomValidity(!validPhoneLength || !/^\+?[\d .()-]+$/.test(fields.whatsapp)
+    ? 'Escribe 10 dígitos o agrega el prefijo internacional con +.' : '');
+  if (!certificateForm.reportValidity()) return;
+  const priorSubmission = mediaData.solicitudCertificado;
+  if (priorSubmission) fields.actualizadoEn = priorSubmission.actualizadoEn;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  const user = student;
+  certificateRequest = controller;
+  const error = byId('certificate-error');
+  error.hidden = true;
+  certificateBusy(true);
+  certificateSubmit.querySelector('span').textContent = 'Enviando…';
+  try {
+    const token = await user.getIdToken();
+    const response = await fetch(api + slug + '/aula/certificado', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(fields),
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    const data = await response.json();
+    if (certificateRequest !== controller) return;
+    if ((response.ok || response.status === 409) && Object.hasOwn(certificateStatuses, data.solicitud?.estado)) {
+      mediaData.solicitudCertificado = data.solicitud;
+      renderCertificate(user, data.solicitud);
+      if (response.status === 409) {
+        const notice = byId('certificate-notice');
+        notice.textContent = data.error || 'Tu solicitud cambió. Revisa el estado actual.';
+        notice.hidden = false;
+      }
+      if (selectedTab() === 'certificado') byId('certificate-heading').focus();
+    } else {
+      throw new Error(!response.ok && response.status < 500 && data.error ? data.error : 'No pudimos enviar tu solicitud. Intenta de nuevo.');
+    }
+  } catch (failure) {
+    if (certificateRequest === controller) {
+      error.textContent = controller.signal.aborted || failure instanceof TypeError || failure instanceof SyntaxError
+        ? 'No pudimos confirmar el envío. Revisa tu conexión e intenta de nuevo.' : failure.message;
+      error.hidden = false;
+      if (selectedTab() === 'certificado') error.focus();
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (certificateRequest === controller) {
+      certificateRequest = undefined;
+      certificateBusy(false);
+      certificateSubmit.querySelector('span').textContent = priorSubmission ? 'Guardar correcciones' : 'Solicitar mi certificado';
+    }
+  }
 }
 
 function selectedTab() {
@@ -631,6 +782,10 @@ async function checkAccess(user) {
   const revision = ++attempt;
   request?.abort();
   materialRequest?.abort();
+  certificateRequest?.abort();
+  certificateRequest = undefined;
+  certificateBusy(false);
+  renderCertificate();
   clearMedia(false);
   activeClass = undefined;
   student = undefined;
@@ -732,6 +887,21 @@ if (!course) {
   byId('course-instructor').textContent = course.instructor;
   byId('course-description').textContent = course.description;
   updateLoginLink();
+
+  certificateForm.elements.namedItem('estado').append(...certificateStates.map(state => new Option(state, state)));
+  certificateForm.addEventListener('submit', submitCertificate);
+  certificateForm.addEventListener('input', event => {
+    event.target.setCustomValidity?.('');
+    byId('certificate-error').hidden = true;
+  });
+  byId('certificate-edit').addEventListener('click', () => {
+    renderCertificate(student, mediaData.solicitudCertificado, { editing: true });
+    certificateForm.elements.namedItem('nombreCompleto').focus();
+  });
+  byId('certificate-cancel').addEventListener('click', () => {
+    renderCertificate(student, mediaData.solicitudCertificado);
+    byId('certificate-edit').focus();
+  });
 
   google.addEventListener('click', async () => {
     google.disabled = true;
