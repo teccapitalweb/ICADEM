@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#142b43">
+  <meta name="theme-color" content="#f3f6f7">
   <meta name="robots" content="noindex,follow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Aula de cursos | ICADEM</title>
@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=4">
-  <script type="module" src="/aula/aula.js?v=5"></script>
+  <link rel="stylesheet" href="/aula/aula.css?v=5">
+  <script type="module" src="/aula/aula.js?v=6"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -23,6 +23,11 @@
     <symbol id="icon-salir" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M8 12h12m-4-4 4 4-4 4"/></symbol>
     <symbol id="icon-programa" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
     <symbol id="icon-confirmado" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-5"/></symbol>
+    <symbol id="icon-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-cuenta" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M21 11.5A9 9 0 0 1 7 19l-4 1 1-4A9 9 0 1 1 21 11.5Z"/><path d="M8 12h8"/></symbol>
+    <symbol id="icon-flecha" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-cerrar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
   <main class="access" id="access">
@@ -59,92 +64,150 @@
   </main>
 
   <div class="classroom" id="classroom" hidden>
-    <aside class="sidebar">
-      <a class="brand brand-inverted" href="#inicio" aria-label="Inicio del aula">
-        <img src="/assets/logo/icadem-professional-mark-2026.png" width="40" height="40" alt="">
-        <span>ICADEM<small>Aula virtual</small></span>
+    <header class="topbar">
+      <a class="topbar-brand" href="#inicio" aria-label="Inicio del aula de ICADEM">
+        <span>ICADEM · Aula</span>
+        <strong data-course-title></strong>
       </a>
-      <p class="sidebar-course" data-course-title></p>
+      <span class="sr-only" id="topbar-title">Mi curso</span>
+      <span class="sr-only" id="account-email"></span>
+      <button type="button" class="account" id="account" aria-label="Mi cuenta" aria-expanded="false" aria-controls="account-menu"></button>
+      <a class="topbar-back button button-outline" data-landing aria-label="Volver a la página del curso"><svg class="icon" aria-hidden="true"><use href="#icon-cerrar"/></svg><span>Volver</span></a>
+      <div class="account-menu" id="account-menu" hidden>
+        <p id="account-menu-email"></p>
+        <a data-landing>Ver página del curso</a>
+        <a href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Soporte WhatsApp</a>
+        <button type="button" data-sign-out>Cerrar sesión</button>
+      </div>
+    </header>
+    <aside class="sidebar">
+      <p class="sidebar-label">Aprendizaje</p>
       <nav class="sidebar-nav" aria-label="Secciones del curso">
-        <a href="#inicio" data-view="inicio"><svg class="icon" aria-hidden="true"><use href="#icon-inicio"/></svg>Inicio</a>
-        <a href="#clases" data-view="clases"><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg>Clases</a>
+        <a href="#inicio" data-view="inicio"><svg class="icon" aria-hidden="true"><use href="#icon-inicio"/></svg>Mi curso</a>
+        <a href="#clases" data-view="clases"><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg>Temario</a>
         <a href="#materiales" data-view="materiales"><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg>Materiales</a>
-        <a href="#certificado" data-view="certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg>Certificado</a>
+        <a href="#certificado" data-view="certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg>Mi certificado</a>
+      </nav>
+      <p class="sidebar-label">Cuenta y soporte</p>
+      <nav class="sidebar-nav" aria-label="Cuenta y soporte">
+        <button type="button" data-account-trigger aria-expanded="false" aria-controls="account-menu"><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg>Mi cuenta</button>
+        <a href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg>Soporte WhatsApp</a>
       </nav>
       <div class="sidebar-footer">
-        <a data-landing>Ver página del curso</a>
         <button type="button" data-sign-out><svg class="icon" aria-hidden="true"><use href="#icon-salir"/></svg>Cerrar sesión</button>
       </div>
     </aside>
 
     <div class="workspace">
-      <header class="topbar">
-        <a class="brand topbar-brand" href="#inicio" aria-label="Inicio del aula">
-          <img src="/assets/logo/icadem-professional-mark-2026.png" width="34" height="34" alt="">
-          <span>ICADEM</span>
-        </a>
-        <p id="topbar-title">Inicio</p>
-        <span class="account-email" id="account-email"></span>
-        <button type="button" class="account" id="account" aria-label="Mi cuenta" aria-expanded="false" aria-controls="account-menu"></button>
-        <div class="account-menu" id="account-menu" hidden>
-          <p id="account-menu-email"></p>
-          <a data-landing>Ver página del curso</a>
-          <button type="button" data-sign-out>Cerrar sesión</button>
-        </div>
-      </header>
       <p class="classroom-feedback" id="classroom-feedback" role="status" hidden></p>
 
       <main class="view" id="view">
         <section id="inicio" class="course-view" aria-labelledby="course-title">
           <div class="course-hero">
-            <img id="course-image" alt="" width="1280" height="720">
             <div class="course-hero-copy">
-              <span class="course-tag"><svg class="icon" aria-hidden="true"><use href="#icon-confirmado"/></svg>Inscripción confirmada</span>
+              <span class="section-kicker"><svg class="icon" aria-hidden="true"><use href="#icon-confirmado"/></svg>Aula del curso</span>
               <h1 id="course-title" data-course-title tabindex="-1"></h1>
-              <p id="course-instructor"></p>
+              <p id="course-description" class="course-description"></p>
+              <p class="course-byline"><span><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg><span id="course-instructor"></span></span><span><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg>Pregrabado</span></p>
+              <div class="course-hero-actions">
+                <a class="button" href="#clases" data-resume-class>Continuar curso <svg class="icon" aria-hidden="true"><use href="#icon-flecha"/></svg></a>
+                <span class="course-state" id="start-title">Contenido en preparación</span>
+              </div>
+              <div class="progress-inline"><span>Tu avance</span><progress data-progress-meter value="0" max="100" aria-label="Tu avance en el curso"></progress><b data-progress-value>0%</b></div>
+              <p class="sr-only" id="classroom-welcome">Tu lugar está reservado. Las clases y materiales aparecerán en este espacio cuando se publiquen.</p>
             </div>
+            <img id="course-image" alt="" width="1280" height="720">
           </div>
-          <section class="start" aria-labelledby="start-title">
-            <div class="start-copy">
-              <h2 id="start-title">Contenido en preparación</h2>
-              <p id="classroom-welcome">Tu lugar está reservado. Las clases y materiales aparecerán en este espacio cuando se publiquen.</p>
+          <div class="dashboard-grid">
+            <div class="content-column">
+              <ul class="course-stats" aria-label="Detalles del curso">
+                <li><svg class="icon" aria-hidden="true"><use href="#icon-reloj"/></svg><span>Duración</span><strong data-course-duration>A tu ritmo</strong></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg><span>Contenido</span><strong data-class-count>0 clases</strong></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><span>Material de apoyo</span><strong data-material-count>0 recursos</strong></li>
+              </ul>
+              <section class="overview-lessons" aria-labelledby="overview-title">
+                <div class="section-head"><div><span class="section-kicker">Ruta de aprendizaje</span><h2 id="overview-title">Temario del curso</h2></div><span class="course-state" data-class-count>0 clases</span></div>
+                <div class="program"><ol id="overview-list" aria-label="Clases del curso"></ol></div>
+              </section>
+              <section class="start gift-entry" id="gift-entry" aria-labelledby="gift-entry-title" hidden>
+                <div class="start-copy">
+                  <h2 id="gift-entry-title">Tu curso de regalo</h2>
+                  <p id="gift-entry-description" aria-live="polite"></p>
+                </div>
+                <a class="button" id="gift-entry-link" href="#regalo" hidden>Abrir curso de regalo</a>
+              </section>
             </div>
-            <a class="button" href="#clases">Ver clases</a>
-          </section>
-          <section class="start gift-entry" id="gift-entry" aria-labelledby="gift-entry-title" hidden>
-            <div class="start-copy">
-              <h2 id="gift-entry-title">Tu curso de regalo</h2>
-              <p id="gift-entry-description" aria-live="polite"></p>
-            </div>
-            <a class="button" id="gift-entry-link" href="#regalo" hidden>Abrir curso de regalo</a>
-          </section>
-          <div class="quick-links">
-            <a class="quick-card" href="#clases"><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg><div><strong>Clases</strong><span>Consulta los cinco módulos</span></div></a>
-            <a class="quick-card" href="#materiales"><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><div><strong>Materiales</strong><span>Guías y recursos del curso</span></div></a>
-            <a class="quick-card" href="#certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg><div><strong>Certificado</strong><span>Información del certificado</span></div></a>
+            <aside class="rail" aria-label="Progreso y soporte">
+              <section class="learning-card">
+                <h2 class="section-kicker">Tu aprendizaje</h2>
+                <div class="learning-overview"><div class="progress-ring" data-progress-ring role="img" aria-label="Avance del 0%"><b data-progress-value>0%</b><span>avance</span></div><div><strong>Sigue avanzando</strong><p data-progress-summary>0 clases completadas</p></div></div>
+                <progress data-progress-meter value="0" max="100" aria-label="Tu avance en el curso"></progress>
+                <div class="learning-count"><span>Completadas <b data-completed-count>0</b></span><span><b data-pending-count>0</b> pendientes</span></div>
+                <ul class="learning-links">
+                  <li><a href="#certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg>Mi certificado</a></li>
+                  <li><a href="#materiales"><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><span data-material-count>0 recursos</span></a></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-reloj"/></svg>Avanza a tu ritmo</li>
+                </ul>
+              </section>
+              <section class="support-card">
+                <h2>¿Dudas con tu curso?</h2>
+                <p>Escríbenos para recibir ayuda.</p>
+                <a class="button" href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg>WhatsApp directo</a>
+              </section>
+              <section class="related-card" id="related-course-card" hidden>
+                <h2>También te puede interesar</h2>
+                <a id="related-course-link"><img id="related-course-image" alt="" width="76" height="58"><span><strong id="related-course-title"></strong><small id="related-course-status"></small></span><svg class="icon" aria-hidden="true"><use href="#icon-flecha"/></svg></a>
+              </section>
+            </aside>
           </div>
         </section>
 
         <section id="clases" class="course-view" aria-labelledby="classes-title" hidden>
-          <h1 class="view-title" id="classes-title" tabindex="-1">Clases</h1>
-          <p class="view-description">Grabaciones y temario de tu curso.</p>
-          <div class="class-layout">
-            <div class="player-placeholder" id="class-placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg>
-              <strong>Clases en preparación</strong>
-              <p>Las grabaciones aparecerán aquí cuando estén disponibles.</p>
+          <div class="dashboard-grid syllabus" id="class-syllabus">
+            <div class="content-column">
+              <div class="section-head"><div><span class="section-kicker">Ruta de aprendizaje</span><h1 id="classes-title" tabindex="-1">Temario del curso</h1></div><span class="course-state" data-class-count>0 clases</span></div>
+              <div class="player-placeholder" id="class-placeholder">
+                <svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg>
+                <strong>Clases en preparación</strong>
+                <p>Las grabaciones aparecerán aquí cuando estén disponibles.</p>
+              </div>
+              <div class="program"><ol id="module-list" aria-label="Clases del curso"></ol></div>
             </div>
+            <aside class="rail" aria-label="Progreso y soporte">
+              <section class="learning-card">
+                <h2 class="section-kicker">Tu aprendizaje</h2>
+                <div class="learning-overview"><div class="progress-ring" data-progress-ring role="img" aria-label="Avance del 0%"><b data-progress-value>0%</b><span>avance</span></div><div><strong>Sigue avanzando</strong><p data-progress-summary>0 clases completadas</p></div></div>
+                <progress data-progress-meter value="0" max="100" aria-label="Tu avance en el curso"></progress>
+                <div class="learning-count"><span>Completadas <b data-completed-count>0</b></span><span><b data-pending-count>0</b> pendientes</span></div>
+                <ul class="learning-links">
+                  <li><a href="#certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg>Mi certificado</a></li>
+                  <li><a href="#materiales"><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><span data-material-count>0 recursos</span></a></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#icon-reloj"/></svg>Avanza a tu ritmo</li>
+                </ul>
+              </section>
+              <section class="support-card">
+                <h2>¿Dudas con tu curso?</h2>
+                <p>Escríbenos para recibir ayuda.</p>
+                <a class="button" href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg>WhatsApp directo</a>
+              </section>
+            </aside>
+          </div>
+          <div class="class-player-section" id="class-player-section" hidden>
+            <button type="button" class="back-link" id="back-to-syllabus"><svg class="icon back-arrow" aria-hidden="true"><use href="#icon-flecha"/></svg>Volver al temario</button>
+            <div class="section-head"><div><span class="section-kicker">Clase del curso</span><h2 id="active-class-title" tabindex="-1"></h2></div><span class="course-state" id="active-class-status" role="status"></span></div>
             <div class="course-player" id="course-player" aria-live="polite" hidden></div>
-            <section class="program" aria-labelledby="program-title">
-              <div class="program-head"><h2 id="program-title">Temario</h2><span>5 módulos</span></div>
-              <ol id="module-list"></ol>
-            </section>
+            <div class="class-player-actions">
+              <button type="button" class="button button-outline" id="mark-class-complete"><svg class="icon" aria-hidden="true"><use href="#icon-confirmado"/></svg>Marcar como completada</button>
+              <button type="button" class="button" id="next-class">Siguiente clase <svg class="icon" aria-hidden="true"><use href="#icon-flecha"/></svg></button>
+            </div>
           </div>
         </section>
 
         <section id="materiales" class="course-view" aria-labelledby="materials-title" hidden>
-          <h1 class="view-title" id="materials-title" tabindex="-1">Materiales</h1>
-          <p class="view-description">Guías y archivos complementarios del curso.</p>
+          <header class="materials-hero">
+            <div><h1 id="materials-title" tabindex="-1">Materiales del curso</h1><p>Descarga las presentaciones y archivos de apoyo para estudiar a tu ritmo.</p></div>
+            <div class="materials-total"><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><strong data-material-count>0 recursos</strong></div>
+          </header>
           <article class="empty-card" id="materials-placeholder">
             <svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg>
             <div><h2>Aún no hay archivos publicados</h2><p>Podrás consultar los materiales desde aquí cuando se agreguen al aula.</p></div>
@@ -184,6 +247,7 @@
       <a href="#clases" data-view="clases"><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg><span>Clases</span></a>
       <a href="#materiales" data-view="materiales"><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><span>Materiales</span></a>
       <a href="#certificado" data-view="certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg><span>Certificado</span></a>
+      <button type="button" data-account-trigger aria-expanded="false" aria-controls="account-menu"><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg><span>Cuenta</span></button>
     </nav>
   </div>
 </body>
