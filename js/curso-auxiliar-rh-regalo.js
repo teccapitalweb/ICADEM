@@ -8,9 +8,7 @@ const endpoint = 'https://icadem-webhook-production.up.railway.app/api/cursos-in
 const storagePrefix = isAccounting ? 'icadem:auxiliar-contable:' : 'icadem:auxiliar-rh:';
 const storageKey = storagePrefix + 'navegador-regalo';
 const acceptance = giftAcceptance(storagePrefix + 'regalo-aceptado');
-const confettiColors = isAccounting
-  ? ['#421D35', '#71384F', '#E9BA77', '#F29B79', '#FAF4EC', '#FFFFFF']
-  : ['#2563EB', '#FF6847', '#16345C', '#DCEEFF', '#FFFFFF'];
+const confettiColors = ['#421D35', '#71384F', '#E9BA77', '#F29B79', '#FAF4EC', '#FFFFFF'];
 const maxDuration = 60 * 60 * 1000;
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const clocks = document.querySelectorAll('[data-rh-gift-clock]');
