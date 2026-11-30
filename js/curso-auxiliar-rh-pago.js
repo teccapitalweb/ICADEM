@@ -1,3 +1,5 @@
+import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js';
+
 const { courseSlug = 'auxiliar-de-recursos-humanos', coursePrice = '650' } = document.documentElement.dataset;
 const courseApi = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/' + encodeURIComponent(courseSlug);
 const stripeKey = 'pk_live_51TMAcSA7If2CqXs9NuKsM1cVT9n5agProkMR8HFiT6QTXzS0g9PtiokZ4cpT1Qo3rk9bbsrZHx9sOUbE9UEOjgGs00n1OM3Y9b';
@@ -17,6 +19,7 @@ const retry = payment.querySelector('[data-rh-retry]');
 const result = document.querySelector('[data-rh-payment-status]');
 const aula = document.querySelector('[data-rh-aula]');
 const countdowns = [...document.querySelectorAll('[data-rh-countdown]')];
+const seats = document.querySelector('[data-rh-seats]');
 
 let stripeRequest;
 let visitId;
@@ -78,19 +81,22 @@ async function showCheckout() {
   checkoutStatus.textContent = 'Preparando el pago seguro con Stripe…';
 
   try {
-    const stripe = await loadStripe();
+    const [stripe, { navegadorId, reservaVence }] = await Promise.all([loadStripe(), rhGiftCheckoutData()]);
     if (opening !== current || !payment.open) return;
     visitId ||= crypto.randomUUID();
-    attempt ||= crypto.randomUUID();
-    const { clientSecret } = await request('/checkout', {
+    if (!attempt || attempt.reservaVence !== reservaVence) {
+      attempt = { id: crypto.randomUUID(), reservaVence };
+    }
+    const { clientSecret, regaloReservado } = await request('/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         visitaId: visitId,
-        intento: attempt,
+        intento: attempt.id,
         precio: price,
         origen: source,
         dispositivo: device,
+        ...(navegadorId ? { navegadorId } : {}),
       }),
     });
     if (opening !== current || !payment.open) return;
@@ -101,6 +107,7 @@ async function showCheckout() {
       return;
     }
     checkout = instance;
+    setRhGiftCheckout(regaloReservado);
     mount.hidden = false;
     instance.mount(mount);
     checkoutStatus.hidden = true;
@@ -135,6 +142,7 @@ payment.addEventListener('close', () => {
   opening = undefined;
   checkout?.destroy();
   checkout = undefined;
+  setRhGiftCheckout();
   mount.hidden = true;
 });
 
@@ -171,22 +179,12 @@ async function checkPayment() {
   }
 }
 
-function startCountdown({ lanzamientoHasta, ahora, cuposRestantes }) {
+function startCountdown({ lanzamientoHasta, ahora }) {
   const deadline = Date.parse(lanzamientoHasta);
   if (!Number.isFinite(deadline)) return;
   const serverTime = Date.parse(ahora);
   const timeOffset = Number.isFinite(serverTime) ? serverTime - Date.now() : 0;
   const labels = ['h', 'min', 'seg'];
-  const captions = [...document.querySelectorAll('[data-rh-launch-caption]')];
-  const promotion = document.querySelector('[data-rh-promotion]');
-  const enrollment = document.querySelector('[data-rh-open-enrollment]');
-  const seats = document.querySelector('[data-rh-seats]');
-  const validSeats = Number.isSafeInteger(cuposRestantes) && cuposRestantes > 0;
-  if (seats && validSeats) {
-    const number = new Intl.NumberFormat('es-MX').format(cuposRestantes);
-    seats.querySelector('[data-rh-seat-count]').textContent =
-      cuposRestantes === 1 ? 'Solo queda 1 cupo' : 'Solo quedan ' + number + ' cupos';
-  }
   const clocks = countdowns.map(countdown => {
     const clock = countdown.querySelector('[data-rh-time]');
     return labels.map(label => {
@@ -202,14 +200,8 @@ function startCountdown({ lanzamientoHasta, ahora, cuposRestantes }) {
 
   function tick() {
     const remaining = Math.ceil((deadline - Date.now() - timeOffset) / 1000);
-    const active = remaining > 0;
-    for (const countdown of countdowns) countdown.hidden = !active;
-    if (promotion) promotion.hidden = !active;
-    if (enrollment) enrollment.hidden = active;
-    if (seats) seats.hidden = !active || !validSeats;
-    if (!active) return;
-    const caption = remaining <= 86400 ? 'Últimas horas para inscribirte' : 'Cierre de la oferta de lanzamiento';
-    for (const label of captions) if (label.textContent !== caption) label.textContent = caption;
+    for (const countdown of countdowns) countdown.hidden = remaining <= 0;
+    if (remaining <= 0) return;
     const parts = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60];
     for (const clock of clocks) {
       clock.forEach((value, index) => { value.data = String(parts[index]).padStart(2, '0'); });
@@ -220,5 +212,16 @@ function startCountdown({ lanzamientoHasta, ahora, cuposRestantes }) {
   tick();
 }
 
-if (countdowns.length) request('', { cache: 'no-store' }).then(startCountdown).catch(() => {});
+function showSeats({ cuposRestantes }) {
+  if (!seats || !Number.isSafeInteger(cuposRestantes) || cuposRestantes <= 0) return;
+  const number = new Intl.NumberFormat('es-MX').format(cuposRestantes);
+  seats.querySelector('[data-rh-seat-count]').textContent =
+    cuposRestantes === 1 ? 'Solo queda 1 cupo' : 'Solo quedan ' + number + ' cupos';
+  seats.hidden = false;
+}
+
+if (countdowns.length || seats) request('', { cache: 'no-store' }).then(data => {
+  if (countdowns.length) startCountdown(data);
+  showSeats(data);
+}).catch(() => {});
 if (checkoutId) checkPayment();
