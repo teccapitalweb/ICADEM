@@ -1,5 +1,6 @@
 import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js?v=6';
 import { trackCourseActivity } from './curso-actividad.js';
+import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 
 const { courseSlug = 'auxiliar-de-recursos-humanos', coursePrice = '650' } = document.documentElement.dataset;
 const courseApi = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/' + encodeURIComponent(courseSlug);
@@ -23,6 +24,7 @@ const seats = document.querySelector('[data-rh-seats]');
 const visitId = crypto.randomUUID();
 const money = new Intl.NumberFormat('es-MX', { useGrouping: 'always', maximumFractionDigits: 0 });
 const mxn = amount => '$' + money.format(amount);
+const presentPrice = createPriceReveal(document.querySelector('[data-price-reveal]'));
 const activity = trackCourseActivity(courseApi, { visitaId: visitId, origen: source, dispositivo: device });
 
 let stripeRequest;
@@ -210,6 +212,7 @@ function applyOffer(offer) {
     const prefix = element.dataset.courseSaving === 'checkout' ? 'Pago único · ' : '';
     element.textContent = saving > 0 ? prefix + 'Ahorras ' + mxn(saving) + ' MXN' : 'Pago único';
   }
+  presentPrice(offer, mxn);
   const { cuposRestantes } = offer;
   if (seats && Number.isSafeInteger(cuposRestantes) && cuposRestantes >= 0) {
     seats.querySelector('[data-rh-seat-count]').textContent =

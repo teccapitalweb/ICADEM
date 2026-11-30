@@ -6,7 +6,6 @@
     { slug: 'auxiliar-de-recursos-humanos', nombre: 'Auxiliar de Recursos Humanos' },
     { slug: 'practico-de-auxiliar-contable', nombre: 'Curso práctico de Auxiliar Contable' },
   ];
-  const videoPriceCourse = 'administra-tu-tienda-de-abarrotes';
   const fields = ['checkouts', 'pagos', 'pendientes', 'noCompletados', 'ingreso'];
   const groups = ['totales', 'tiempos', 'identificados', 'dispositivos'];
   const paymentStates = { pagado: 'Confirmado', pendiente: 'Pendiente', expirado: 'Vencido', fallido: 'Fallido', reembolsado: 'Reembolsado' };
@@ -190,12 +189,12 @@
           '<label>Precio de lanzamiento (MXN)<input name="precioLanzamiento" type="number" min="10" max="100000" step="1" required value="' +
           safe(data.precioLanzamiento) + '"></label>' +
           '<button class="ci-button" type="submit">Guardar precios</button>' +
-          (course.slug === videoPriceCourse && Object.hasOwn(data, 'mostrarPrecioVideo')
-            ? '<fieldset class="ci-video-price"><legend>Precio mencionado en el video</legend>' +
-              '<p>Al activarlo, la página muestra la referencia del video junto al precio actual si son distintos. Stripe cobra el precio de lanzamiento.</p>' +
+          (Object.hasOwn(data, 'mostrarPrecioVideo')
+            ? '<fieldset class="ci-offer"><legend>Presentación de la oferta</legend>' +
+              '<p>La página muestra «Precio de referencia» durante unos segundos y el importe real bajo «Hoy pagas» junto al botón de inscripción. Después destaca ese importe como «Oferta vigente». Stripe siempre cobra el precio de lanzamiento.</p>' +
               '<label class="ci-switch"><input type="checkbox" name="mostrarPrecioVideo" role="switch"' +
-              (data.mostrarPrecioVideo ? ' checked' : '') + '>Mostrar referencia y destacar el precio actual</label>' +
-              '<label>Precio del video (MXN)<input name="precioVideo" type="number" min="10" max="100000" step="1" value="' +
+              (data.mostrarPrecioVideo ? ' checked' : '') + '>Activar transición de la oferta</label>' +
+              '<label>Precio de referencia (MXN)<input name="precioVideo" type="number" min="10" max="100000" step="1" value="' +
               safe(data.precioVideo) + '"></label></fieldset>' : '') + '<p class="ci-results" role="status"></p></form>';
       }).join('') + '</div></section>';
     body.querySelector('[data-ci-prices-refresh]').addEventListener('click', refresh);
@@ -203,16 +202,16 @@
     const inputs = ['precioNormal', 'precioLanzamiento'];
     for (const form of body.querySelectorAll('form[data-ci-price-course]')) {
       const { course, data } = bySlug.get(form.dataset.ciPriceCourse);
-      const videoSwitch = form.elements.mostrarPrecioVideo;
-      const videoPrice = form.elements.precioVideo;
+      const offerSwitch = form.elements.mostrarPrecioVideo;
+      const referencePrice = form.elements.precioVideo;
       const snapshot = prices => ({
         ...Object.fromEntries(inputs.map(key => [key, Number(prices[key])])),
-        ...(videoSwitch ? { mostrarPrecioVideo: prices.mostrarPrecioVideo === true, precioVideo: prices.precioVideo ?? null } : {}),
+        ...(offerSwitch ? { mostrarPrecioVideo: prices.mostrarPrecioVideo === true, precioVideo: prices.precioVideo ?? null } : {}),
       });
       let original = snapshot(data);
-      if (videoSwitch) {
-        const updateRequired = () => { videoPrice.required = videoSwitch.checked; };
-        videoSwitch.addEventListener('change', updateRequired);
+      if (offerSwitch) {
+        const updateRequired = () => { referencePrice.required = offerSwitch.checked; };
+        offerSwitch.addEventListener('change', updateRequired);
         updateRequired();
       }
       const controls = [...form.querySelectorAll('input, button')];
@@ -221,14 +220,20 @@
       form.addEventListener('submit', async e => {
         e.preventDefault();
         const submission = Object.fromEntries(inputs.map(key => [key, form.elements[key].valueAsNumber]));
-        if (videoSwitch) {
-          submission.mostrarPrecioVideo = videoSwitch.checked;
-          submission.precioVideo = videoPrice.value ? videoPrice.valueAsNumber : null;
+        if (offerSwitch) {
+          submission.mostrarPrecioVideo = offerSwitch.checked;
+          submission.precioVideo = referencePrice.value ? referencePrice.valueAsNumber : null;
         }
         if (submission.precioLanzamiento > submission.precioNormal) {
           status.classList.add('ci-error');
           status.textContent = 'El precio de lanzamiento debe ser menor o igual al precio normal.';
           form.elements.precioLanzamiento.focus();
+          return;
+        }
+        if (submission.mostrarPrecioVideo && submission.precioVideo <= submission.precioLanzamiento) {
+          status.classList.add('ci-error');
+          status.textContent = 'El precio de referencia debe ser mayor que el precio de lanzamiento.';
+          referencePrice.focus();
           return;
         }
         controls.forEach(control => { control.disabled = true; });
@@ -240,10 +245,10 @@
           });
           original = snapshot(saved);
           for (const key of inputs) form.elements[key].value = original[key];
-          if (videoSwitch) {
-            videoSwitch.checked = original.mostrarPrecioVideo;
-            videoPrice.value = original.precioVideo ?? '';
-            videoPrice.required = videoSwitch.checked;
+          if (offerSwitch) {
+            offerSwitch.checked = original.mostrarPrecioVideo;
+            referencePrice.value = original.precioVideo ?? '';
+            referencePrice.required = offerSwitch.checked;
           }
           current.textContent = 'Importe público ' + amount(original.precioLanzamiento * 100) + ' MXN';
           status.textContent = 'Precios actualizados.';
