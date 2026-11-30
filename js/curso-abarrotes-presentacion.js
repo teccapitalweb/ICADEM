@@ -1,7 +1,7 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const tabList = document.querySelector('.content-tabs');
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
-const instructorTab = document.querySelector('#tab-ponente');
+const tabsByPanel = new Map(tabs.map(tab => [tab.getAttribute('aria-controls'), tab]));
 
 function showTab(tab, { focus = false, instant = false } = {}) {
   for (const other of tabs) {
@@ -31,13 +31,17 @@ for (const [index, tab] of tabs.entries()) {
   });
 }
 
-document.querySelector('[data-open-content="ponente"]').addEventListener('click', () => showTab(instructorTab, { instant: true }));
-
-function showInstructorFromHash() {
-  if (location.hash === '#ponente') showTab(instructorTab, { instant: true });
+for (const link of document.querySelectorAll('[data-open-content]')) {
+  const tab = tabsByPanel.get(link.dataset.openContent);
+  if (tab) link.addEventListener('click', () => showTab(tab, { instant: true }));
 }
-window.addEventListener('hashchange', showInstructorFromHash);
-showInstructorFromHash();
+
+function showTabFromHash() {
+  const tab = tabsByPanel.get(location.hash.slice(1));
+  if (tab) showTab(tab, { instant: true });
+}
+window.addEventListener('hashchange', showTabFromHash);
+showTabFromHash();
 
 const figures = [...document.querySelectorAll('[data-count]')].map(element => {
   const decimals = Number(element.dataset.decimals || 0);

@@ -1,11 +1,11 @@
-import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=2';
+import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=3';
 
 const coursePath = '/api/cursos-individuales/administra-tu-tienda-de-abarrotes';
 const api = 'https://icadem-webhook-production.up.railway.app' + coursePath;
 const stripeKey = 'pk_live_51TMAcSA7If2CqXs9NuKsM1cVT9n5agProkMR8HFiT6QTXzS0g9PtiokZ4cpT1Qo3rk9bbsrZHx9sOUbE9UEOjgGs00n1OM3Y9b';
 const promoUrl = 'https://vz-3dce7590-a3f.b-cdn.net/bc116ee3-6ded-42bc-981a-b15560f0a420/play_720p.mp4';
 const giftVideoHosts = new Set(['storage.googleapis.com', 'icadem-vip.firebasestorage.app']);
-const money = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
+const money = new Intl.NumberFormat('es-MX', { useGrouping: 'always', maximumFractionDigits: 0 });
 const mxn = amount => '$' + money.format(amount);
 const visitId = crypto.randomUUID();
 const search = new URLSearchParams(location.search);
@@ -87,10 +87,17 @@ function setPrices(course) {
   currentPrice = course.precioLanzamiento;
   document.querySelectorAll('[data-normal]').forEach(el => { el.textContent = mxn(course.precioNormal) + ' MXN'; });
   document.querySelectorAll('[data-current]').forEach(el => { el.textContent = mxn(currentPrice); });
-  const saving = document.querySelector('[data-saving]');
   const difference = course.precioNormal - currentPrice;
-  saving.hidden = difference <= 0;
-  saving.textContent = 'Ahorras ' + mxn(difference) + ' MXN';
+  document.querySelectorAll('[data-saving]').forEach(saving => {
+    saving.hidden = difference <= 0;
+    saving.textContent = 'Ahorras ' + mxn(difference) + ' MXN';
+  });
+  if (Number.isSafeInteger(course.cuposRestantes) && course.cuposRestantes >= 0) {
+    const seats = document.querySelector('[data-ab-seats]');
+    seats.hidden = course.cuposRestantes === 0;
+    seats.querySelector('[data-ab-seat-count]').textContent = course.cuposRestantes === 1
+      ? 'Solo queda 1 cupo' : 'Solo quedan ' + money.format(course.cuposRestantes) + ' cupos';
+  }
 }
 async function json(path = '', options = {}) {
   const response = await fetch(api + path, { cache: 'no-store', ...options });
