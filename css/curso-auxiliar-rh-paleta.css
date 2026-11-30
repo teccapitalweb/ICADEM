@@ -298,7 +298,8 @@
 .rh-gift-later { min-height: 44px; padding: .28rem .68rem; border: 0; color: var(--rh-deep); background: transparent; text-decoration: underline; text-underline-offset: .22em; }
 
 @media (min-width: 45.01rem) {
-  .rh-course .hero h1 { max-width: none; font-size: clamp(2.3rem, 4.5vw, 4rem); line-height: 1.05; }
+  .rh-course .hero { padding-top: clamp(2.8rem, 5vw, 4.2rem); }
+  .rh-course .hero h1 { max-width: none; font-size: clamp(2.25rem, 3.6vw, 3.5rem); line-height: 1.08; }
 }
 
 @media (max-width: 60rem) {
