@@ -21,13 +21,15 @@
   <link rel="stylesheet" href="/css/curso-practico-de-auxiliar-contable.css?v=3">
   <link rel="stylesheet" href="/css/curso-oferta-icadem.css?v=2">
   <link rel="stylesheet" href="/css/curso-acento-comercial.css?v=1">
-  <link rel="stylesheet" href="/css/curso-auxiliar-contable-paleta.css?v=1">
+  <link rel="stylesheet" href="/css/curso-auxiliar-contable-paleta.css?v=2">
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
   <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=1">
+  <link rel="stylesheet" href="/css/curso-certificado.css">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
   <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=14"></script>
   <script type="module" src="/js/curso-cuenta-inscripcion.js?v=1"></script>
+  <script type="module" src="/js/curso-certificado.js"></script>
 </head>
 <body class="curso-contable">
   <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -116,6 +118,25 @@
         <li><strong><span class="sr-only">4.9 de 5</span><span aria-hidden="true" data-count="4.9" data-decimals="1"><span data-count-value>4.9</span><small>/5</small></span></strong><span>Satisfacción promedio</span></li>
         <li><strong><span class="sr-only">Más de 45</span><span aria-hidden="true" data-count="45" data-prefix="+">+45</span></strong><span>Cursos impartidos</span></li>
       </ul>
+    </section>
+
+    <section class="contable-practice" aria-labelledby="titulo-practica-contable">
+      <div class="shell contable-practice__layout" data-reveal>
+        <svg class="contable-practice__icon" viewBox="0 0 224 156" width="224" height="156" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M39 122V34a9 9 0 0 1 9-9h128a9 9 0 0 1 9 9v88M26 122h172v5a10 10 0 0 1-10 10H36a10 10 0 0 1-10-10z" stroke-width="3.2"/>
+            <rect x="50" y="38" width="124" height="73" rx="3" stroke-width="2.2"/>
+            <path d="M51 51h122m-68 78h14" stroke-width="1.7" opacity=".85"/>
+            <path d="M57 44.5h2m4 0h2m4 0h2" stroke="var(--contable-champan)" stroke-width="1.7"/>
+            <rect x="60" y="61" width="53" height="39" rx="1.5" stroke-width="1.8"/>
+            <path d="M60 74h53m-53 13h53m-36-25v38m18-38v38" stroke-width="1.4" opacity=".88"/>
+            <path d="M79 76h14v9H79z" fill="var(--contable-champan)" stroke="none" opacity=".68"/>
+            <path d="M123 100h42m-38 0V89h7v11m7 0V80h7v20m7 0V68h7v32" stroke-width="2" stroke="var(--contable-champan)"/>
+            <path d="m22 46 6 4m-8 6h6m173 28 6-4m-4 12 6 1" stroke="var(--contable-champan)" stroke-width="1.8" opacity=".72"/>
+          </g>
+        </svg>
+        <h2 id="titulo-practica-contable">Aplica la contabilidad en herramientas reales como Excel, con <strong>práctica paso a paso.</strong></h2>
+      </div>
     </section>
 
     <section id="conoce-el-curso" class="course-details section" aria-labelledby="titulo-detalles">
@@ -251,6 +272,19 @@
       </div>
     </section>
 
+    <section class="course-certificate section" id="muestra-certificado" aria-labelledby="certificate-heading">
+      <div class="shell course-certificate-grid">
+        <div>
+          <h2 id="certificate-heading">Certificado de <em>aprovechamiento</em></h2>
+          <p>Al acreditar el curso, recibes un certificado digital avalado por IPCIL, con código QR y folio verificable.</p>
+        </div>
+        <button class="course-certificate-preview" type="button" data-certificate-open aria-haspopup="dialog" aria-controls="certificado">
+          <img src="/assets/curso-practico-de-auxiliar-contable/certificado-previa.webp" alt="" width="560" height="747" loading="lazy" decoding="async">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-9.5-12v5M8 10.5h5"/></svg>Ampliar muestra del certificado</span>
+        </button>
+      </div>
+    </section>
+
     <section id="resenas" class="rh-reviews section" aria-labelledby="titulo-resenas">
       <div class="shell rh-reviews-layout">
         <div class="rh-reviews-copy" data-reveal>
@@ -348,6 +382,7 @@
             <span class="rh-access-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="m8.5 13-1.5 8 5-3 5 3-1.5-8"/></svg></span>
             <h3>Certificación</h3>
             <p>Consulta en el aula las indicaciones para obtener tu certificado cuando ICADEM las publique.</p>
+            <a href="#muestra-certificado">Ver muestra del certificado</a>
           </article>
           <article class="rh-access-card">
             <span class="rh-access-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7m-7 4h7m-7 4h4"/></svg></span>
@@ -474,6 +509,14 @@
     <p><strong><b data-course-current>$599</b> MXN</strong><span>Pago único</span></p>
     <a class="button rh-buy-button" href="#informes" data-rh-buy>Inscribirme</a>
   </aside>
+
+  <dialog class="course-certificate-dialog" id="certificado" aria-labelledby="certificate-dialog-title">
+    <header>
+      <h2 id="certificate-dialog-title">Muestra del certificado</h2>
+      <form method="dialog"><button aria-label="Cerrar muestra del certificado" autofocus>×</button></form>
+    </header>
+    <img src="/assets/curso-practico-de-auxiliar-contable/certificado-muestra.webp" alt="Muestra ampliada del certificado de aprovechamiento de Práctico de Auxiliar Contable, emitido por ICADEM e IPCIL" width="1086" height="1448" loading="lazy" decoding="async">
+  </dialog>
 
   <dialog id="rh-payment" class="rh-payment" aria-labelledby="rh-payment-title">
     <div class="rh-payment-head">
