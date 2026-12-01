@@ -67,6 +67,35 @@
 .course-payment__footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px clamp(16px, 3.5vw, 30px); border-top: 1px solid var(--payment-line); background: var(--payment-panel); }
 .course-payment__footer a { color: var(--payment-blue); font-size: .83rem; font-weight: 720; text-underline-offset: 3px; }
 .course-payment :is(button, a):focus-visible { outline: 2px solid var(--payment-blue); outline-offset: 3px; }
+
+/* The auxiliary courses use the same checkout layout with their own palette. */
+#rh-payment.course-payment {
+  --payment-ink: var(--ink);
+  --payment-muted: var(--quiet);
+  --payment-line: var(--line);
+  --payment-panel: var(--pale);
+  --payment-blue: var(--blue);
+  --payment-navy: var(--navy);
+  --payment-notice-line: color-mix(in srgb, var(--course-cta-hover) 55%, var(--line));
+  box-shadow: 0 24px 85px color-mix(in srgb, var(--payment-navy) 35%, transparent);
+}
+body:has(#rh-payment.course-payment[open]) { overflow: hidden; }
+#rh-payment.course-payment::backdrop { background: color-mix(in srgb, var(--payment-navy) 77%, transparent); }
+#rh-payment .course-payment__message,
+.course-payment__gift {
+  border: 1px solid var(--payment-notice-line);
+  border-inline-start: 3px solid var(--course-cta-hover);
+  color: var(--payment-ink);
+  background: var(--payment-panel);
+}
+.course-payment__gift {
+  margin: 8px clamp(13px, 4vw, 24px) 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
 @media (max-width: 620px) {
   .course-payment { width: calc(100% - 24px); max-height: calc(100dvh - 24px); border-radius: 20px; }
   .course-payment__header { padding: 13px 16px; }

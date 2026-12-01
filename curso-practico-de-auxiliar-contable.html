@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
   <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=1">
   <link rel="stylesheet" href="/css/curso-certificado.css">
+  <link rel="stylesheet" href="/css/curso-abarrotes-pago.css?v=3">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
   <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=14"></script>
@@ -517,17 +518,37 @@
     <img src="/assets/curso-practico-de-auxiliar-contable/certificado-muestra.webp" alt="Muestra ampliada del certificado de aprovechamiento de Práctico de Auxiliar Contable, emitido por ICADEM e IPCIL" width="1086" height="1448" loading="lazy" decoding="async">
   </dialog>
 
-  <dialog id="rh-payment" class="rh-payment" aria-labelledby="rh-payment-title">
-    <div class="rh-payment-head">
-      <div><h2 id="rh-payment-title">Inscripción al curso</h2><p>Práctico de Auxiliar Contable · <span data-course-current>$599</span> MXN</p></div>
-      <form method="dialog"><button type="submit" class="rh-payment-close" aria-label="Cerrar pago" autofocus>×</button></form>
-    </div>
-    <div class="rh-payment-body">
-      <p class="rh-offer-note" data-rh-checkout-gift hidden>Recibirás el curso de Indicadores de RRHH si Stripe confirma el pago dentro del tiempo restante <strong data-rh-gift-clock role="timer" aria-live="off"></strong>.</p>
-      <p data-rh-checkout-status role="status">Preparando el pago seguro con Stripe…</p>
-      <button class="button rh-buy-button" type="button" data-rh-retry hidden>Reintentar</button>
-      <div data-rh-checkout-mount hidden></div>
-    </div>
+  <dialog id="rh-payment" class="purchase-dialog course-payment is-checkout" aria-labelledby="rh-payment-title">
+    <header class="course-payment__header">
+      <div class="course-payment__identity">
+        <img src="/assets/logo/icadem-professional-mark-2026.png" width="40" height="40" alt="">
+        <div>
+          <p>ICADEM</p>
+          <h2 id="rh-payment-title">Completa tu pago</h2>
+        </div>
+      </div>
+      <form method="dialog">
+        <button class="course-payment__close" aria-label="Cerrar pago" autofocus>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </form>
+    </header>
+    <section aria-label="Formulario de Stripe">
+      <div class="course-payment__order-strip">
+        <p>Práctico de Auxiliar Contable</p>
+        <p>Pago único <strong><span data-course-current>$599</span> MXN</strong></p>
+      </div>
+      <p class="course-payment__gift" data-rh-checkout-gift hidden>Tu curso de regalo se acredita si Stripe confirma el pago en <strong data-rh-gift-clock role="timer" aria-live="off"></strong>.</p>
+      <div class="course-payment__status">
+        <p class="course-payment__message" data-rh-checkout-status role="status">Preparando el pago seguro con Stripe…</p>
+        <button class="button rh-buy-button" type="button" data-rh-retry hidden>Reintentar</button>
+      </div>
+      <div class="course-payment__stripe" data-rh-checkout-mount hidden></div>
+      <div class="course-payment__footer">
+        <a href="https://wa.me/522383738143" target="_blank" rel="noopener">Ayuda con mi pago</a>
+        <a href="/aula/?curso=practico-de-auxiliar-contable">Ya pagué · Entrar a mi curso</a>
+      </div>
+    </section>
   </dialog>
   <dialog class="rh-gift-dialog" id="regalo-curso" aria-labelledby="rh-gift-title" aria-describedby="rh-gift-description">
     <div class="rh-gift-cover">
