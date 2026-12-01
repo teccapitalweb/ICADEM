@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="css/curso-abarrotes-regalo.css?v=4">
   <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css?v=6">
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
-  <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=1">
+  <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=2">
   <script>
     // Los enlaces publicados con #temario ahora abren la presentación del curso.
     if (location.hash === '#temario') {
@@ -35,7 +35,7 @@
     }
   </script>
   <script src="/js/meta-pixel.js?v=1" data-curso="administra-tu-tienda-de-abarrotes"></script>
-  <script src="js/curso-abarrotes.js?v=14" type="module"></script>
+  <script src="js/curso-abarrotes.js?v=15" type="module"></script>
   <script src="js/curso-abarrotes-presentacion.js?v=8" type="module"></script>
   <script src="/js/curso-cuenta-inscripcion.js?v=1" type="module"></script>
 </head>
@@ -90,7 +90,7 @@
           <h1>Administra tu tienda <em>de abarrotes</em></h1>
           <p class="lead">Controla tu inventario, conoce tus ganancias y mejora tus ventas con la <strong>L.C. Fayne Cristel Gómez Barrios.</strong></p>
           <div class="price" data-price-reveal>
-            <p class="price-before" data-priced hidden>Antes <s data-normal></s></p>
+            <p class="price-before" data-priced hidden><span data-student-price-label>Antes</span> <s data-normal></s></p>
             <p class="course-price-reveal__caption" data-price-reveal-caption hidden>
               <span data-price-reveal-label></span><span data-price-reveal-payable hidden>Hoy pagas <b data-price-reveal-payable-amount></b> MXN</span>
             </p>
@@ -103,6 +103,11 @@
             </p>
             <p class="price-status" data-price-status>Consultando el precio actual…</p>
             <span class="saving" data-saving data-price-reveal-saving hidden></span>
+          </div>
+          <div class="student-offer-note" data-student-offer-note hidden>
+            <p data-student-offer-message role="status"></p>
+            <a href="/aula/" data-student-offer-aula>Volver a mi aula</a>
+            <a href="/curso-administra-tu-tienda-de-abarrotes.html">Usar tarifa pública</a>
           </div>
           <ul class="perks ab-benefits">
             <li>Curso pregrabado · A tu ritmo</li>
@@ -348,7 +353,7 @@
           <span class="tag">Inscripciones abiertas</span>
           <h2>Empieza a mejorar la gestión de tu tienda</h2>
           <p class="ab-enrollment-mode">Curso pregrabado · Acceso inmediato al confirmar tu pago</p>
-          <p class="price-before" data-priced hidden>Antes <s data-normal></s></p>
+          <p class="price-before" data-priced hidden><span data-student-price-label>Antes</span> <s data-normal></s></p>
           <p class="final-price" data-priced hidden><strong data-current></strong> MXN</p>
           <p class="price-status" data-price-status>Consultando el precio actual…</p>
           <p class="saving" data-saving hidden></p>

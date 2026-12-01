@@ -193,17 +193,66 @@ progress::-moz-progress-bar { border-radius: 999px; background: var(--accent); }
 .learning-links a:hover { color: var(--accent-deep); text-decoration: underline; }
 .learning-links .icon { width: 15px; height: 15px; color: var(--accent); }
 .support-card { background: var(--soft); }
-.support-card h2, .related-card h2 { color: var(--ink); font-size: .9rem; }
+.support-card h2 { color: var(--ink); font-size: .9rem; }
 .support-card p { margin-top: 4px; color: var(--muted); font-size: .78rem; }
 .support-card .button { min-height: 40px; margin-top: 10px; padding-inline: 13px; font-size: .8rem; }
-.related-card h2 { margin-bottom: 8px; }
-.related-card a { display: grid; grid-template-columns: 65px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); text-decoration: none; }
-.related-card a:hover { border-color: var(--accent); }
-.related-card img { width: 65px; height: 52px; border-radius: 8px; object-fit: cover; }
-.related-card a strong, .related-card a small { display: block; }
-.related-card a strong { font-size: .83rem; line-height: 1.3; overflow-wrap: anywhere; }
-.related-card a small { margin-top: 3px; color: var(--muted); font-size: .72rem; }
-.related-card .icon { width: 17px; height: 17px; color: var(--accent); }
+.student-offers { margin-top: clamp(28px, 4vw, 48px); padding-top: clamp(20px, 3vw, 28px); border-top: 1px solid var(--line); }
+.student-offers h2 { font-size: clamp(1.34rem, 2.8vw, 1.86rem); text-wrap: balance; }
+.student-offers > p { max-width: 66ch; margin: 6px 0 18px; color: var(--muted); font-size: .92rem; }
+.student-offer-grid, .continuation-carousel { display: grid; gap: 14px; padding: 0; list-style: none; }
+.student-offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.student-offer { display: grid; min-width: 0; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
+.student-offer-image { width: 100%; aspect-ratio: 2.35; object-fit: cover; background: var(--soft); }
+.student-offer-copy { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: clamp(13px, 2vw, 19px); }
+.student-offer-copy h3 { margin: 0; font-size: clamp(1rem, 1.8vw, 1.21rem); line-height: 1.25; }
+.student-offer-price { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--soft); color: var(--accent-deep); font-size: .82rem; }
+.student-offer-price strong { font-size: 1.02rem; font-weight: 800; }
+.student-offer-price del { color: var(--muted); }
+.student-savings { font-weight: 800; }
+.student-offer .student-offer-link { align-self: start; min-height: 44px; margin-top: auto; font-size: .85rem; }
+
+.continuation-dialog {
+  --continuation-padding: clamp(13px, 4vw, 24px);
+  width: min(40rem, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0 0 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 26px 80px #10223640;
+}
+.continuation-dialog::backdrop { background: #10223699; }
+body:has(.continuation-dialog[open]) { overflow: hidden; }
+.continuation-head { position: sticky; z-index: 1; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: var(--continuation-padding); border-bottom: 1px solid var(--line); background: var(--soft); }
+.continuation-head h2 { margin: 5px 0 6px; font-size: clamp(1.33rem, 5.35vw, 1.96rem); text-wrap: balance; }
+.continuation-head > div > p:last-child { color: var(--muted); font-size: .86rem; }
+.continuation-status { display: flex; align-items: center; gap: 5px; color: var(--accent-deep); font-size: .76rem; font-weight: 800; }
+.continuation-status .icon { width: 16px; height: 16px; }
+.continuation-carousel {
+  position: relative;
+  grid-auto-flow: column;
+  grid-auto-columns: min(82%, 22rem);
+  margin: 10px var(--continuation-padding) 0;
+  padding: 5px 2px 9px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--progress-track) transparent;
+  scroll-padding-inline: 2px;
+  scroll-snap-type: inline mandatory;
+}
+.continuation-carousel .student-offer { scroll-snap-align: start; }
+.continuation-carousel .student-offer .button:focus-visible { outline-offset: 1px; }
+.continuation-navigation { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 7px; color: var(--muted); font-size: .85rem; }
+.continuation-control { flex: none; width: 44px; min-height: 44px; padding: 0; }
+.continuation-control:not(:disabled):hover { background: var(--soft); }
+.continuation-control:disabled { opacity: .48; cursor: default; }
+#continuation-previous svg { transform: rotate(180deg); }
 
 .program, .empty-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); }
 .program { min-width: 0; overflow: hidden; }
@@ -357,6 +406,7 @@ progress::-moz-progress-bar { border-radius: 999px; background: var(--accent); }
 }
 
 @media (max-width: 540px) {
+  .student-offer-grid { grid-template-columns: minmax(0, 1fr); }
   .certificate-field-row { grid-template-columns: minmax(0, 1fr); }
   .certificate-actions > * { flex: 1 1 100%; }
   .view { padding-inline: 13px; }
