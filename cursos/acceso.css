@@ -1,0 +1,23 @@
+:root { font: 1rem/1.55 system-ui, sans-serif; color: #192c25; background: #ebf2eb; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; padding: 20px; display: grid; place-items: center; }
+[hidden] { display: none !important; }
+.access-card {
+  width: min(100%, 430px);
+  padding: clamp(22px, 6vw, 38px);
+  border: 1px solid #d6e4d8;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 15px 55px #25463116;
+}
+.brand { margin: 0 0 20px; color: #20513f; font-weight: 750; }
+h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.24rem); line-height: 1.16; letter-spacing: -.04em; }
+p { margin: 8px 0 0; color: #50645a; }
+button, a { min-height: 44px; display: grid; place-items: center; padding: 8px 12px; border-radius: 9px; font: inherit; font-weight: 700; text-align: center; }
+button { width: 100%; margin-top: 24px; color: white; background: #20513f; border: 1px solid #20513f; cursor: pointer; }
+button:hover { background: #173e30; }
+button:disabled { opacity: .62; cursor: wait; }
+a { margin-top: 10px; color: #20513f; text-underline-offset: 3px; }
+a:hover { background: #ebf2eb; }
+:focus-visible { outline: 3px solid #438764; outline-offset: 3px; }
+#status { color: #86291c; font-size: .94rem; }
