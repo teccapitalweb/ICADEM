@@ -26,6 +26,23 @@
 }
 [data-price-reveal-reference] { text-decoration: line-through .06em; }
 
+.student-offer-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .9rem;
+  margin-block: .75rem;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.student-offer-note p { flex-basis: 100%; }
+.student-offer-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 750;
+  text-underline-offset: .18em;
+}
+
 @media (max-width: 360px) {
   .course-price-reveal__caption { flex-direction: column; }
 }

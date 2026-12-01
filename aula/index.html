@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://icadem-webhook-production.up.railway.app" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=8">
-  <script type="module" src="/aula/aula.js?v=11"></script>
+  <link rel="stylesheet" href="/aula/aula.css?v=9">
+  <script type="module" src="/aula/aula.js?v=12"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -166,12 +166,13 @@
                 <p>Escríbenos para recibir ayuda.</p>
                 <a class="button" href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg>WhatsApp directo</a>
               </section>
-              <section class="related-card" id="related-course-card" hidden>
-                <h2>También te puede interesar</h2>
-                <a id="related-course-link"><img id="related-course-image" alt="" width="76" height="58"><span><strong id="related-course-title"></strong><small id="related-course-status"></small></span><svg class="icon" aria-hidden="true"><use href="#icon-flecha"/></svg></a>
-              </section>
             </aside>
           </div>
+          <section class="student-offers" id="student-offers" aria-labelledby="student-offers-title" hidden>
+            <h2 id="student-offers-title"></h2>
+            <p id="student-offers-copy"></p>
+            <ul class="student-offer-grid" id="student-offer-grid"></ul>
+          </section>
         </section>
 
         <section id="clases" class="course-view" aria-labelledby="classes-title" hidden>
@@ -320,5 +321,24 @@
       <button type="button" data-account-trigger aria-expanded="false" aria-controls="account-menu"><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg><span>Cuenta</span></button>
     </nav>
   </div>
+
+  <dialog class="continuation-dialog" id="continuation-dialog" aria-labelledby="continuation-title" aria-describedby="continuation-copy">
+    <header class="continuation-head">
+      <div>
+        <p class="continuation-status"><svg class="icon" aria-hidden="true"><use href="#icon-confirmado"/></svg>Curso completado</p>
+        <h2 id="continuation-title">Continúa capacitándote…</h2>
+        <p id="continuation-copy"></p>
+      </div>
+      <form method="dialog">
+        <button class="button button-outline continuation-control" type="submit" aria-label="Cerrar recomendaciones" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-cerrar"/></svg></button>
+      </form>
+    </header>
+    <ul class="continuation-carousel" id="continuation-carousel" aria-label="Cursos recomendados" tabindex="0"></ul>
+    <div class="continuation-navigation" id="continuation-navigation" role="group" aria-label="Navegación de cursos recomendados" hidden>
+      <button class="button button-outline continuation-control" type="button" id="continuation-previous" aria-label="Curso anterior" disabled><svg class="icon" aria-hidden="true"><use href="#icon-flecha"/></svg></button>
+      <p id="continuation-position" aria-live="polite"></p>
+      <button class="button button-outline continuation-control" type="button" id="continuation-next" aria-label="Siguiente curso"><svg class="icon" aria-hidden="true"><use href="#icon-flecha"/></svg></button>
+    </div>
+  </dialog>
 </body>
 </html>

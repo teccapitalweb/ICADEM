@@ -1,5 +1,7 @@
 import { playConfetti } from '/js/curso-regalo-celebracion.js?v=2';
 import { forgetPurchaseProof, purchaseCheckoutId, readPurchaseProof } from '/js/curso-acceso-compra.js?v=1';
+import { connectClassroomAuth, purchaseSessionKey, storedPurchaseSession, validPurchaseSession } from '/js/curso-sesion-aula.js?v=1';
+import { createStudentOffers } from './ofertas.js';
 import { createProgress } from './progreso.js';
 
 const courses = {
@@ -98,6 +100,11 @@ const certificateStatuses = {
   rechazado: ['Revisa los datos de tu solicitud', 'Por corregir', 'Corrige tus datos y vuelve a enviar la solicitud.'],
   emitido: ['Tu certificado está listo', 'Emitido', 'Consulta el correo de entrega para localizar tu certificado.'],
 };
+
+const studentOffers = course ? createStudentOffers({
+  slug, courses, endpoint: api + slug + '/aula/ofertas', illustration,
+  onDialogOpen: () => byId('course-player').querySelector('video')?.pause(),
+}) : null;
 
 let firebase;
 let auth;
@@ -321,6 +328,7 @@ function refreshLearning() {
     byId('active-class-status').textContent = done ? 'Completada · ' + duration : duration;
     byId('next-class').hidden = index >= total - 1;
   }
+  studentOffers?.setCompleted(total > 0 && completed === total);
 }
 
 function lessonRows(resources, user) {
@@ -371,24 +379,6 @@ function materialRows(resources, user) {
   });
 }
 
-function relatedCourse(purchases) {
-  const variants = Object.keys(courses).filter(id => id !== slug);
-  const owned = Array.isArray(purchases) ? variants.find(id => purchases.includes(id)) : undefined;
-  const id = owned || (slug === 'practico-de-auxiliar-contable' ? 'auxiliar-de-recursos-humanos' : 'practico-de-auxiliar-contable');
-  byId('related-course-image').src = courses[id].cover;
-  byId('related-course-title').textContent = courses[id].name;
-  byId('related-course-status').textContent = owned ? 'Ya tienes acceso' : 'Ver información del curso';
-  byId('related-course-link').href = owned ? '/aula/?curso=' + id : '/curso-' + id + '.html';
-  const card = byId('related-course-card');
-  card.hidden = false;
-  const rail = document.querySelector('#class-syllabus .rail');
-  rail.querySelector('.related-card')?.remove();
-  const copy = card.cloneNode(true);
-  copy.removeAttribute('id');
-  for (const element of copy.querySelectorAll('[id]')) element.removeAttribute('id');
-  rail.append(copy);
-}
-
 function renderMedia(data, user) {
   mediaData = data;
   student = user;
@@ -409,7 +399,6 @@ function renderMedia(data, user) {
   byId('classroom-welcome').textContent = hasClasses || hasMaterials
     ? 'Encuentra las grabaciones y los archivos publicados en las secciones del aula.'
     : 'Tu lugar está reservado. Aquí aparecerá el contenido cuando se publique.';
-  relatedCourse(data.cursosConAcceso);
   renderCertificate(user, data.solicitudCertificado, { allowed: data.puedeSolicitarCertificado !== false });
   refreshLearning();
 }
@@ -812,6 +801,7 @@ async function openClassroom(user, confirmedCheckout, revision) {
 
 async function checkAccess(user) {
   const revision = ++attempt;
+  studentOffers?.reset();
   request?.abort();
   materialRequest?.abort();
   certificateRequest?.abort();
@@ -874,6 +864,7 @@ async function checkAccess(user) {
       displayGift(data, user);
       await openClassroom(user, data.checkoutConfirmado === true, revision);
       if (revision !== attempt) return;
+      studentOffers?.load(headers, user);
       if (data.regaloPendiente === true && !gift) {
         waitForGift(endpoint, headers, user, revision, controller);
       }
@@ -904,18 +895,8 @@ async function connectAuth({ signOut = false } = {}) {
   }
   showAccess('Abriendo el aula', 'Preparando el acceso a tu curso.');
   try {
-    const [app, sdk] = await Promise.all([
-      import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
-    ]);
-    const classroomAppName = 'icadem-cursos-individuales';
-    const instance = app.getApps().find(item => item.name === classroomAppName) || app.initializeApp({
-      apiKey: 'AIzaSyBzPC1wxbzOYutcECtwYBWTTbo76cqrmdA',
-      authDomain: 'icadem-vip.firebaseapp.com',
-      projectId: 'icadem-vip',
-      appId: '1:12508983783:web:b12be6f1fab9bb91fb8d42',
-    }, classroomAppName);
-    auth = sdk.getAuth(instance);
+    const { auth: classroomAuth, sdk } = await connectClassroomAuth();
+    auth = classroomAuth;
     if (signOut) {
       await auth.authStateReady?.();
       if (auth.currentUser) await sdk.signOut(auth);
@@ -926,10 +907,6 @@ async function connectAuth({ signOut = false } = {}) {
   } catch {
     showAccess('No pudimos iniciar el aula', 'Revisa tu conexión y vuelve a intentarlo.', 'unavailable');
   }
-}
-
-function purchaseSessionKey() {
-  return 'icadem:aula:sesion-compra:' + slug;
 }
 
 function verificationKey() {
@@ -947,40 +924,25 @@ function clearPurchaseSession() {
   purchaseSession = undefined;
   purchaseIdentity = undefined;
   clearPurchaseVerification();
-  try { sessionStorage.removeItem(purchaseSessionKey()); } catch {}
-  try { localStorage.removeItem(purchaseSessionKey()); } catch {}
-}
-
-function validPurchaseSession(session) {
-  if (!session || !purchaseCheckoutId(session.checkout) || typeof session.token !== 'string' ||
-      typeof session.venceEn !== 'string' || !(Date.parse(session.venceEn) > Date.now())) return false;
-  const prefix = 'icadem_aula_v1.' + session.checkout + '.';
-  return session.token.startsWith(prefix) && /^[A-Za-z0-9_-]{43}$/.test(session.token.slice(prefix.length));
+  try { sessionStorage.removeItem(purchaseSessionKey(slug)); } catch {}
+  try { localStorage.removeItem(purchaseSessionKey(slug)); } catch {}
 }
 
 function savedPurchaseSession() {
-  const key = purchaseSessionKey();
-  for (const storageName of ['localStorage', 'sessionStorage']) {
-    try {
-      const storage = window[storageName];
-      const raw = storage.getItem(key);
-      if (!raw) continue;
-      const saved = JSON.parse(raw);
-      if (!validPurchaseSession(saved)) storage.removeItem(key);
-      else if (!checkoutId || saved.checkout === checkoutId) return saved;
-    } catch {}
-  }
+  const stored = storedPurchaseSession(slug, checkoutId);
+  if (stored) return stored;
   if (validPurchaseSession(purchaseSession) && (!checkoutId || purchaseSession.checkout === checkoutId)) return purchaseSession;
 }
 
 function usePurchaseSession(session) {
   purchaseSession = session;
   purchaseIdentity = { email: '', getIdToken: async () => session.token };
+  const key = purchaseSessionKey(slug);
   try {
-    localStorage.setItem(purchaseSessionKey(), JSON.stringify(session));
-    sessionStorage.removeItem(purchaseSessionKey());
+    localStorage.setItem(key, JSON.stringify(session));
+    sessionStorage.removeItem(key);
   } catch {
-    try { sessionStorage.setItem(purchaseSessionKey(), JSON.stringify(session)); } catch {}
+    try { sessionStorage.setItem(key, JSON.stringify(session)); } catch {}
   }
   forgetPurchaseProof(slug, session.checkout);
   return checkAccess(purchaseIdentity);
@@ -1171,7 +1133,7 @@ if (!course) {
     });
   }
   window.addEventListener('storage', event => {
-    if (event.storageArea !== localStorage || event.key !== purchaseSessionKey() || event.newValue || !purchaseIdentity) return;
+    if (event.storageArea !== localStorage || event.key !== purchaseSessionKey(slug) || event.newValue || !purchaseIdentity) return;
     purchaseSession = undefined;
     purchaseIdentity = undefined;
     clearPurchaseVerification();

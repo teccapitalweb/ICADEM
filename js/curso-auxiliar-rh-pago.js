@@ -2,6 +2,7 @@ import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regal
 import { trackCourseActivity } from './curso-actividad.js';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 import { checkoutProof, purchaseCheckoutId, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
+import { createStudentOffer } from './curso-descuento-alumno.js?v=1';
 
 const { courseSlug = 'auxiliar-de-recursos-humanos', coursePrice = '650' } = document.documentElement.dataset;
 const courseApi = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/' + encodeURIComponent(courseSlug);
@@ -26,6 +27,7 @@ const visitId = crypto.randomUUID();
 const money = new Intl.NumberFormat('es-MX', { useGrouping: 'always', maximumFractionDigits: 0 });
 const mxn = amount => '$' + money.format(amount);
 const presentPrice = createPriceReveal(document.querySelector('[data-price-reveal]'));
+const studentOffer = createStudentOffer(courseSlug, request);
 const activity = trackCourseActivity(courseApi, { visitaId: visitId, origen: source, dispositivo: device });
 
 let stripeRequest;
@@ -39,7 +41,7 @@ async function request(path, options) {
   try {
     const response = await fetch(courseApi + path, { ...options, signal: controller.signal });
     const data = await response.json().catch(() => null);
-    if (!response.ok) throw Object.assign(new Error('Course request failed'), { status: response.status, course: data?.curso });
+    if (!response.ok) throw Object.assign(new Error('Course request failed'), { status: response.status, course: data?.curso, code: data?.code });
     return data;
   } finally {
     clearTimeout(timeout);
@@ -88,6 +90,7 @@ async function showCheckout() {
   try {
     const [stripe, { navegadorId, reservaVence }] = await Promise.all([loadStripe(), rhGiftCheckoutData(), offerRequest]);
     if (opening !== current || !payment.open) return;
+    const { cursoOrigen, authorization } = studentOffer.checkout();
     if (!attempt || attempt.reservaVence !== reservaVence || attempt.price !== price) {
       attempt = { id: crypto.randomUUID(), reservaVence, price };
     }
@@ -96,7 +99,7 @@ async function showCheckout() {
     if (opening !== current || !payment.open) return;
     const { clientSecret, regaloReservado, checkout: sessionId } = await request('/checkout', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) },
       body: JSON.stringify({
         visitaId: visitId,
         intento: checkoutAttempt.id,
@@ -105,6 +108,7 @@ async function showCheckout() {
         origen: source,
         dispositivo: device,
         ...(navegadorId ? { navegadorId } : {}),
+        ...(cursoOrigen ? { cursoOrigen } : {}),
       }),
     });
     if (opening !== current || !payment.open) return;
@@ -127,6 +131,12 @@ async function showCheckout() {
     checkout?.destroy();
     checkout = undefined;
     mount.hidden = true;
+    const discountLost = studentOffer.handleCheckoutError(error);
+    if (discountLost || error.code === 'descuento-no-confirmado') {
+      if (error.course) applyOffer(error.course);
+      checkoutStatus.textContent = 'No pudimos confirmar tu descuento. Vuelve al aula para verificar tu acceso o elige la tarifa pública en esta página.';
+      return;
+    }
     if (error.status === 409 && applyOffer(error.course)) {
       attempt = undefined;
       checkoutStatus.textContent = 'El precio cambió. Revisa el nuevo importe antes de continuar.';
@@ -167,16 +177,18 @@ function applyOffer(offer) {
   if (!Number.isSafeInteger(offer?.precioLanzamiento) || offer.precioLanzamiento <= 0) return false;
   price = offer.precioLanzamiento;
   const current = mxn(price);
-  const normal = offer.precioNormal;
+  const student = studentOffer.discount(offer);
+  const normal = student?.precioPublico ?? offer.precioNormal;
   const saving = Number.isSafeInteger(normal) ? normal - price : 0;
   for (const element of document.querySelectorAll('[data-course-current]')) element.textContent = current;
   for (const element of document.querySelectorAll('[data-course-before]')) element.hidden = saving <= 0;
+  for (const element of document.querySelectorAll('[data-student-price-label]')) element.textContent = student ? 'Precio público' : 'Antes';
   for (const element of document.querySelectorAll('[data-course-normal]')) element.textContent = Number.isSafeInteger(normal) ? mxn(normal) : '';
   for (const element of document.querySelectorAll('[data-course-saving]')) {
     const prefix = element.dataset.courseSaving === 'checkout' ? 'Pago único · ' : '';
-    element.textContent = saving > 0 ? prefix + 'Ahorras ' + mxn(saving) + ' MXN' : 'Pago único';
+    element.textContent = saving > 0 ? prefix + 'Ahorras ' + mxn(saving) + ' MXN' + (student ? ' por ser alumno' : '') : 'Pago único';
   }
-  presentPrice(offer, mxn);
+  presentPrice(student ? { ...offer, mostrarPrecioVideo: false } : offer, mxn);
   const { cuposRestantes } = offer;
   if (seats && Number.isSafeInteger(cuposRestantes) && cuposRestantes >= 0) {
     seats.querySelector('[data-rh-seat-count]').textContent =
@@ -186,7 +198,7 @@ function applyOffer(offer) {
   return true;
 }
 
-const offerRequest = request('', { cache: 'no-store' }).then(applyOffer).catch(() => {});
+const offerRequest = studentOffer.load().then(applyOffer).catch(() => {});
 for (const link of document.querySelectorAll('a[href^="/aula/"]')) {
   const destination = new URL(link.href);
   destination.searchParams.set('visitaId', visitId);

@@ -2,6 +2,7 @@ import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v
 import { trackCourseActivity } from './curso-actividad.js';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 import { checkoutProof, purchaseCheckoutId, readPurchaseProof, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
+import { createStudentOffer } from './curso-descuento-alumno.js?v=1';
 
 const courseSlug = 'administra-tu-tienda-de-abarrotes';
 const coursePath = '/api/cursos-individuales/' + courseSlug;
@@ -25,6 +26,7 @@ const paymentRetry = document.querySelector('#payment-retry');
 const checkoutContainer = document.querySelector('#stripe-checkout');
 const paymentFinalAmount = document.querySelector('#payment-final-amount');
 const presentPrice = createPriceReveal(document.querySelector('[data-price-reveal]'));
+const studentOffer = createStudentOffer(courseSlug, json);
 let currentPrice;
 let checkout;
 let checkoutAttempt;
@@ -37,15 +39,18 @@ const { start: startTime, stop: pauseTime } = trackCourseActivity(api, context);
 function setPrices(course) {
   if (!Number.isInteger(course?.precioNormal) || !Number.isInteger(course?.precioLanzamiento)) return;
   currentPrice = course.precioLanzamiento;
-  document.querySelectorAll('[data-normal]').forEach(el => { el.textContent = mxn(course.precioNormal) + ' MXN'; });
+  const student = studentOffer.discount(course);
+  const comparison = student?.precioPublico ?? course.precioNormal;
+  document.querySelectorAll('[data-student-price-label]').forEach(el => { el.textContent = student ? 'Precio público' : 'Antes'; });
+  document.querySelectorAll('[data-normal]').forEach(el => { el.textContent = mxn(comparison) + ' MXN'; });
   document.querySelectorAll('[data-current]').forEach(el => { el.textContent = mxn(currentPrice); });
   document.querySelectorAll('[data-priced]').forEach(el => { el.hidden = false; });
   document.querySelectorAll('[data-price-status]').forEach(el => { el.hidden = true; });
-  presentPrice(course, mxn);
-  const difference = course.precioNormal - currentPrice;
+  presentPrice(student ? { ...course, mostrarPrecioVideo: false } : course, mxn);
+  const difference = comparison - currentPrice;
   document.querySelectorAll('[data-saving]').forEach(saving => {
     saving.hidden = difference <= 0;
-    saving.textContent = 'Ahorras ' + mxn(difference) + ' MXN';
+    saving.textContent = 'Ahorras ' + mxn(difference) + ' MXN' + (student ? ' por ser alumno' : '');
   });
   if (Number.isSafeInteger(course.cuposRestantes) && course.cuposRestantes >= 0) {
     const seats = document.querySelector('[data-ab-seats]');
@@ -60,12 +65,12 @@ async function json(path = '', options = {}) {
   if (!response.ok) {
     const fallback = response.status >= 500 || response.status === 404
       ? 'El servicio no está disponible por el momento. Intenta de nuevo.' : 'No pudimos completar la solicitud.';
-    throw Object.assign(new Error(data.error || fallback), data);
+    throw Object.assign(new Error(data.error || fallback), data, { status: response.status });
   }
   return data;
 }
 function refreshPrices() {
-  if (!priceRequest) priceRequest = json().then(setPrices).catch(() => {
+  if (!priceRequest) priceRequest = studentOffer.load().then(setPrices).catch(() => {
     document.querySelectorAll('[data-price-status]').forEach(el => {
       el.textContent = 'Consulta el precio al inscribirte.';
     });
@@ -155,8 +160,9 @@ async function openPaymentForm() {
   paymentRetry.hidden = true;
   paymentMessage.textContent = 'Preparando el pago seguro con Stripe…';
   try {
-    if (!currentPrice) await refreshPrices();
+    if (priceRequest || !currentPrice) await refreshPrices();
     if (!isCurrent()) return;
+    const { cursoOrigen, authorization } = studentOffer.checkout();
     const amountShown = currentPrice;
     if (!amountShown) throw new Error('No pudimos consultar el precio. Revisa tu conexión y vuelve a intentar.');
     paymentFinalAmount.textContent = mxn(amountShown) + ' MXN';
@@ -170,8 +176,8 @@ async function openPaymentForm() {
     const { pruebaAula, pruebaAulaHash } = await checkoutProof(courseSlug, attemptId);
     if (!isCurrent()) return;
     const { clientSecret, regaloReservado, checkout: checkoutId } = await json('/checkout', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...context, intento: attemptId, precio: amountShown, navegadorId, pruebaAulaHash, meta: window.icademPx?.datosCheckout() }),
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) },
+      body: JSON.stringify({ ...context, intento: attemptId, precio: amountShown, navegadorId, pruebaAulaHash, meta: window.icademPx?.datosCheckout(), ...(cursoOrigen ? { cursoOrigen } : {}) }),
     });
     if (!isCurrent()) return;
     if (!clientSecret) throw new Error('Stripe no devolvió un formulario de pago.');
@@ -193,11 +199,16 @@ async function openPaymentForm() {
     if (!isCurrent()) return;
     resetPayment();
     paymentRetry.textContent = 'Reintentar';
+    const discountLost = studentOffer.handleCheckoutError(error);
     if (error.curso) {
       checkoutAttempt = null;
       setPrices(error.curso);
       paymentFinalAmount.textContent = mxn(currentPrice) + ' MXN';
       paymentRetry.textContent = 'Continuar por ' + mxn(currentPrice) + ' MXN';
+    }
+    if (discountLost || error.code === 'descuento-no-confirmado') {
+      paymentMessage.textContent = 'No pudimos confirmar tu descuento. Vuelve al aula para verificar tu acceso o elige la tarifa pública en esta página.';
+      return;
     }
     paymentMessage.textContent = error.curso || !currentPrice ? error.message
       : 'No pudimos abrir Stripe. Revisa tu conexión y vuelve a intentar.';
