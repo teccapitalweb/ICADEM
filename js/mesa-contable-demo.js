@@ -48,3 +48,4 @@ dialogo.addEventListener('close', () => {
   desmontar = undefined;
   document.body.style.overflow = overflow;
 });
+abrir.disabled = false;

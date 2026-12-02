@@ -376,6 +376,7 @@ export function conectarDemoMiTienda() {
     document.getElementById(destino)?.scrollIntoView({ block: 'start' });
   };
   abrir.addEventListener('click', () => {
+    if (dialogo.open) return;
     dialogo.showModal();
     dialogo.scrollTop = 0;
     overflow = document.body.style.overflow;
@@ -393,6 +394,7 @@ export function conectarDemoMiTienda() {
     desmontar?.();
     document.body.style.overflow = overflow;
   });
+  abrir.disabled = false;
 }
 
 conectarDemoMiTienda();
