@@ -235,6 +235,7 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
     const anterior = leer(claveDemo);
     const vence = Number.isFinite(anterior) && anterior > 0 ? anterior : Date.now() + 180000;
     guardar(claveDemo, vence);
+    raiz.dataset.demoVence = String(vence);
     const reloj = $('.mt-reloj');
     reloj.hidden = false;
     const tick = () => {

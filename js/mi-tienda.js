@@ -1,4 +1,5 @@
 import { catalogo } from './mi-tienda-catalogo.js';
+import { seguirDemo } from './demo-actividad.js';
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 const entero = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
@@ -343,6 +344,7 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
     const anterior = leer(demos);
     const vence = Number.isFinite(anterior) && anterior > 0 ? anterior : Date.now() + duracion;
     escribir(demos, vence);
+    raiz.dataset.demoVence = String(vence);
     const reloj = $('.mt-reloj');
     reloj.hidden = false;
     const tick = () => {
@@ -369,7 +371,11 @@ export function conectarDemoMiTienda() {
   if (!dialogo) return;
   const abrir = document.querySelector('[data-mt-abrir]');
   const cerrar = dialogo.querySelector('[data-mt-volver]');
+  const contenedor = dialogo.querySelector('[data-mt-contenedor]');
+  const acciones = 'button:is([data-aplicar],[data-producto-indice],[data-seccion],' +
+    '[data-anterior],[data-siguiente],[data-abono-indice],[type="submit"])';
   let desmontar;
+  let cerrarMedicion;
   let overflow;
   const regresar = destino => {
     dialogo.close();
@@ -382,7 +388,8 @@ export function conectarDemoMiTienda() {
     dialogo.scrollTop = 0;
     overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    desmontar = montarMiTienda(dialogo.querySelector('[data-mt-contenedor]'), { demo: true });
+    desmontar = montarMiTienda(contenedor, { demo: true });
+    cerrarMedicion = seguirDemo(contenedor, 'abarrotes', acciones);
   });
   cerrar.addEventListener('click', () => regresar('herramienta'));
   dialogo.addEventListener('click', event => {
@@ -392,6 +399,8 @@ export function conectarDemoMiTienda() {
     regresar(destino);
   });
   dialogo.addEventListener('close', () => {
+    cerrarMedicion?.();
+    cerrarMedicion = undefined;
     desmontar?.();
     document.body.style.overflow = overflow;
   });
