@@ -10,7 +10,7 @@ const courses = {
     instructor: 'L.C. Fayne Cristel Gómez Barrios',
     cover: '/assets/curso-abarrotes/portada-abarrotes.jpg',
     description: 'Controla tu inventario, conoce tus ganancias y mejora las ventas de tu tienda con ejercicios prácticos.',
-    tool: () => import('/js/mi-tienda.js?v=1'),
+    tool: () => import('/js/mi-tienda.js?v=1').then(module => module.montarMiTienda),
     times: [3387, 4435, 3539, 3526, 3231],
     artPrefix: '/assets/aula-covers/abarrotes-',
     lessonArt: ['diagnostico', 'inventarios', 'finanzas', 'ventas', 'digitalizacion'],
@@ -29,6 +29,7 @@ const courses = {
     instructor: 'Mtra. Marilyn de los Ángeles Cabrera Rodríguez',
     cover: '/assets/curso-auxiliar-rh/portada-video.webp',
     description: 'Practica el cálculo de finiquitos, aguinaldos y nómina, y conoce las funciones de un auxiliar de Recursos Humanos.',
+    tool: () => import('/js/simulador-rh.js?v=1').then(module => module.montarSimuladorRH),
     times: [3933, 3812, 4226, 3418, 4102],
     artPrefix: '/assets/aula-covers/rh-',
     lessonArt: ['clase-01', 'clase-02', 'clase-03', 'clase-04', 'clase-05'],
@@ -606,10 +607,10 @@ async function showCourseTool() {
   const revision = attempt;
   container.textContent = 'Preparando la herramienta…';
   try {
-    const { montarMiTienda } = await course.tool();
+    const mount = await course.tool();
     if (revision !== attempt || classroom.hidden) return;
     const cuenta = student.email?.trim().toLowerCase() || student.uid;
-    unmountTool = montarMiTienda(container, { cuenta });
+    unmountTool = mount(container, { cuenta });
   } catch {
     if (revision !== attempt) return;
     container.textContent = 'No pudimos cargar la herramienta. ';
