@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
   <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=2">
   <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
+  <link rel="stylesheet" href="/css/herramienta-destacada.css?v=1">
   <script>
     // Los enlaces publicados con #temario ahora abren la presentación del curso.
     if (location.hash === '#temario') {
@@ -39,7 +40,7 @@
   <script src="js/curso-abarrotes.js?v=16" type="module"></script>
   <script src="js/curso-abarrotes-presentacion.js?v=8" type="module"></script>
   <script src="/js/curso-cuenta-inscripcion.js?v=1" type="module"></script>
-  <script src="/js/mi-tienda.js?v=2" type="module"></script>
+  <script src="/js/mi-tienda.js?v=3" type="module"></script>
 </head>
 <body class="abarrotes-course">
   <header class="top">
@@ -326,18 +327,30 @@
         <p class="ab-access-footer"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8m-4-4v4"/></svg>Acceso inmediato al confirmar tu pago · Compatible con celular, tablet y computadora</p>
       </div>
     </section>
-    <section class="wrap" id="herramienta" aria-labelledby="mt-landing-titulo">
-      <div class="mt-tarjeta">
-        <div>
-          <p class="mt-marca">Incluida en el curso</p>
-          <h2 id="mt-landing-titulo">Mi Tienda en Números</h2>
-          <p>Cambia un precio y descubre cuánto varía tu ganancia del mes.</p>
+    <section class="herramienta-destacada" id="herramienta" aria-labelledby="mt-landing-titulo">
+      <div class="herramienta-destacada__texto">
+        <p class="herramienta-destacada__incluida"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5"/><path d="m6.8 10 2 2 4.4-4.5"/></svg>Incluida en el curso</p>
+        <h2 id="mt-landing-titulo">Mi Tienda en Números</h2>
+        <p class="herramienta-destacada__descripcion">Prueba nuevos precios y descubre cómo cambian tus márgenes y la ganancia del mes.</p>
+      </div>
+      <div class="herramienta-destacada__muestra">
+        <svg class="herramienta-destacada__icono" viewBox="0 0 156 118" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <g stroke-width="1.3" opacity=".48"><path d="M19 30v10m-5-5h10m113-21v10m-5-5h10m-4 70h9m-4.5-4.5v9M24 108h108"/><circle cx="117" cy="13" r="2"/><circle cx="15" cy="85" r="2"/></g>
+          <g class="herramienta-destacada__trazo" stroke-width="2.2">
+            <path d="M38 62v37h80V62M31 61v-9l12-17h70l12 17v9M31 52h94M63 35l-5 17v9m35-26 5 17v9M31 61c3 11 23 11 27 0 4 11 35 11 40 0 4 11 24 11 27 0M64 35V22h28v13"/>
+            <path d="M52 78h24v13H52zm37 21V76h15v23m-54-3h27m-21-11h15m25 2h2"/>
+          </g>
+          <g class="herramienta-destacada__acento" stroke-width="1.9"><path d="m69 27 6-3 5 1 7-3m-4-.4h4v4m-29 62v-4m5 4v-6m5 6v-8"/></g>
+        </svg>
+        <div class="herramienta-destacada__dato">
+          <span>Ejemplo · 145 botellas al mes</span>
+          <strong>+$145 al mes</strong>
+          <span>Al subir $1 por botella</span>
         </div>
-        <div class="mt-vista-previa"><span>Ejemplo · 145 botellas al mes</span><strong>Sube $1 → gana $145 más</strong></div>
-        <div class="mt-tarjeta-acciones">
-          <button type="button" data-mt-abrir aria-haspopup="dialog" aria-controls="mt-demo">Probar gratis →</button>
-          <span class="mt-nota">3 min de prueba · sin registro</span>
-        </div>
+      </div>
+      <div class="herramienta-destacada__accion">
+        <button class="herramienta-destacada__boton" type="button" data-mt-abrir aria-haspopup="dialog" aria-controls="mt-demo" disabled>Probar gratis <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></button>
+        <span class="herramienta-destacada__demotiempo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l2.3 1.5"/></svg>3 min de prueba · sin registro</span>
       </div>
     </section>
     <dialog class="mt-dialogo" id="mt-demo" aria-label="Prueba de Mi Tienda en Números">

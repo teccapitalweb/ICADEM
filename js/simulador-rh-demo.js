@@ -29,6 +29,7 @@ function regresar(destino) {
 }
 
 abrir.addEventListener('click', () => {
+  if (dialogo.open) return;
   dialogo.showModal();
   dialogo.scrollTop = 0;
   overflow = document.body.style.overflow;
@@ -48,3 +49,4 @@ dialogo.addEventListener('close', () => {
   desmontar = undefined;
   document.body.style.overflow = overflow;
 });
+abrir.disabled = false;

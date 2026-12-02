@@ -10,7 +10,7 @@ const courses = {
     instructor: 'L.C. Fayne Cristel Gómez Barrios',
     cover: '/assets/curso-abarrotes/portada-abarrotes.jpg',
     description: 'Controla tu inventario, conoce tus ganancias y mejora las ventas de tu tienda con ejercicios prácticos.',
-    tool: () => import('/js/mi-tienda.js?v=2').then(module => module.montarMiTienda),
+    tool: () => import('/js/mi-tienda.js?v=3').then(module => module.montarMiTienda),
     times: [3387, 4435, 3539, 3526, 3231],
     artPrefix: '/assets/aula-covers/abarrotes-',
     lessonArt: ['diagnostico', 'inventarios', 'finanzas', 'ventas', 'digitalizacion'],
