@@ -10,6 +10,7 @@ const courses = {
     instructor: 'L.C. Fayne Cristel Gómez Barrios',
     cover: '/assets/curso-abarrotes/portada-abarrotes.jpg',
     description: 'Controla tu inventario, conoce tus ganancias y mejora las ventas de tu tienda con ejercicios prácticos.',
+    tool: () => import('/js/mi-tienda.js?v=1'),
     times: [3387, 4435, 3539, 3526, 3231],
     artPrefix: '/assets/aula-covers/abarrotes-',
     lessonArt: ['diagnostico', 'inventarios', 'finanzas', 'ventas', 'digitalizacion'],
@@ -59,7 +60,7 @@ const courses = {
     ],
   },
 };
-const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', certificado: 'Certificado', regalo: 'Curso de regalo' };
+const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', herramienta: 'Herramienta', certificado: 'Certificado', regalo: 'Curso de regalo' };
 const url = new URL(location.href);
 const slug = url.searchParams.get('curso');
 const course = Object.hasOwn(courses, slug) ? courses[slug] : null;
@@ -125,6 +126,8 @@ let materialRequest;
 let certificateRequest;
 let mediaData;
 let student;
+let toolLoading = false;
+let unmountTool;
 let progress;
 let activeClass;
 let flushPlayback;
@@ -541,7 +544,7 @@ async function submitCertificate(event) {
 
 function selectedTab() {
   const key = location.hash.slice(1);
-  const allowed = key !== 'regalo' || Boolean(gift);
+  const allowed = (key !== 'regalo' || Boolean(gift)) && (key !== 'herramienta' || Boolean(course?.tool));
   return Object.hasOwn(tabs, key) && allowed ? key : 'inicio';
 }
 
@@ -596,6 +599,31 @@ function toggleAccount(open) {
   for (const button of document.querySelectorAll('[data-account-trigger]')) button.setAttribute('aria-expanded', String(open));
 }
 
+async function showCourseTool() {
+  if (!course.tool || !student || toolLoading || unmountTool) return;
+  toolLoading = true;
+  const container = byId('course-tool');
+  const revision = attempt;
+  container.textContent = 'Preparando la herramienta…';
+  try {
+    const { montarMiTienda } = await course.tool();
+    if (revision !== attempt || classroom.hidden) return;
+    const cuenta = student.email?.trim().toLowerCase() || student.uid;
+    unmountTool = montarMiTienda(container, { cuenta });
+  } catch {
+    if (revision !== attempt) return;
+    container.textContent = 'No pudimos cargar la herramienta. ';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'button button-outline';
+    retry.textContent = 'Reintentar';
+    retry.addEventListener('click', showCourseTool);
+    container.append(retry);
+  } finally {
+    if (revision === attempt) toolLoading = false;
+  }
+}
+
 function updateView(focus = false) {
   if (classroom.hidden) return;
   const tab = selectedTab();
@@ -606,12 +634,17 @@ function updateView(focus = false) {
   }
   if (tab !== 'regalo' && !byId('regalo').hidden) clearGiftResult(giftPrompt());
   toggleAccount(false);
-  byId('topbar-title').textContent = tabs[tab];
+  const inCourseContent = tab === 'clases' || tab === 'materiales';
+  byId('topbar-title').textContent = course.tool && inCourseContent ? 'Curso' : tabs[tab];
   for (const view of document.querySelectorAll('.course-view')) view.hidden = view.id !== tab;
+  const courseNav = byId('course-content-nav');
+  courseNav.hidden = !course.tool || !inCourseContent;
+  if (tab === 'herramienta') showCourseTool();
   byId('class-player-section').hidden = !activeClass;
   byId('class-syllabus').hidden = Boolean(activeClass);
   for (const link of document.querySelectorAll('[data-view]')) {
-    if (link.dataset.view === tab) link.setAttribute('aria-current', 'page');
+    const parentCourseLink = course.tool && inCourseContent && link.querySelector('[data-course-nav-label]');
+    if (link.dataset.view === tab || parentCourseLink) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   if (focus) {
@@ -801,6 +834,10 @@ async function openClassroom(user, confirmedCheckout, revision) {
 
 async function checkAccess(user) {
   const revision = ++attempt;
+  unmountTool?.();
+  unmountTool = undefined;
+  toolLoading = false;
+  byId('course-tool').replaceChildren();
   studentOffers?.reset();
   request?.abort();
   materialRequest?.abort();
@@ -1001,6 +1038,11 @@ async function confirmPurchase(proof) {
 }
 
 function connectCourse() {
+  if (course?.tool) {
+    for (const label of document.querySelectorAll('[data-course-nav-label]')) label.textContent = 'Curso';
+    for (const link of document.querySelectorAll('[data-standalone-materials]')) link.hidden = true;
+    for (const link of document.querySelectorAll('[data-view="herramienta"]')) link.hidden = false;
+  }
   if (openingAccess) return openingAccess;
   openingAccess = (async () => {
     const saved = savedPurchaseSession();
