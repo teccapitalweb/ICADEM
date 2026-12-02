@@ -33,10 +33,11 @@ function nodo(tag, texto, clase) {
 }
 
 function calculo({ costo, precio, ventas }, meta) {
-  const margen = precio > 0 ? (precio - costo) / precio * 100 : 0;
-  const sugerido = Math.ceil((costo * 100) / (100 - meta));
-  const estado = precio <= costo ? 'Sin ganancia' : margen < meta ? 'Margen bajo' : 'Buen margen';
-  return { margen, sugerido, estado, ganancia: (precio - costo) * ventas };
+  const gananciaUnitaria = precio - costo;
+  const margen = gananciaUnitaria * 100 / precio;
+  const sugerido = Math.max(1, Math.ceil((costo * 100) / (100 - meta)));
+  const estado = gananciaUnitaria <= 0 ? 'Sin ganancia' : gananciaUnitaria * 100 < precio * meta ? 'Margen bajo' : 'Buen margen';
+  return { margen, sugerido, estado, ganancia: gananciaUnitaria * ventas };
 }
 
 export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
@@ -57,7 +58,7 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
     Number.isSafeInteger(f.saldo) && f.saldo > 0 && f.saldo <= 10_000_000) : [];
   if (demo) fiados.push({ cliente: 'Cliente de ejemplo', saldo: 18500, fecha: fechaLocal(new Date(Date.now() - 8 * dias)) });
   const aceptada = Number(guardado?.meta);
-  let meta = aceptada >= 1 && aceptada <= 90 ? aceptada : 25;
+  let meta = Number.isInteger(aceptada) && aceptada >= 1 && aceptada <= 90 ? aceptada : 25;
   let indice = 0;
   let inicio = 0;
   let seleccionFiado = -1;
@@ -187,7 +188,7 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
     $('[data-estado]').className = 'mt-estado ' + estadoClase(estado);
     texto('[data-sugerido]', format(sugerido));
     const aplicar = $('[data-aplicar]');
-    aplicar.disabled = sugerido < 1 || sugerido > 10_000_000 || productos[indice].precio === sugerido;
+    aplicar.disabled = sugerido > 10_000_000 || productos[indice].precio === sugerido;
     return totales;
   }
 
