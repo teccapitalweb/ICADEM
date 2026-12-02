@@ -1,0 +1,184 @@
+.rh-hero-compacto .hero-copy {
+  min-width: 0;
+}
+
+.rh-hero-compacto .hero-intro {
+  margin-top: .75rem;
+  line-height: 1.5;
+}
+
+.rh-hero-compacto .hero-byline {
+  margin-top: .4rem;
+  line-height: 1.45;
+}
+
+.rh-hero-compacto .rh-hero-precio {
+  margin-top: 1rem;
+  padding: .65rem .85rem .75rem;
+  border: 1px solid var(--course-cta);
+  border-top: 3px solid var(--course-cta-hover);
+  border-radius: .9rem;
+  background: var(--course-warm-bg);
+  color: var(--course-warm-ink);
+  text-align: center;
+}
+
+.rh-hero-compacto .rh-hero-precio .rh-price-before {
+  margin: 0;
+  color: var(--quiet);
+  font-size: .8rem;
+  line-height: 1.35;
+}
+
+.hero.rh-hero-compacto .rh-hero-precio .rh-hero-price {
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  width: auto;
+  margin: .15rem 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.rh-hero-compacto .rh-hero-precio .course-price-reveal__caption {
+  justify-content: center;
+  margin: 0;
+}
+
+.rh-hero-compacto .rh-hero-precio [data-price-reveal-visual] {
+  font-size: clamp(2.15rem, 8vw, 2.75rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.rh-hero-compacto .rh-hero-precio [data-price-reveal-visual] > span:last-child {
+  font-size: .34em;
+}
+
+.rh-hero-compacto .rh-hero-precio [data-price-reveal-saving] {
+  padding: .18rem .55rem;
+  border-radius: .4rem;
+  background: var(--navy);
+  color: var(--white);
+  font-size: .76rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.hero.rh-hero-compacto .rh-hero-benefits {
+  gap: .32rem;
+  margin-top: .75rem;
+  color: var(--white);
+  font-size: .9rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.hero.rh-hero-compacto .rh-hero-benefits .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: .02rem;
+  padding: .12rem;
+  border-radius: 50%;
+  background: var(--course-cta);
+  color: var(--ink);
+}
+
+.rh-hero-compacto .rh-hero-acciones {
+  display: grid;
+  gap: .32rem;
+  margin-top: .9rem;
+}
+
+.rh-hero-compacto .rh-hero-acciones > .button-primary {
+  flex-wrap: wrap;
+  gap: 0 .25em;
+  min-height: 3rem;
+  padding: .55rem .5rem;
+  border-radius: .85rem;
+  box-shadow: 0 0 0 2px var(--navy), 0 0 0 4px var(--course-cta);
+}
+
+.rh-hero-compacto .rh-hero-acciones > .button-primary:focus-visible {
+  outline-offset: 7px;
+}
+
+.rh-hero-compacto .rh-hero-pago {
+  margin-top: .14rem;
+  color: var(--pale);
+  font-size: .79rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.rh-hero-compacto .rh-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 .95rem;
+  font-size: .85rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.rh-hero-compacto .rh-hero-links > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  text-underline-offset: .2em;
+}
+
+.rh-hero-compacto .rh-hero-links > a:hover {
+  color: var(--accent);
+}
+
+.rh-hero-compacto .rh-hero-links .rh-hero-regalo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: .36rem;
+  padding: .34rem .74rem;
+  border: 1px solid color-mix(in srgb, var(--white) 42%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rh-hero-compacto .rh-hero-links .rh-hero-regalo:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.rh-hero-compacto .rh-hero-regalo .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (max-width: 45rem) {
+  .rh-hero-compacto .hero-copy {
+    width: 100%;
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+
+  .rh-hero-compacto :is(.hero-intro, .hero-byline) {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .rh-hero-compacto .hero-intro {
+    font-size: .96rem;
+  }
+
+  .rh-hero-compacto .rh-hero-links {
+    flex-direction: column;
+  }
+}
