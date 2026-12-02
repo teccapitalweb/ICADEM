@@ -11,6 +11,7 @@ const courses = {
     cover: '/assets/curso-abarrotes/portada-abarrotes.jpg',
     description: 'Controla tu inventario, conoce tus ganancias y mejora las ventas de tu tienda con ejercicios prácticos.',
     tool: () => import('/js/mi-tienda.js?v=3').then(module => module.montarMiTienda),
+    tutor: true,
     times: [3387, 4435, 3539, 3526, 3231],
     artPrefix: '/assets/aula-covers/abarrotes-',
     lessonArt: ['diagnostico', 'inventarios', 'finanzas', 'ventas', 'digitalizacion'],
@@ -30,6 +31,7 @@ const courses = {
     cover: '/assets/curso-auxiliar-rh/portada-video.webp',
     description: 'Practica el cálculo de finiquitos, aguinaldos y nómina, y conoce las funciones de un auxiliar de Recursos Humanos.',
     tool: () => import('/js/simulador-rh.js?v=2').then(module => module.montarSimuladorRH),
+    tutor: true,
     times: [3933, 3812, 4226, 3418, 4102],
     artPrefix: '/assets/aula-covers/rh-',
     lessonArt: ['clase-01', 'clase-02', 'clase-03', 'clase-04', 'clase-05'],
@@ -50,6 +52,7 @@ const courses = {
     cover: '/assets/curso-practico-de-auxiliar-contable/portada-video.webp',
     description: 'Aplica los fundamentos contables a registros, estados financieros, nómina y herramientas digitales.',
     tool: () => import('/js/mesa-contable.js?v=1').then(module => module.montarMesaContable),
+    tutor: true,
     times: [2570, 3768, 4654, 3568, 2739],
     materialArt: ['fundamentos-auxiliar-contable', '', 'catalogo-cuentas-sat', 'cuotas-imss-2026', 'manual-auxiliar-contable', 'plantilla-polizas'],
     materialTypes: ['Presentación', 'PDF', 'Word', 'PDF', 'Word', 'Excel'],
@@ -62,7 +65,7 @@ const courses = {
     ],
   },
 };
-const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', herramienta: 'Herramienta', certificado: 'Certificado', regalo: 'Curso de regalo' };
+const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', herramienta: 'Herramienta', asistente: 'Asistente', certificado: 'Certificado', regalo: 'Curso de regalo' };
 const url = new URL(location.href);
 const slug = url.searchParams.get('curso');
 const course = Object.hasOwn(courses, slug) ? courses[slug] : null;
@@ -130,6 +133,8 @@ let mediaData;
 let student;
 let toolLoading = false;
 let unmountTool;
+let tutorLoading = false;
+let unmountTutor;
 let progress;
 let activeClass;
 let flushPlayback;
@@ -546,7 +551,8 @@ async function submitCertificate(event) {
 
 function selectedTab() {
   const key = location.hash.slice(1);
-  const allowed = (key !== 'regalo' || Boolean(gift)) && (key !== 'herramienta' || Boolean(course?.tool));
+  const allowed = (key !== 'regalo' || Boolean(gift)) && (key !== 'herramienta' || Boolean(course?.tool)) &&
+    (key !== 'asistente' || Boolean(course?.tutor));
   return Object.hasOwn(tabs, key) && allowed ? key : 'inicio';
 }
 
@@ -626,6 +632,50 @@ async function showCourseTool() {
   }
 }
 
+async function showCourseTutor() {
+  if (!course.tutor || !student || tutorLoading || unmountTutor) return;
+  const revision = attempt;
+  const user = student;
+  const section = byId('asistente');
+  const loading = byId('tutor-carga');
+  const panel = byId('tutor-panel');
+  tutorLoading = true;
+  loading.textContent = 'Preparando el tutor…';
+  try {
+    const { abrirTutor, tutores } = await import('./tutores.js?v=1');
+    if (revision !== attempt || classroom.hidden) return;
+    async function pedirRespuesta(datos, signal) {
+      const endpoint = api + slug + '/aula/asistente';
+      const enviar = async actualizar => fetch(endpoint, {
+        method: 'POST', signal, cache: 'no-store', headers: {
+          'Content-Type': 'application/json', Authorization: 'Bearer ' + await user.getIdToken(actualizar),
+        },
+        body: JSON.stringify(datos),
+      });
+      let response = await enviar(false);
+      if (response.status === 401 && user !== purchaseIdentity && !signal.aborted) response = await enviar(true);
+      if (!response.ok) throw Object.assign(new Error('No recibimos respuesta del tutor'), { status: response.status });
+      return response.json();
+    }
+    unmountTutor = abrirTutor(section, tutores[slug], pedirRespuesta);
+    const retenerFoco = document.activeElement === loading;
+    loading.hidden = true;
+    panel.hidden = false;
+    if (retenerFoco) byId('tutor-title').focus({ preventScroll: true });
+  } catch {
+    if (revision !== attempt) return;
+    loading.textContent = 'No pudimos cargar el tutor. ';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'button button-outline';
+    retry.textContent = 'Reintentar';
+    retry.addEventListener('click', showCourseTutor, { once: true });
+    loading.append(retry);
+  } finally {
+    if (revision === attempt) tutorLoading = false;
+  }
+}
+
 function updateView(focus = false) {
   if (classroom.hidden) return;
   const tab = selectedTab();
@@ -642,6 +692,7 @@ function updateView(focus = false) {
   const courseNav = byId('course-content-nav');
   courseNav.hidden = !course.tool || !inCourseContent;
   if (tab === 'herramienta') showCourseTool();
+  if (tab === 'asistente') showCourseTutor();
   byId('class-player-section').hidden = !activeClass;
   byId('class-syllabus').hidden = Boolean(activeClass);
   for (const link of document.querySelectorAll('[data-view]')) {
@@ -651,7 +702,8 @@ function updateView(focus = false) {
   }
   if (focus) {
     window.scrollTo(0, 0);
-    const heading = tab === 'clases' && activeClass ? byId('active-class-title') : byId(tab).querySelector('h1');
+    const heading = tab === 'clases' && activeClass ? byId('active-class-title') :
+      tab === 'asistente' && byId('tutor-panel').hidden ? byId('tutor-carga') : byId(tab).querySelector('h1');
     heading?.focus({ preventScroll: true });
   }
 }
@@ -840,6 +892,12 @@ async function checkAccess(user) {
   unmountTool = undefined;
   toolLoading = false;
   byId('course-tool').replaceChildren();
+  unmountTutor?.();
+  unmountTutor = undefined;
+  tutorLoading = false;
+  byId('tutor-panel').hidden = true;
+  byId('tutor-carga').hidden = false;
+  byId('tutor-title').textContent = 'Asistente del curso';
   studentOffers?.reset();
   request?.abort();
   materialRequest?.abort();
@@ -1044,6 +1102,10 @@ function connectCourse() {
     for (const label of document.querySelectorAll('[data-course-nav-label]')) label.textContent = 'Curso';
     for (const link of document.querySelectorAll('[data-standalone-materials]')) link.hidden = true;
     for (const link of document.querySelectorAll('[data-view="herramienta"]')) link.hidden = false;
+  }
+  if (course?.tutor) {
+    classroom.dataset.tutorDisponible = '1';
+    for (const link of document.querySelectorAll('[data-view="asistente"], [data-tutor-certificado]')) link.hidden = false;
   }
   if (openingAccess) return openingAccess;
   openingAccess = (async () => {

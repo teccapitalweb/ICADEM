@@ -16,7 +16,8 @@
   <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
   <link rel="stylesheet" href="/css/simulador-rh.css?v=2">
   <link rel="stylesheet" href="/css/mesa-contable.css?v=1">
-  <script type="module" src="/aula/aula.js?v=16"></script>
+  <link rel="stylesheet" href="/aula/tutores.css?v=1">
+  <script type="module" src="/aula/aula.js?v=17"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -92,6 +93,7 @@
       <div class="account-menu" id="account-menu" hidden>
         <p id="account-menu-email"></p>
         <a data-landing>Ver página del curso</a>
+        <a href="#certificado" class="tutor-certificado" data-tutor-certificado hidden>Mi certificado</a>
         <a href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Soporte WhatsApp</a>
         <button type="button" data-sign-out>Cerrar sesión</button>
       </div>
@@ -103,6 +105,7 @@
         <a href="#clases" data-view="clases"><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg><span data-course-nav-label>Temario</span></a>
         <a href="#materiales" data-view="materiales" data-standalone-materials><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg>Materiales</a>
         <a href="#herramienta" data-view="herramienta" hidden><svg class="icon" aria-hidden="true"><use href="#icon-herramienta"/></svg>Herramienta</a>
+        <a href="#asistente" data-view="asistente" hidden><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg>Asistente</a>
         <a href="#certificado" data-view="certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg>Mi certificado</a>
       </nav>
       <p class="sidebar-label">Cuenta y soporte</p>
@@ -243,6 +246,37 @@
           <div id="course-tool"></div>
         </section>
 
+        <section id="asistente" class="course-view" aria-label="Asistente del curso" hidden>
+          <div class="tutor-carga" id="tutor-carga" tabindex="-1" role="status">Preparando el tutor…</div>
+          <div class="tutor" id="tutor-panel" hidden>
+            <header class="tutor__header">
+              <div class="tutor__avatar"><img data-tutor-avatar alt="" width="72" height="72" decoding="async"></div>
+              <div class="tutor__identidad">
+                <p>Tutor del curso</p>
+                <h1 id="tutor-title" tabindex="-1">Asistente del curso</h1>
+              </div>
+              <button type="button" class="tutor__reiniciar" data-tutor-reiniciar hidden>Nueva conversación</button>
+            </header>
+            <div class="tutor__intro" data-tutor-intro>
+              <p data-tutor-saludo></p>
+              <div class="tutor__sugerencias" data-tutor-sugerencias role="group" aria-label="Preguntas para empezar"></div>
+            </div>
+            <div class="tutor__conversacion" data-tutor-log role="log" aria-label="Conversación" aria-live="polite" tabindex="0" hidden></div>
+            <p class="tutor__estado" data-tutor-estado role="status"></p>
+            <form class="tutor__entrada" data-tutor-form>
+              <label for="tutor-pregunta">Tu pregunta</label>
+              <div class="tutor__campos">
+                <textarea id="tutor-pregunta" rows="2" maxlength="1000" placeholder="Escribe tu pregunta…" aria-describedby="tutor-privacidad"></textarea>
+                <button class="button" type="submit" data-tutor-enviar disabled>Enviar <svg class="icon" aria-hidden="true"><use href="#icon-flecha"/></svg></button>
+              </div>
+              <div class="tutor__pie">
+                <small id="tutor-privacidad">Usa ejemplos ficticios y evita compartir datos personales.</small>
+                <small data-tutor-contador aria-hidden="true"></small>
+              </div>
+            </form>
+          </div>
+        </section>
+
         <section id="certificado" class="course-view" aria-labelledby="cert-title" hidden>
           <h1 class="view-title" id="cert-title" tabindex="-1">Mi certificado</h1>
           <p class="view-description">Solicita tu certificado y consulta el estado de la entrega.</p>
@@ -332,6 +366,7 @@
       <a href="#clases" data-view="clases"><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg><span data-course-nav-label>Clases</span></a>
       <a href="#materiales" data-view="materiales" data-standalone-materials><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><span>Materiales</span></a>
       <a href="#herramienta" data-view="herramienta" hidden><svg class="icon" aria-hidden="true"><use href="#icon-herramienta"/></svg><span>Herramienta</span></a>
+      <a href="#asistente" data-view="asistente" hidden><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg><span>Asistente</span></a>
       <a href="#certificado" data-view="certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg><span>Certificado</span></a>
       <button type="button" data-account-trigger aria-expanded="false" aria-controls="account-menu"><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg><span>Cuenta</span></button>
     </nav>
