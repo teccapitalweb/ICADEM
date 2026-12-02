@@ -28,16 +28,16 @@
 }
 
 .herramienta-destacada--rh {
-  --hd-texto: #18374f;
-  --hd-secundario: #415c6e;
-  --hd-borde: #cbdbe4;
-  --hd-fondo: #f4f9fb;
-  --hd-panel: #16374b;
-  --hd-panel-profundo: #0b2331;
-  --hd-luz: #9ce4ff;
-  --hd-acento: #f5ca82;
-  --hd-accion: #1c5370;
-  --hd-accion-hover: #143e55;
+  --hd-texto: var(--rh-borgona, #421d35);
+  --hd-secundario: #624556;
+  --hd-borde: #e3ced8;
+  --hd-fondo: var(--rh-marfil, #faf4ec);
+  --hd-panel: #512640;
+  --hd-panel-profundo: #2c1425;
+  --hd-luz: #ffd0e4;
+  --hd-acento: var(--rh-champan, #e9ba77);
+  --hd-accion: var(--rh-ciruela, #71384f);
+  --hd-accion-hover: var(--rh-borgona, #421d35);
 }
 
 .herramienta-destacada--contable {
