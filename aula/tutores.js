@@ -17,7 +17,7 @@ export const tutores = Object.freeze({
 });
 
 const niveles = ['Básico', 'Intermedio', 'Avanzado'];
-const limiteTexto = 1000;
+const limiteTexto = 1800;
 const fuentesPublicas = new Set(['www.diputados.gob.mx', 'www.inegi.org.mx', 'www.sat.gob.mx', 'www.gob.mx']);
 const avatarURL = perfil => '/assets/tutores/' + perfil.avatar + '.png';
 
@@ -64,7 +64,7 @@ export function abrirTutor(seccion, perfil, solicitar) {
   const al = (el, evento, fn) => el.addEventListener(evento, fn, { signal: eventos.signal });
   const informar = texto => { estado.textContent = texto; };
   function actualizar() {
-    enviar.disabled = Boolean(peticion || !pregunta.value.trim());
+    enviar.disabled = Boolean(peticion || !pregunta.value.trim() || pregunta.value.length > limiteTexto);
     reiniciar.hidden = !mensajes.length && !peticion;
     contador.textContent = pregunta.value.length + ' / ' + limiteTexto;
   }
@@ -103,11 +103,15 @@ export function abrirTutor(seccion, perfil, solicitar) {
   }
 
   async function consultar(texto) {
-    const mensaje = texto.trim().slice(0, limiteTexto);
+    const mensaje = texto.trim();
     if (!mensaje || peticion) return;
+    if (mensaje.length > limiteTexto) {
+      informar('Reduce la pregunta a ' + limiteTexto + ' caracteres o envíala en partes.');
+      return;
+    }
     const actual = new AbortController();
     peticion = actual;
-    const historial = mensajes.slice(-8).map(({ rol, texto }) => ({ rol, texto: texto.slice(0, 1400) }));
+    const historial = mensajes.slice(-8).map(({ rol, texto }) => ({ rol, texto: texto.slice(0, limiteTexto) }));
     pregunta.value = '';
     intro.hidden = true;
     log.hidden = false;
@@ -147,6 +151,14 @@ export function abrirTutor(seccion, perfil, solicitar) {
   }
   al(form, 'submit', e => { e.preventDefault(); consultar(pregunta.value); });
   al(pregunta, 'input', actualizar);
+  al(pregunta, 'paste', e => {
+    const texto = e.clipboardData?.getData('text/plain');
+    const seleccionado = pregunta.selectionEnd - pregunta.selectionStart;
+    if (texto && pregunta.value.length - seleccionado + texto.length > limiteTexto) {
+      e.preventDefault();
+      informar('El texto pegado supera ' + limiteTexto + ' caracteres. Envíalo en partes para conservarlo completo.');
+    }
+  });
   al(pregunta, 'keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
