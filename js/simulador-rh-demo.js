@@ -1,7 +1,10 @@
+import { seguirDemo } from './demo-actividad.js';
+
 const dialogo = document.querySelector('#rh-simulador-demo');
 const abrir = document.querySelector('[data-rh-probar]');
 const contenedor = dialogo.querySelector('[data-rh-demo-contenedor]');
 let desmontar;
+let cerrarMedicion;
 let peticion = 0;
 let overflow;
 
@@ -9,8 +12,10 @@ async function cargar() {
   const intento = ++peticion;
   contenedor.textContent = 'Preparando la herramienta…';
   try {
-    const { montarSimuladorRH } = await import('./simulador-rh.js?v=3');
-    if (dialogo.open && intento === peticion) desmontar = montarSimuladorRH(contenedor, { demo: true });
+    const { montarSimuladorRH } = await import('./simulador-rh.js?v=4');
+    if (!dialogo.open || intento !== peticion) return;
+    desmontar = montarSimuladorRH(contenedor, { demo: true });
+    cerrarMedicion = seguirDemo(contenedor, 'rh', 'button[data-rh-ejemplo]');
   } catch {
     if (!dialogo.open || intento !== peticion) return;
     contenedor.textContent = 'No pudimos cargar la herramienta. ';
@@ -45,6 +50,8 @@ dialogo.addEventListener('click', evento => {
 });
 dialogo.addEventListener('close', () => {
   peticion++;
+  cerrarMedicion?.();
+  cerrarMedicion = undefined;
   desmontar?.();
   desmontar = undefined;
   document.body.style.overflow = overflow;

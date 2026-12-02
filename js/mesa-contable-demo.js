@@ -1,7 +1,12 @@
+import { seguirDemo } from './demo-actividad.js';
+
 const dialogo = document.querySelector('#mesa-contable-demo');
 const abrir = document.querySelector('[data-mc-probar]');
 const contenedor = dialogo.querySelector('[data-mc-demo-contenedor]');
+const acciones = 'button:is([data-mc-cargar-ejemplo],[data-mc-operacion],[data-mc-tab],' +
+  '[data-mc-agregar-linea],[data-mc-registrar])';
 let desmontar;
+let cerrarMedicion;
 let peticion = 0;
 let overflow;
 
@@ -9,8 +14,10 @@ async function cargar() {
   const intento = ++peticion;
   contenedor.textContent = 'Preparando la Mesa Contable…';
   try {
-    const { montarMesaContable } = await import('./mesa-contable.js?v=1');
-    if (dialogo.open && intento === peticion) desmontar = montarMesaContable(contenedor, { demo: true });
+    const { montarMesaContable } = await import('./mesa-contable.js?v=2');
+    if (!dialogo.open || intento !== peticion) return;
+    desmontar = montarMesaContable(contenedor, { demo: true });
+    cerrarMedicion = seguirDemo(contenedor, 'contable', acciones);
   } catch {
     if (!dialogo.open || intento !== peticion) return;
     const reintentar = document.createElement('button');
@@ -44,6 +51,8 @@ dialogo.addEventListener('click', evento => {
 });
 dialogo.addEventListener('close', () => {
   peticion++;
+  cerrarMedicion?.();
+  cerrarMedicion = undefined;
   desmontar?.();
   desmontar = undefined;
   document.body.style.overflow = overflow;

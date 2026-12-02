@@ -433,6 +433,7 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
     const previo = leer(claveDemo);
     const vence = Number.isFinite(previo) && previo > 0 ? previo : Date.now() + 180000;
     escribir(claveDemo, vence);
+    raiz.dataset.demoVence = String(vence);
     const reloj = $('.mt-reloj');
     reloj.hidden = false;
     const tick = () => {
