@@ -12,12 +12,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://icadem-webhook-production.up.railway.app" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=11">
+  <link rel="stylesheet" href="/aula/aula.css?v=12">
   <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
   <link rel="stylesheet" href="/css/simulador-rh.css?v=2">
   <link rel="stylesheet" href="/css/mesa-contable.css?v=1">
   <link rel="stylesheet" href="/aula/tutores.css?v=1">
-  <script type="module" src="/aula/aula.js?v=18"></script>
+  <script type="module" src="/aula/aula.js?v=19"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -93,7 +93,11 @@
       <div class="account-menu" id="account-menu" hidden>
         <p id="account-menu-email"></p>
         <a data-landing>Ver página del curso</a>
-        <a href="#certificado" class="tutor-certificado" data-tutor-certificado hidden>Mi certificado</a>
+        <section class="account-certificate" id="account-certificate" aria-labelledby="account-certificate-label" hidden>
+          <h2 class="course-state"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg><span id="account-certificate-label">Certificado: Sin solicitar</span></h2>
+          <p id="account-certificate-description">Solicítalo con tus datos y te lo enviamos por correo.</p>
+          <a class="button" id="account-certificate-link" href="#certificado">Ir a mi certificado</a>
+        </section>
         <a href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Soporte WhatsApp</a>
         <button type="button" data-sign-out>Cerrar sesión</button>
       </div>

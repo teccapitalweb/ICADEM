@@ -419,9 +419,18 @@ function renderCertificate(user, submission, { editing = false, allowed = true }
   const showStatus = Boolean(status && !editing);
   const canEdit = allowed && (state === 'pendiente' || state === 'rechazado');
   const email = submission?.email || user?.email || '';
+  const verifyPurchase = !allowed && user && user === purchaseIdentity;
+  const accountCertificate = byId('account-certificate');
+  accountCertificate.hidden = !user;
+  accountCertificate.dataset.state = status ? state : '';
+  byId('account-certificate-label').textContent = 'Certificado: ' + (status?.[1] || (verifyPurchase ? 'Verifica tu compra' : allowed ? 'Sin solicitar' : 'No disponible'));
+  byId('account-certificate-description').textContent = status?.[2] || (verifyPurchase
+    ? 'Confirma el correo de tu compra para solicitarlo.'
+    : allowed ? 'Solicítalo con tus datos y te lo enviamos por correo.'
+    : 'Disponible para alumnos inscritos en este curso.');
+  byId('account-certificate-link').textContent = state === 'emitido' ? 'Ver mi certificado' : 'Ir a mi certificado';
   byId('certificate-heading').textContent = showStatus ? status[0] : !allowed ? 'Vista previa del certificado'
     : editing ? 'Corregir datos de mi certificado' : 'Solicitar mi certificado';
-  const verifyPurchase = !allowed && user && user === purchaseIdentity;
   byId('certificate-description').textContent = showStatus ? status[2] : verifyPurchase
     ? 'Verifica el correo de compra para solicitar tu certificado.'
     : !allowed ? 'El formulario está disponible para las personas inscritas en este curso.'
@@ -1105,7 +1114,7 @@ function connectCourse() {
   }
   if (course?.tutor) {
     classroom.dataset.tutorDisponible = '1';
-    for (const link of document.querySelectorAll('[data-view="asistente"], [data-tutor-certificado]')) link.hidden = false;
+    for (const link of document.querySelectorAll('[data-view="asistente"]')) link.hidden = false;
   }
   if (openingAccess) return openingAccess;
   openingAccess = (async () => {
@@ -1246,6 +1255,11 @@ if (!course) {
     connectAuth();
   });
   account.addEventListener('click', () => toggleAccount(accountMenu.hidden));
+  byId('account-certificate-link').addEventListener('click', event => {
+    if (selectedTab() !== 'certificado') return;
+    event.preventDefault();
+    updateView(true);
+  });
   for (const button of document.querySelectorAll('[data-account-trigger]')) {
     button.addEventListener('click', () => toggleAccount(accountMenu.hidden));
   }

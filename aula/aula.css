@@ -125,6 +125,13 @@ button:disabled { opacity: .65; cursor: wait; }
 .account-menu p { padding: 4px 8px 7px; border-bottom: 1px solid var(--line); margin-bottom: 4px; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
 .account-menu a, .account-menu button { border: 0; border-radius: 7px; display: flex; align-items: center; min-height: 44px; padding: 7px 9px; text-align: left; text-decoration: none; background: var(--white); color: var(--ink); font-size: .9rem; font-weight: 700; }
 .account-menu a:hover, .account-menu button:hover { background: var(--soft); }
+.account-certificate { min-width: 0; margin: 4px 0; padding: 11px; border: 1px solid var(--line); border-radius: 10px; }
+.account-certificate .course-state { gap: 5px; max-width: 100%; background: #fbf1d5; color: #76510a; white-space: normal; }
+.account-certificate[data-state="emitido"] .course-state { background: #e8f4ea; color: #255a34; }
+.account-certificate .icon { width: 14px; height: 14px; }
+.account-menu .account-certificate p { margin: 6px 0 9px; padding: 0; border: 0; }
+.account-menu .account-certificate .button { display: inline-flex; min-height: 44px; padding-inline: 11px; background: var(--accent); color: var(--white); font-size: .8rem; }
+.account-menu .account-certificate .button:hover { background: var(--accent-deep); }
 
 .sidebar { position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar)); height: calc(100dvh - var(--topbar)); overflow: auto; display: flex; flex-direction: column; gap: 9px; padding: 24px 14px 12px; border-right: 1px solid var(--line); background: var(--white); }
 .sidebar-label { padding-inline: 11px; color: var(--muted); font-size: .67rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
