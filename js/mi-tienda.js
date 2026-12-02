@@ -339,15 +339,20 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
 
   let intervalo;
   if (demo) {
-    const vence = leer(demos) || Date.now() + duracion;
+    const anterior = leer(demos);
+    const vence = Number.isFinite(anterior) && anterior > 0 ? anterior : Date.now() + duracion;
     escribir(demos, vence);
     const reloj = $('.mt-reloj');
     reloj.hidden = false;
     const tick = () => {
       const restante = Math.max(0, Math.ceil((vence - Date.now()) / 1000));
-      reloj.textContent = 'Demo · ' + Math.floor(restante / 60) + ':' + String(restante % 60).padStart(2, '0');
-      if (restante > 0) return;
+      if (restante > 0) {
+        reloj.textContent = 'Demo · ' + Math.floor(restante / 60) + ':' + String(restante % 60).padStart(2, '0');
+        return;
+      }
       clearInterval(intervalo);
+      reloj.hidden = true;
+      raiz.setAttribute('data-demo-expirada', '');
       $('.mt-contenido').hidden = true;
       $('.mt-expirada').hidden = false;
       $('.mt-expirada h3').focus();
@@ -372,6 +377,7 @@ export function conectarDemoMiTienda() {
   };
   abrir.addEventListener('click', () => {
     dialogo.showModal();
+    dialogo.scrollTop = 0;
     overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     desmontar = montarMiTienda(dialogo.querySelector('[data-mt-contenedor]'), { demo: true });

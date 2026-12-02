@@ -236,9 +236,13 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
     reloj.hidden = false;
     const tick = () => {
       const segundos = Math.max(0, Math.ceil((vence - Date.now()) / 1000));
-      reloj.textContent = 'Demo · ' + Math.floor(segundos / 60) + ':' + String(segundos % 60).padStart(2, '0');
-      if (segundos > 0) return;
+      if (segundos > 0) {
+        reloj.textContent = 'Demo · ' + Math.floor(segundos / 60) + ':' + String(segundos % 60).padStart(2, '0');
+        return;
+      }
       clearInterval(intervalo);
+      reloj.hidden = true;
+      raiz.setAttribute('data-demo-expirada', '');
       $('.mt-contenido').hidden = true;
       $('.mt-expirada').hidden = false;
       $('.mt-expirada h3').focus();

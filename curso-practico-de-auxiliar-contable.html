@@ -26,11 +26,14 @@
   <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=2">
   <link rel="stylesheet" href="/css/curso-certificado.css">
   <link rel="stylesheet" href="/css/curso-abarrotes-pago.css?v=3">
+  <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
+  <link rel="stylesheet" href="/css/mesa-contable.css?v=1">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
-  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=15"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=16"></script>
   <script type="module" src="/js/curso-cuenta-inscripcion.js?v=1"></script>
   <script type="module" src="/js/curso-certificado.js"></script>
+  <script type="module" src="/js/mesa-contable-demo.js?v=1"></script>
 </head>
 <body class="curso-contable">
   <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -400,6 +403,26 @@
         <p class="rh-access-footer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8m-4-4v4"/></svg>Acceso inmediato al confirmar tu pago · Compatible con celular, tablet y computadora</p>
       </div>
     </section>
+
+    <section class="mt-tarjeta mc-tarjeta" id="herramienta" aria-labelledby="mc-pagina-titulo">
+      <div>
+        <p class="mt-marca">Incluida en el curso</p>
+        <h2 id="mc-pagina-titulo">Mesa Contable Interactiva</h2>
+        <p>Registra una operación y descubre cómo cambia el diario, las cuentas T y el balance.</p>
+      </div>
+      <div class="mt-vista-previa"><span>Partida doble en vivo</span><strong>Cargos = Abonos</strong><span>3 empresas de práctica</span></div>
+      <div class="mt-tarjeta-acciones">
+        <button type="button" data-mc-probar aria-haspopup="dialog" aria-controls="mesa-contable-demo">Probar gratis →</button>
+        <span class="mt-nota">3 min de prueba · sin registro</span>
+      </div>
+    </section>
+    <dialog class="mt-dialogo mc-demo" id="mesa-contable-demo" aria-label="Demo de la Mesa Contable">
+      <div class="mt-dialogo-barra">
+        <button type="button" data-mc-volver autofocus>← Volver al curso</button>
+        <span>Vista de prueba</span>
+      </div>
+      <div data-mc-demo-contenedor></div>
+    </dialog>
 
     <section id="preguntas-frecuentes" class="rh-faq section" aria-labelledby="titulo-faq">
       <div class="shell rh-faq-grid">

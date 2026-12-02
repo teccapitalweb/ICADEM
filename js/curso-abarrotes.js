@@ -1,4 +1,4 @@
-import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=5';
+import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=6';
 import { trackCourseActivity } from './curso-actividad.js';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 import { checkoutProof, purchaseCheckoutId, readPurchaseProof, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';

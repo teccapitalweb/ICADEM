@@ -107,10 +107,10 @@ export function setRhGiftCheckout(result) {
 }
 
 async function openGift(automatic = false) {
-  if (returningFromCheckout() || document.querySelector('dialog[open]')) return;
+  if (returningFromCheckout() || (automatic && location.hash === '#herramienta') || document.querySelector('dialog[open]')) return;
   await prepare();
   if (returningFromCheckout() || document.querySelector('dialog[open]')) return;
-  if (automatic && (!remaining() || acceptance.matches(reservation.expires))) return;
+  if (automatic && (location.hash === '#herramienta' || !remaining() || acceptance.matches(reservation.expires))) return;
   dialog.showModal();
   update();
 }

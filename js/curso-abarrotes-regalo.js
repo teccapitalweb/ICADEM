@@ -115,10 +115,10 @@ export function setGiftCheckout(giftReservation) {
 }
 
 async function showGift(automatic = false) {
-  if (isReturning() || document.querySelector('dialog[open]')) return;
+  if (isReturning() || (automatic && location.hash === '#herramienta') || document.querySelector('dialog[open]')) return;
   await prepareGift();
   if (isReturning() || document.querySelector('dialog[open]') || unavailable) return;
-  if (automatic && (shown || !giftRemaining() || acceptance.matches(reservation.expires))) return;
+  if (automatic && (location.hash === '#herramienta' || shown || !giftRemaining() || acceptance.matches(reservation.expires))) return;
   gift.showModal();
   shown = true;
   updateGift();
