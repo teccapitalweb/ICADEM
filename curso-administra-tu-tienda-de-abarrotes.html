@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="/css/curso-abarrotes-paleta.css?v=6">
   <link rel="stylesheet" href="/css/curso-cuenta-inscripcion.css?v=1">
   <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=2">
+  <link rel="stylesheet" href="/css/mi-tienda.css?v=1">
   <script>
     // Los enlaces publicados con #temario ahora abren la presentación del curso.
     if (location.hash === '#temario') {
@@ -38,6 +39,7 @@
   <script src="js/curso-abarrotes.js?v=15" type="module"></script>
   <script src="js/curso-abarrotes-presentacion.js?v=8" type="module"></script>
   <script src="/js/curso-cuenta-inscripcion.js?v=1" type="module"></script>
+  <script src="/js/mi-tienda.js?v=1" type="module"></script>
 </head>
 <body class="abarrotes-course">
   <header class="top">
@@ -324,6 +326,28 @@
         <p class="ab-access-footer"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8m-4-4v4"/></svg>Acceso inmediato al confirmar tu pago · Compatible con celular, tablet y computadora</p>
       </div>
     </section>
+    <section class="wrap" id="herramienta" aria-labelledby="mt-landing-titulo">
+      <div class="mt-tarjeta">
+        <div>
+          <p class="mt-marca">Incluida en el curso</p>
+          <h2 id="mt-landing-titulo">Mi Tienda en Números</h2>
+          <p>Cambia un precio y descubre cuánto varía tu ganancia del mes.</p>
+        </div>
+        <div class="mt-vista-previa"><span>Ejemplo · 145 botellas al mes</span><strong>Sube $1 → gana $145 más</strong></div>
+        <div class="mt-tarjeta-acciones">
+          <button type="button" data-mt-abrir aria-haspopup="dialog" aria-controls="mt-demo">Probar gratis →</button>
+          <span class="mt-nota">3 min de prueba · sin registro</span>
+        </div>
+      </div>
+    </section>
+    <dialog class="mt-dialogo" id="mt-demo" aria-label="Prueba de Mi Tienda en Números">
+      <div class="mt-dialogo-barra">
+        <button type="button" data-mt-volver autofocus>← Volver al curso</button>
+        <span>Vista de prueba</span>
+      </div>
+      <div data-mt-contenedor></div>
+    </dialog>
+
     <section class="questions">
       <div class="wrap section">
         <h2>Preguntas <em>frecuentes</em></h2>
@@ -347,7 +371,7 @@
         </div>
       </div>
     </section>
-    <section class="final-cta">
+    <section class="final-cta" id="inscribete">
       <div class="wrap">
         <div class="final-offer ab-enrollment-card">
           <span class="tag">Inscripciones abiertas</span>

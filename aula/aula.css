@@ -360,6 +360,10 @@ body:has(.continuation-dialog[open]) { overflow: hidden; }
 .gift-result { min-height: 86px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); color: var(--muted); overflow-wrap: anywhere; }
 .gift-result video { display: block; width: 100%; max-height: 70vh; border-radius: 10px; background: var(--navy-deep); }
 .mobile-nav { display: none; }
+.course-content-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: min(100%, 480px); margin-bottom: 20px; padding: 5px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+.course-content-nav a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px; border: 1px solid transparent; border-radius: 9px; color: var(--accent-deep); font-size: .875rem; font-weight: 750; text-decoration: none; }
+.course-content-nav a[aria-current] { border-color: var(--line); background: var(--white); }
+.course-content-nav .icon { width: 18px; height: 18px; }
 
 @media (max-width: 1240px) {
   .dashboard-grid { gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(212px, 255px); }
