@@ -9,7 +9,7 @@ async function cargar() {
   const intento = ++peticion;
   contenedor.textContent = 'Preparando la herramienta…';
   try {
-    const { montarSimuladorRH } = await import('./simulador-rh.js?v=2');
+    const { montarSimuladorRH } = await import('./simulador-rh.js?v=3');
     if (dialogo.open && intento === peticion) desmontar = montarSimuladorRH(contenedor, { demo: true });
   } catch {
     if (!dialogo.open || intento !== peticion) return;

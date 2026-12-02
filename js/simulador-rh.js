@@ -1,4 +1,4 @@
-import { calcularBaja, causas } from './simulador-rh-calculo.js?v=1';
+import { calcularBaja, causas, salarioIntegradoValido } from './simulador-rh-calculo.js?v=2';
 
 const dinero = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 const numero = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
@@ -165,8 +165,11 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
     const valido = [...form.elements].every(input => !input.willValidate || input.validity.valid);
     resultado = valido ? calcularBaja(datos) : null;
     botonGuardar.disabled = imprimir.disabled = !resultado || demo || !clave;
-    texto('[data-rh-error]', resultado ? '' : !valido ? 'Completa los campos dentro de sus límites. La fecha de corte debe estar en 2026.' :
-      'La fecha de ingreso debe ser igual o anterior al último día trabajado.');
+    let error = '';
+    if (!valido) error = 'Completa los campos dentro de sus límites. La fecha de corte debe estar en 2026.';
+    else if (!salarioIntegradoValido(datos)) error = 'El salario integrado debe ser igual o mayor al salario diario bruto. Usa 0 para estimarlo.';
+    else if (!resultado) error = 'La fecha de ingreso debe ser igual o anterior al último día trabajado.';
+    texto('[data-rh-error]', error);
     for (const tipo of ['bruto', 'exento', 'gravado']) texto('[data-rh-' + tipo + ']', resultado ? mxn(resultado.totales[tipo]) : '—');
     $('[data-rh-tiempo]').hidden = !resultado;
     const lista = $('[data-rh-conceptos]');

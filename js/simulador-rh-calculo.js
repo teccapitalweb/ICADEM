@@ -28,10 +28,15 @@ export function diasVacaciones(anioServicio) {
   return anioServicio <= 5 ? 10 + 2 * anioServicio : 20 + 2 * Math.ceil((anioServicio - 5) / 5);
 }
 
+export function salarioIntegradoValido({ causa, salario, integrado }) {
+  return causa !== 'injustificado' || integrado === 0 || integrado >= salario;
+}
+
 export function calcularBaja(datos) {
   const ingreso = fechaUTC(datos.ingreso);
   const corte = fechaUTC(datos.corte);
-  if (!Number.isFinite(ingreso) || !Number.isFinite(corte) || corte < ingreso || corte < INICIO_2026 || corte > FIN_2026) return null;
+  if (!Number.isFinite(ingreso) || !Number.isFinite(corte) || corte < ingreso || corte < INICIO_2026 || corte > FIN_2026 ||
+      !salarioIntegradoValido(datos)) return null;
   const fin = corte + DIA;
   // El corte es el último día laborado. Un ciclo completo termina en la víspera del aniversario.
   let anios = new Date(fin).getUTCFullYear() - new Date(ingreso).getUTCFullYear();
