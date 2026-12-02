@@ -31,6 +31,9 @@
   <script type="module" src="/js/curso-auxiliar-rh-video.js?v=1"></script>
   <script type="module" src="/js/curso-cuenta-inscripcion.js?v=1"></script>
   <script type="module" src="/js/curso-certificado.js"></script>
+  <link rel="stylesheet" href="/css/mi-tienda.css?v=1">
+  <link rel="stylesheet" href="/css/simulador-rh.css?v=1">
+  <script type="module" src="/js/simulador-rh-demo.js?v=1"></script>
 </head>
 <body class="rh-course">
   <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -400,6 +403,26 @@
         <p class="rh-access-footer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8m-4-4v4"/></svg>Acceso inmediato al confirmar tu pago · Compatible con celular, tablet y computadora</p>
       </div>
     </section>
+
+    <section class="mt-tarjeta rh-tarjeta" id="herramienta" aria-labelledby="rh-simulador-titulo">
+      <div>
+        <p class="mt-marca">Incluida en el curso</p>
+        <h2 id="rh-simulador-titulo">Simulador de Finiquito, Liquidación y Aguinaldo</h2>
+        <p>Cambia el motivo de la baja y compara qué conceptos entran en el cálculo.</p>
+      </div>
+      <div class="mt-vista-previa"><span>Ejercicio 2026</span><strong>Renuncia o despido</strong><span>Desglose bruto, exento y gravado</span></div>
+      <div class="mt-tarjeta-acciones">
+        <button type="button" data-rh-probar aria-haspopup="dialog" aria-controls="rh-simulador-demo">Probar gratis →</button>
+        <span class="mt-nota">3 min de prueba · sin registro</span>
+      </div>
+    </section>
+    <dialog class="mt-dialogo rh-demo" id="rh-simulador-demo" aria-label="Demo del simulador de Recursos Humanos">
+      <div class="mt-dialogo-barra">
+        <button type="button" data-rh-volver autofocus>← Volver al curso</button>
+        <span>Vista de prueba</span>
+      </div>
+      <div data-rh-demo-contenedor></div>
+    </dialog>
 
     <section id="preguntas-frecuentes" class="rh-faq section" aria-labelledby="titulo-faq">
       <div class="shell rh-faq-grid">
