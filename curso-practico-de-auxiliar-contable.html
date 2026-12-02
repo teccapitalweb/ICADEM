@@ -32,7 +32,6 @@
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
   <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=16"></script>
-  <script type="module" src="/js/curso-cuenta-inscripcion.js?v=1"></script>
   <script type="module" src="/js/curso-certificado.js"></script>
   <script type="module" src="/js/mesa-contable-demo.js?v=2"></script>
 </head>
@@ -66,17 +65,6 @@
     <section class="hero" aria-labelledby="titulo-curso">
       <div class="shell hero-grid">
         <div class="hero-offer">
-          <div class="enrollment-countdown" data-enrollment-timer hidden>
-            <div class="enrollment-countdown__active" data-enrollment-active role="timer" aria-live="off">
-              <p class="enrollment-countdown__label">Completa tu <strong>inscripción</strong> en</p>
-              <div class="enrollment-countdown__units">
-                <span><b data-enrollment-unit>12</b><small>Horas</small></span>
-                <span><b data-enrollment-unit>00</b><small>Min</small></span>
-                <span><b data-enrollment-unit>00</b><small>Seg</small></span>
-              </div>
-            </div>
-            <p class="enrollment-countdown__expired" data-enrollment-expired role="status" hidden>Inscripciones abiertas</p>
-          </div>
           <div class="rh-hero-badges">
             <p class="eyebrow hero-kicker">Inscripciones abiertas</p>
             <p class="rh-seat-badge" data-rh-seats hidden>
@@ -88,20 +76,16 @@
         <div class="hero-visual">
           <figure class="promo" id="video-promocional">
             <img src="/assets/curso-practico-de-auxiliar-contable/portada-video.webp" width="1280" height="720" alt="Mesa de trabajo con una hoja de conciliación y una calculadora" fetchpriority="high">
-            <figcaption class="promo-caption">
-              <span class="promo-icon-box" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="2.5" y="5" width="13" height="14" rx="2.5"/><path d="m15.5 10 5.5-3v10l-5.5-3"/></svg></span>
-              <span><strong>Video promocional</strong><small>Próximamente</small></span>
-            </figcaption>
           </figure>
         </div>
         <div class="hero-copy" data-price-reveal>
           <h1 id="titulo-curso">Práctico de <span>Auxiliar Contable</span></h1>
-          <p class="hero-intro">Practica las tareas de un auxiliar contable, desde el registro de operaciones y la conciliación bancaria hasta la nómina y los estados financieros.</p>
+          <p class="hero-intro">Aprende a registrar operaciones, conciliar bancos y preparar estados financieros con casos prácticos.</p>
           <p class="hero-byline">Con la C.P. Daniela Patricia Correa Vázquez</p>
           <ul class="rh-hero-benefits" role="list">
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>5 módulos pregrabados con casos prácticos</li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Ejercicios de conciliación, nómina y estados financieros</li>
-            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Acceso inmediato al confirmar tu pago</li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Empieza las clases al confirmar tu pago</li>
           </ul>
           <p class="rh-price-before" data-course-before hidden><span data-student-price-label>Antes</span>: <s><span data-course-normal></span> MXN</s></p>
           <p class="rh-hero-price">
@@ -118,6 +102,7 @@
           </div>
           <div class="hero-actions">
             <a class="button button-primary" href="#informes" data-rh-buy>Inscribirme <span data-price-reveal-cta hidden>por <b data-course-current>$599</b> MXN</span></a>
+            <a class="button button-quiet" href="#herramienta">Probar herramienta</a>
             <button class="button button-quiet rh-gift-trigger" type="button" data-rh-gift-open aria-haspopup="dialog" aria-controls="regalo-curso">Ver el curso de regalo</button>
           </div>
         </div>
@@ -375,7 +360,7 @@
         <div class="rh-access-intro">
           <p class="eyebrow">Al confirmar tu pago</p>
           <h2 id="titulo-acceso-aula">Accedes de inmediato a tu aula virtual</h2>
-          <p>Entra con el mismo correo que usaste para pagar. En el aula encontrarás las clases pregrabadas, el temario y los materiales de apoyo.</p>
+          <p>Entra con el correo de tu compra y empieza a ver tus clases.</p>
         </div>
         <div class="rh-access-grid">
           <article class="rh-access-card">
@@ -385,8 +370,8 @@
           </article>
           <article class="rh-access-card">
             <span class="rh-access-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Zm8 0v5h4M9 12h6m-6 4h6"/></svg></span>
-            <h3>Materiales de apoyo</h3>
-            <p>Usa los materiales del aula para practicar los registros contables, la conciliación bancaria y la nómina.</p>
+            <h3>Materiales y tutor</h3>
+            <p>Practica registros y conciliación con los materiales del aula y la ayuda de Conta IA.</p>
           </article>
           <article class="rh-access-card">
             <span class="rh-access-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="m8.5 13-1.5 8 5-3 5 3-1.5-8"/></svg></span>
@@ -519,17 +504,6 @@
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Registros, conciliación, nómina y estados financieros</span></li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Con la C.P. Daniela Patricia Correa Vázquez</span></li>
           </ul>
-          <div class="enrollment-countdown enrollment-countdown--checkout" data-enrollment-timer hidden>
-            <div class="enrollment-countdown__active" data-enrollment-active role="timer" aria-live="off">
-              <p class="enrollment-countdown__label">Completa tu <strong>inscripción</strong> en</p>
-              <div class="enrollment-countdown__units">
-                <span><b data-enrollment-unit>12</b><small>Horas</small></span>
-                <span><b data-enrollment-unit>00</b><small>Min</small></span>
-                <span><b data-enrollment-unit>00</b><small>Seg</small></span>
-              </div>
-            </div>
-            <p class="enrollment-countdown__expired" data-enrollment-expired role="status" hidden>Inscripciones abiertas</p>
-          </div>
           <a class="button rh-buy-button course-enrollment-button" href="#informes" data-rh-buy>Quiero mi lugar</a>
           <a class="course-aula-link" href="/aula/?curso=practico-de-auxiliar-contable">Ya compré · Entrar a mi curso</a>
           <p class="course-enrollment-payment"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-15 5h4"/></svg>Pago con tarjeta mediante Stripe</p>
