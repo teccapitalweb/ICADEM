@@ -642,7 +642,7 @@ async function showCourseTutor() {
   tutorLoading = true;
   loading.textContent = 'Preparando el tutor…';
   try {
-    const { abrirTutor, tutores } = await import('./tutores.js?v=1');
+    const { abrirTutor, tutores } = await import('./tutores.js?v=2');
     if (revision !== attempt || classroom.hidden) return;
     async function pedirRespuesta(datos, signal) {
       const endpoint = api + slug + '/aula/asistente';
