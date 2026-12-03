@@ -122,6 +122,7 @@ button:disabled { opacity: .65; cursor: wait; }
 .topbar-back { flex: none; min-height: 44px; padding-inline: 12px; background: var(--background); color: var(--ink); font-size: .84rem; }
 .topbar-back .icon { width: 15px; height: 15px; }
 .account-menu { position: absolute; z-index: 11; right: clamp(16px, 2vw, 26px); top: calc(100% - 3px); display: grid; min-width: 196px; max-width: min(90vw, 330px); padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+.account-menu { max-height: calc(100dvh - var(--topbar) - 12px); overflow: auto; }
 .account-menu p { padding: 4px 8px 7px; border-bottom: 1px solid var(--line); margin-bottom: 4px; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
 .account-menu a, .account-menu button { border: 0; border-radius: 7px; display: flex; align-items: center; min-height: 44px; padding: 7px 9px; text-align: left; text-decoration: none; background: var(--white); color: var(--ink); font-size: .9rem; font-weight: 700; }
 .account-menu a:hover, .account-menu button:hover { background: var(--soft); }
@@ -132,6 +133,8 @@ button:disabled { opacity: .65; cursor: wait; }
 .account-menu .account-certificate p { margin: 6px 0 9px; padding: 0; border: 0; }
 .account-menu .account-certificate .button { display: inline-flex; min-height: 44px; padding-inline: 11px; background: var(--accent); color: var(--white); font-size: .8rem; }
 .account-menu .account-certificate .button:hover { background: var(--accent-deep); }
+#account-install { gap: 8px; }
+#account-install .icon { width: 16px; height: 16px; color: var(--accent); }
 
 .sidebar { position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar)); height: calc(100dvh - var(--topbar)); overflow: auto; display: flex; flex-direction: column; gap: 9px; padding: 24px 14px 12px; border-right: 1px solid var(--line); background: var(--white); }
 .sidebar-label { padding-inline: 11px; color: var(--muted); font-size: .67rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
@@ -148,6 +151,44 @@ button:disabled { opacity: .65; cursor: wait; }
 .view { width: 100%; max-width: 1264px; margin-inline: auto; padding: clamp(24px, 3vw, 44px) clamp(16px, 3vw, 32px) 64px; }
 .classroom-feedback { width: min(calc(100% - 32px), 1200px); margin: 14px auto 0; }
 .course-view [tabindex="-1"] { scroll-margin-block-start: calc(var(--topbar) + 15px); }
+
+.classroom-install {
+  position: fixed;
+  z-index: 9;
+  inset: auto 20px 20px auto;
+  width: min(410px, calc(100% - 32px));
+  max-height: calc(100dvh - var(--topbar) - 30px);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 13px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, var(--soft), var(--white) 75%);
+  box-shadow: 0 16px 48px -20px #10223655, 0 4px 14px #10223613;
+}
+.classroom-install-icon { width: 42px; height: 42px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--accent); }
+.classroom-install h2 { font-size: 1rem; }
+.classroom-install p { margin-top: 3px; color: var(--muted); font-size: .88rem; }
+.classroom-install-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+.classroom-install-actions .button { min-height: 44px; padding-inline: 13px; font-size: .86rem; }
+.install-guide ol, .install-guide p { margin-top: 12px; color: var(--muted); font-size: .92rem; }
+.install-guide ol { padding-inline-start: 22px; }
+.install-guide li + li { margin-top: 7px; }
+.install-guide form { margin: 18px 0 0; }
+
+@media (max-width: 900px) {
+  .classroom-install {
+    inset: auto max(12px, env(safe-area-inset-right)) calc(68px + max(8px, env(safe-area-inset-bottom))) max(12px, env(safe-area-inset-left));
+    width: auto;
+    max-width: 410px;
+    max-height: calc(100dvh - var(--topbar) - 86px - env(safe-area-inset-bottom));
+    margin-inline: auto;
+  }
+  .classroom-install-actions .button:first-child { flex: 1; }
+}
 .view-title { font-size: clamp(1.65rem, 2.6vw, 2.2rem); }
 .view-description { margin: 9px 0 24px; color: var(--muted); }
 

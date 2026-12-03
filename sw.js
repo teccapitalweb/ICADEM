@@ -117,6 +117,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   // Protected APIs stay server-authoritative, even behind a future same-origin alias.
   if(req.headers.has('Authorization')||/^\/(?:api|admin|membership|stripe|webhook)(?:\/|$)/.test(url.pathname))return;
+  // The individual classrooms are served without the VIP app's Cache Storage.
+  if (url.origin === self.location.origin && /^\/aula(?:\/|$)/.test(url.pathname)) return;
   // No cachear datos en vivo (Firebase, Stripe, Railway, Google APIs)
   if (/firebaseio|firestore|googleapis|gstatic|stripe|railway|identitytoolkit/.test(url.host)) return;
   // Documentos: network-first (para recibir cambios al instante)
