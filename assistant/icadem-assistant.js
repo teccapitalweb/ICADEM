@@ -505,10 +505,10 @@
 
     track('assistant_question');
 
-    if (/^(ruta|mi ruta|por donde empiezo)$|\b(preparar mi ruta|ruta formativa|recomienda.*curso|que curso)\b/.test(normalized)) { openRoute('welcome'); return; }
-    if (/^(precio|suscripcion|que incluye|cuanto cuesta)$|\b(membresia|club vip)\b/.test(normalized)) { explainMembership(); return; }
+    if (/^(ruta|mi ruta|por donde empiezo)$|\b(preparar mi ruta|recomienda.*curso|que curso me recomiendas)\b/.test(normalized)) { openRoute('welcome'); return; }
+    if (/^(membresia|club vip|conocer la membresia)$/.test(normalized)) { explainMembership(); return; }
     if (/^(asesor|contacto|whatsapp)$|hablar con un asesor|contactar a icadem|whatsapp de icadem/.test(normalized)) { offerHuman(); return; }
-    if (/\b(catalogo|buscar curso|cursos de|curso sobre)\b/.test(normalized)) { searchCourses(value); return; }
+    if (/^(catalogo|buscar cursos?)$|^buscar cursos? (de|sobre)\b/.test(normalized)) { searchCourses(value); return; }
 
     const request = new AbortController();
     aiRequest = request;
@@ -543,6 +543,7 @@
       const subject = result.code === 'daily_limit' ? 'El asistente alcanzó su límite diario de IA.' : 'Tu conexión alcanzó el límite diario de IA.';
       addMessage('assistant', `${subject} El cupo se renueva a medianoche, hora de Ciudad de México. Puedes seguir consultando la guía.`);
     }
+    if (/\b(membresia|club vip|plataforma)\b/.test(normalized)) { explainMembership(); return; }
     const concept = findConcept(value);
     if (concept) { explainConcept(concept); return; }
     broadAnswer(value);
