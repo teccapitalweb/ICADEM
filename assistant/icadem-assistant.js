@@ -15,6 +15,7 @@
   let messages = [];
   let quickActions = [];
   let waiting = false;
+  let aiRequest = null;
   let motionTimer = 0;
   let ambientTimer = 0;
   let gazeTimer = 0;
@@ -146,7 +147,7 @@
           <button class="syg-icon-btn" type="button" data-action="close" aria-label="Minimizar asistente" title="Minimizar">−</button>
         </span>
       </header>
-      <div class="syg-disclosure">Orientación educativa con cursos reales de ICADEM. Para decisiones fiscales, legales o financieras sobre un caso concreto, verifica la norma vigente con un profesional.</div>
+      <div class="syg-disclosure">Orientación educativa. Claude puede procesar tu pregunta. Evita compartir datos personales y consulta a un profesional para decisiones sobre un caso concreto. <a href="${escapeHtml(config.privacyUrl)}">Privacidad</a>.</div>
       <div class="syg-messages" aria-live="polite"></div>
       <div class="syg-quick" aria-label="Opciones rápidas"></div>
       <form class="syg-composer">
@@ -200,7 +201,7 @@
     messageBox.innerHTML = messages.map(message => `
       <div class="syg-message syg-message--${message.role}">
         <div class="syg-message__bubble">
-          ${message.role === 'assistant' ? `<span class="syg-message__label">ICADEM · ASISTENTE VIRTUAL</span>` : ''}
+          ${message.role === 'assistant' ? `<span class="syg-message__label">${message.ai ? 'ICADEM · RESPUESTA CON IA' : 'ICADEM · ASISTENTE VIRTUAL'}</span>` : ''}
           ${escapeHtml(message.text)}
           ${courseCards(message.items)}
           ${message.human ? `<div class="syg-source"><span aria-hidden="true">💬</span><span><a href="${escapeHtml(config.whatsappUrl)}" target="_blank" rel="noreferrer">Abrir WhatsApp con un asesor</a>. La conversación no se transfiere automáticamente.</span></div>` : ''}
@@ -488,6 +489,10 @@
     else if (/venta|marketing|cliente|publicidad|negocio|emprend/.test(normalized)) text = 'En negocio y ventas, aclara cliente, problema, propuesta, canal y siguiente paso; después mide conversión, costo, margen y recompra. Prueba una hipótesis a la vez y registra resultados para decidir con datos, no solo con impresiones.';
     else if (/logistica|inventario|almacen|ruta|operacion/.test(normalized)) text = 'En operaciones, define el flujo real, puntos de control, responsables, tiempos y evidencia. Mide exactitud, capacidad, costo, servicio e incidencias; corrige la causa de las diferencias antes de ajustar el registro.';
     reply(`${text}${related.length ? '\n\nPara profundizar con una ruta práctica, te sugiero:' : ''}`, { items:related });
+    questionActions();
+  }
+
+  function questionActions() {
     setQuick([{ label:'Hacer otra pregunta', value:'question' }, { label:'Buscar cursos', value:'courses' }, { label:'Preparar mi ruta', value:'route', primary:true }, { label:'Volver al menú', value:'home' }]);
   }
 
@@ -498,13 +503,46 @@
     input.value = '';
     const normalized = normalize(value);
 
-    track('assistant_question', { topic:tokens(value).slice(0, 3).join('-') || 'general' });
+    track('assistant_question');
 
-    if (/ruta|recomienda.*curso|que curso|por donde empiezo/.test(normalized)) { openRoute('welcome'); return; }
-    if (/membresia|club vip|precio|suscripcion|que incluye/.test(normalized)) { explainMembership(); return; }
-    if (/asesor|persona|whatsapp|contacto/.test(normalized)) { offerHuman(); return; }
-    if (/catalogo|buscar curso|cursos de|curso sobre/.test(normalized)) { searchCourses(value); return; }
+    if (/^(ruta|mi ruta|por donde empiezo)$|\b(preparar mi ruta|ruta formativa|recomienda.*curso|que curso)\b/.test(normalized)) { openRoute('welcome'); return; }
+    if (/^(precio|suscripcion|que incluye|cuanto cuesta)$|\b(membresia|club vip)\b/.test(normalized)) { explainMembership(); return; }
+    if (/^(asesor|contacto|whatsapp)$|hablar con un asesor|contactar a icadem|whatsapp de icadem/.test(normalized)) { offerHuman(); return; }
+    if (/\b(catalogo|buscar curso|cursos de|curso sobre)\b/.test(normalized)) { searchCourses(value); return; }
 
+    const request = new AbortController();
+    aiRequest = request;
+    setQuick([]);
+    setWaiting(true);
+    const timeout = window.setTimeout(() => request.abort(), 14000);
+    let result;
+    try {
+      const response = await fetch(`${config.apiBase}/api/index/assistant`, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body:JSON.stringify({ question:value }),
+        signal:request.signal
+      });
+      result = await response.json();
+    } catch (_) { result = null; }
+    finally { window.clearTimeout(timeout); }
+
+    if (aiRequest !== request) return;
+    aiRequest = null;
+    if (typeof result?.answer === 'string' && result.answer.trim()) {
+      reply(result.answer, { ai:true, items:rankCourses(value, 3) });
+      questionActions();
+      return;
+    }
+    if (result?.code === 'cannot_answer') {
+      reply('Con esa pregunta no pude ayudarte. Prueba con una duda general sobre derecho, finanzas, recursos humanos o negocios.');
+      questionActions();
+      return;
+    }
+    if (result?.code === 'daily_limit' || result?.code === 'connection_limit') {
+      const subject = result.code === 'daily_limit' ? 'El asistente alcanzó su límite diario de IA.' : 'Tu conexión alcanzó el límite diario de IA.';
+      addMessage('assistant', `${subject} El cupo se renueva a medianoche, hora de Ciudad de México. Puedes seguir consultando la guía.`);
+    }
     const concept = findConcept(value);
     if (concept) { explainConcept(concept); return; }
     broadAnswer(value);
@@ -516,9 +554,11 @@
   }
 
   function resetConversation() {
+    aiRequest?.abort();
+    aiRequest = null;
     messages = [{ role:'assistant', text:config.welcome, time:timeLabel() }];
     saveSession();
-    renderMessages();
+    setWaiting(false);
     homeActions();
     setMotion('wave');
   }
