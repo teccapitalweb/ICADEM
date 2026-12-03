@@ -1,5 +1,5 @@
 /* ICADEM VIP · Service Worker */
-const CACHE = 'icadem-vip-v196';
+const CACHE = 'icadem-vip-v197';
 const SHELL = [
   './vip-panel.html',
   './js/icadem-session.js?v=3',
@@ -27,7 +27,7 @@ const SHELL = [
   './assistant/icadem-assistant.css?v=1',
   './assistant/icadem-assistant-config.js?v=1',
   './assistant/icadem-assistant-knowledge.js?v=1',
-  './assistant/icadem-assistant.js?v=3',
+  './assistant/icadem-assistant.js?v=4',
   './assistant/assets/icadem-guide.png',
   './assistant/assets/icadem-guide-blink.png',
   './privacidad.html',
