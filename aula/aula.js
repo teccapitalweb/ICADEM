@@ -3,6 +3,7 @@ import { forgetPurchaseProof, purchaseCheckoutId, readPurchaseProof } from '/js/
 import { connectClassroomAuth, purchaseSessionKey, storedPurchaseSession, validPurchaseSession } from '/js/curso-sesion-aula.js?v=1';
 import { createStudentOffers } from './ofertas.js';
 import { createProgress } from './progreso.js';
+import { createClassroomInstall } from './instalacion.js';
 
 const courses = {
   'administra-tu-tienda-de-abarrotes': {
@@ -69,6 +70,7 @@ const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', her
 const url = new URL(location.href);
 const slug = url.searchParams.get('curso');
 const course = Object.hasOwn(courses, slug) ? courses[slug] : null;
+const classroomInstall = course ? createClassroomInstall(slug) : null;
 let checkoutId = purchaseCheckoutId(url.searchParams.get('checkout'));
 const api = 'https://icadem-webhook-production.up.railway.app/api/cursos-individuales/';
 const byId = id => document.getElementById(id);
@@ -567,6 +569,7 @@ function selectedTab() {
 
 function showAccess(title, description, mode = 'loading') {
   accessMode = mode;
+  classroomInstall?.setVerified(false);
   if (noPurchaseDialog.open) noPurchaseDialog.close();
   classroom.hidden = true;
   access.hidden = false;
@@ -893,6 +896,7 @@ async function openClassroom(user, confirmedCheckout, revision) {
   access.hidden = true;
   classroom.hidden = false;
   updateView();
+  classroomInstall.setVerified(true);
 }
 
 async function checkAccess(user) {

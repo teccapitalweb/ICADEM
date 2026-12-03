@@ -1,0 +1,17 @@
+{
+  "id": "/aula/?curso=auxiliar-de-recursos-humanos",
+  "start_url": "/aula/?curso=auxiliar-de-recursos-humanos",
+  "scope": "/aula/",
+  "name": "Aula de Recursos Humanos · ICADEM",
+  "short_name": "Recursos Humanos",
+  "description": "Acceso al curso Auxiliar de Recursos Humanos de ICADEM.",
+  "lang": "es-MX",
+  "display": "standalone",
+  "theme_color": "#234fa3",
+  "background_color": "#f4f7fb",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
