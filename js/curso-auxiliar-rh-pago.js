@@ -109,6 +109,7 @@ async function showCheckout() {
         dispositivo: device,
         ...(navegadorId ? { navegadorId } : {}),
         ...(cursoOrigen ? { cursoOrigen } : {}),
+        ...(window.icademPx ? { meta: window.icademPx.datosCheckout() } : {}),
       }),
     });
     if (opening !== current || !payment.open) return;
@@ -123,6 +124,7 @@ async function showCheckout() {
     setRhGiftCheckout(regaloReservado);
     mount.hidden = false;
     instance.mount(mount);
+    window.icademPx?.iniciarPago(checkoutAttempt.price);
     activity.stop('oferta');
     activity.start('checkout');
     checkoutStatus.hidden = true;
@@ -216,5 +218,10 @@ if (checkoutId && aula) {
   const destination = new URL(aula.href);
   destination.searchParams.set('checkout', checkoutId);
   activity.start('yaPague');
+  // Stripe regresa aquí con el pago completado: en las páginas con píxel registra la compra antes de ir al aula.
+  if (window.icademPx) {
+    await Promise.race([offerRequest, new Promise(resolve => setTimeout(resolve, 1500))]);
+    await window.icademPx.compra(checkoutId, price);
+  }
   location.replace(destination.href);
 }
