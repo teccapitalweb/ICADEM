@@ -3,7 +3,7 @@ import { forgetPurchaseProof, purchaseCheckoutId, readPurchaseProof } from '/js/
 import { connectClassroomAuth, purchaseSessionKey, storedPurchaseSession, validPurchaseSession } from '/js/curso-sesion-aula.js?v=1';
 import { createStudentOffers } from './ofertas.js';
 import { createProgress } from './progreso.js';
-import { createClassroomInstall } from './instalacion.js';
+import { createClassroomInstall } from './instalacion.js?v=2';
 
 const courses = {
   'administra-tu-tienda-de-abarrotes': {
@@ -1272,7 +1272,7 @@ if (!course) {
         !event.target.closest('[data-account-trigger]')) toggleAccount(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !accountMenu.hidden) {
+    if (event.key === 'Escape' && !accountMenu.hidden && !byId('classroom-install-guide').open) {
       toggleAccount(false);
       account.focus();
     }

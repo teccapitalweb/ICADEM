@@ -9,13 +9,13 @@ function isIosSafari() {
 export function createClassroomInstall(slug) {
   const card = document.getElementById('classroom-install');
   const accountAction = document.getElementById('account-install');
+  const accountInstalled = document.getElementById('account-install-status');
   const installAction = document.getElementById('install-classroom');
   const guide = document.getElementById('classroom-install-guide');
   const iosGuide = document.getElementById('install-guide-ios');
   const browserGuide = document.getElementById('install-guide-browser');
   const standalone = matchMedia('(display-mode: standalone)');
   const ios = isSecureContext && isIosSafari();
-  const android = isSecureContext && /\bAndroid\b/.test(navigator.userAgent);
   const postponeKey = 'icadem:aula:posponer-instalacion:' + slug;
   const manifest = document.createElement('link');
   manifest.rel = 'manifest';
@@ -24,13 +24,14 @@ export function createClassroomInstall(slug) {
   let verified = false;
   let installed = false;
   let installOffer;
-  let nativeAvailable = false;
   let postponedUntil = 0;
   try { postponedUntil = Number(localStorage.getItem(postponeKey)) || 0; } catch {}
 
   function update() {
-    const available = verified && !installed && !standalone.matches && navigator.standalone !== true;
-    accountAction.hidden = !available || !(ios || android || nativeAvailable);
+    const isInstalled = installed || standalone.matches || navigator.standalone === true;
+    const available = verified && !isInstalled;
+    accountAction.hidden = !available;
+    accountInstalled.hidden = !verified || !isInstalled;
     card.hidden = !available || !(ios || installOffer) || postponedUntil > Date.now();
     if (!available && guide.open) guide.close();
   }
@@ -66,7 +67,6 @@ export function createClassroomInstall(slug) {
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
-    nativeAvailable = true;
     installOffer = event;
     update();
   });
@@ -84,7 +84,6 @@ export function createClassroomInstall(slug) {
       if (!value && verified) {
         manifest.remove();
         installOffer = undefined;
-        nativeAvailable = false;
       }
       verified = value;
       if (verified && !manifest.isConnected) document.head.append(manifest);
