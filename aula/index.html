@@ -13,12 +13,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://icadem-webhook-production.up.railway.app" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=13">
+  <link rel="stylesheet" href="/aula/aula.css?v=14">
   <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
   <link rel="stylesheet" href="/css/simulador-rh.css?v=2">
   <link rel="stylesheet" href="/css/mesa-contable.css?v=1">
   <link rel="stylesheet" href="/aula/tutores.css?v=1">
-  <script type="module" src="/aula/aula.js?v=20"></script>
+  <script type="module" src="/aula/aula.js?v=21"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -89,7 +89,10 @@
       <li>Elige <strong>Agregar a la pantalla de inicio</strong>.</li>
       <li>Activa <strong>Abrir como app web</strong> si aparece y toca <strong>Agregar</strong>.</li>
     </ol>
-    <p id="install-guide-browser" hidden>Abre el menú de tu navegador y elige <strong>Instalar app</strong> o <strong>Agregar a la pantalla de inicio</strong>.</p>
+    <div id="install-guide-browser" hidden>
+      <p>Busca <strong>Instalar app</strong> o <strong>Agregar a la pantalla de inicio</strong> en el menú de tu navegador.</p>
+      <p>Si no aparece esa opción, prueba en Chrome o en Safari si usas iPhone o iPad. También puedes seguir entrando al aula desde aquí.</p>
+    </div>
     <form method="dialog"><button class="button" autofocus>Entendido</button></form>
   </dialog>
 
@@ -112,6 +115,7 @@
           <a class="button" id="account-certificate-link" href="#certificado">Ir a mi certificado</a>
         </section>
         <button type="button" id="account-install" hidden><svg class="icon" aria-hidden="true"><use href="#icon-instalar"/></svg>Instalar el aula</button>
+        <div id="account-install-status" hidden><svg class="icon" aria-hidden="true"><use href="#icon-confirmado"/></svg>Aula instalada</div>
         <a href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Soporte WhatsApp</a>
         <button type="button" data-sign-out>Cerrar sesión</button>
       </div>

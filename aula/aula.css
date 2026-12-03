@@ -133,8 +133,9 @@ button:disabled { opacity: .65; cursor: wait; }
 .account-menu .account-certificate p { margin: 6px 0 9px; padding: 0; border: 0; }
 .account-menu .account-certificate .button { display: inline-flex; min-height: 44px; padding-inline: 11px; background: var(--accent); color: var(--white); font-size: .8rem; }
 .account-menu .account-certificate .button:hover { background: var(--accent-deep); }
-#account-install { gap: 8px; }
-#account-install .icon { width: 16px; height: 16px; color: var(--accent); }
+#account-install, #account-install-status { gap: 8px; }
+#account-install .icon, #account-install-status .icon { width: 16px; height: 16px; color: var(--accent); }
+#account-install-status { display: flex; align-items: center; min-height: 44px; padding: 7px 9px; color: var(--muted); font-size: .9rem; font-weight: 700; }
 
 .sidebar { position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar)); height: calc(100dvh - var(--topbar)); overflow: auto; display: flex; flex-direction: column; gap: 9px; padding: 24px 14px 12px; border-right: 1px solid var(--line); background: var(--white); }
 .sidebar-label { padding-inline: 11px; color: var(--muted); font-size: .67rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
