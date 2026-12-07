@@ -117,25 +117,30 @@ button:disabled { opacity: .65; cursor: wait; }
 .topbar-brand { flex: 1; min-width: 0; display: grid; gap: 3px; line-height: 1.25; text-decoration: none; }
 .topbar-brand span { color: var(--accent); font-size: .71rem; font-weight: 800; text-transform: uppercase; letter-spacing: .115em; }
 .topbar-brand strong { overflow: hidden; color: var(--ink); font-size: .96rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.account { display: grid; place-items: center; width: 44px; height: 44px; flex: none; overflow: hidden; padding: 0; border: 1px solid var(--progress-track); border-radius: 50%; background: var(--soft); color: var(--accent); font-size: .87rem; font-weight: 800; }
-.account img { width: 100%; height: 100%; object-fit: cover; }
+.account, .account-avatar { display: grid; place-items: center; flex: none; overflow: hidden; border: 1px solid var(--progress-track); border-radius: 50%; background: var(--soft); color: var(--accent); font-weight: 800; }
+.account { width: 44px; height: 44px; font-size: .87rem; text-decoration: none; }
+.account[aria-current] { border-color: var(--accent); }
+.account-avatar { width: 62px; height: 62px; font-size: 1.25rem; }
+.account img, .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .topbar-back { flex: none; min-height: 44px; padding-inline: 12px; background: var(--background); color: var(--ink); font-size: .84rem; }
 .topbar-back .icon { width: 15px; height: 15px; }
-.account-menu { position: absolute; z-index: 11; right: clamp(16px, 2vw, 26px); top: calc(100% - 3px); display: grid; min-width: 196px; max-width: min(90vw, 330px); padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
-.account-menu { max-height: calc(100dvh - var(--topbar) - 12px); overflow: auto; }
-.account-menu p { padding: 4px 8px 7px; border-bottom: 1px solid var(--line); margin-bottom: 4px; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
-.account-menu a, .account-menu button { border: 0; border-radius: 7px; display: flex; align-items: center; min-height: 44px; padding: 7px 9px; text-align: left; text-decoration: none; background: var(--white); color: var(--ink); font-size: .9rem; font-weight: 700; }
-.account-menu a:hover, .account-menu button:hover { background: var(--soft); }
-.account-certificate { min-width: 0; margin: 4px 0; padding: 11px; border: 1px solid var(--line); border-radius: 10px; }
+
+.account-view { max-width: 800px; }
+.account-profile { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.account-identity { min-width: 0; overflow-wrap: anywhere; }
+.account-name { color: var(--ink); font-size: clamp(1rem, 2vw, 1.2rem); font-weight: 800; }
+.account-email { color: var(--muted); font-size: .9rem; }
+.account-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; margin-top: 14px; }
 .account-certificate .course-state { gap: 5px; max-width: 100%; background: #fbf1d5; color: #76510a; white-space: normal; }
 .account-certificate[data-state="emitido"] .course-state { background: #e8f4ea; color: #255a34; }
-.account-certificate .icon { width: 14px; height: 14px; }
-.account-menu .account-certificate p { margin: 6px 0 9px; padding: 0; border: 0; }
-.account-menu .account-certificate .button { display: inline-flex; min-height: 44px; padding-inline: 11px; background: var(--accent); color: var(--white); font-size: .8rem; }
-.account-menu .account-certificate .button:hover { background: var(--accent-deep); }
-#account-install, #account-install-status { gap: 8px; }
-#account-install .icon, #account-install-status .icon { width: 16px; height: 16px; color: var(--accent); }
-#account-install-status { display: flex; align-items: center; min-height: 44px; padding: 7px 9px; color: var(--muted); font-size: .9rem; font-weight: 700; }
+.account-certificate .course-state .icon { width: 15px; height: 15px; }
+.account-certificate p { margin: 8px 0 13px; color: var(--muted); font-size: .88rem; }
+.account-certificate .button { min-height: 44px; font-size: .85rem; }
+.account-options h2 { margin-bottom: 8px; font-size: .96rem; }
+.account-options :is(a, button, #account-install-status) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); text-align: start; text-decoration: none; font-size: .88rem; font-weight: 750; }
+.account-options :is(a, button):hover { background: var(--soft); color: var(--accent-deep); }
+.account-options .icon { width: 17px; height: 17px; color: var(--accent); }
+#account-install-status { color: var(--muted); }
 
 .sidebar { position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar)); height: calc(100dvh - var(--topbar)); overflow: auto; display: flex; flex-direction: column; gap: 9px; padding: 24px 14px 12px; border-right: 1px solid var(--line); background: var(--white); }
 .sidebar-label { padding-inline: 11px; color: var(--muted); font-size: .67rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
@@ -144,7 +149,7 @@ button:disabled { opacity: .65; cursor: wait; }
 .sidebar-nav a, .sidebar-nav button, .sidebar-footer button { position: relative; display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 9px 11px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: .88rem; font-weight: 750; text-align: left; text-decoration: none; }
 .sidebar-nav .icon, .sidebar-footer .icon { width: 17px; height: 17px; }
 .sidebar-nav a:hover, .sidebar-nav button:hover, .sidebar-footer button:hover { background: var(--background); color: var(--accent); }
-.sidebar-nav a[aria-current], .sidebar-nav button[aria-expanded="true"] { background: var(--soft); color: var(--accent-deep); }
+.sidebar-nav a[aria-current] { background: var(--soft); color: var(--accent-deep); }
 .sidebar-nav a[aria-current]::before { position: absolute; top: 12px; bottom: 12px; inset-inline-start: 0; width: 2px; border-radius: 3px; background: var(--accent); content: ""; }
 .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
 
@@ -442,10 +447,11 @@ body:has(.continuation-dialog[open]) { overflow: hidden; }
   .mobile-nav:has([data-view="herramienta"]:not([hidden])) { grid-template-columns: minmax(0, .78fr) minmax(0, .78fr) minmax(0, 1.32fr) minmax(0, 1.26fr) minmax(0, .86fr); }
   .mobile-nav a, .mobile-nav button { display: grid; min-width: 0; justify-items: center; align-content: center; gap: 3px; min-height: 48px; padding: 4px 0; border: 0; border-radius: 11px; background: none; color: var(--muted); font-size: clamp(.61rem, 2.9vw, .74rem); font-weight: 800; line-height: 1.2; text-decoration: none; }
   .mobile-nav .icon { width: 19px; height: 19px; }
-  .mobile-nav a[aria-current], .mobile-nav button[aria-expanded="true"] { color: var(--accent-deep); background: var(--soft); }
+  .mobile-nav a[aria-current] { color: var(--accent-deep); background: var(--soft); }
 }
 
 @media (max-width: 700px) {
+  .account-panels { grid-template-columns: minmax(0, 1fr); }
   .certificate-layout { grid-template-columns: minmax(0, 1fr); }
   .course-hero { min-height: 0; grid-template-columns: minmax(0, 1fr); border-radius: 20px; }
   .course-hero > img { grid-row: 1; width: 100%; height: auto; aspect-ratio: 16 / 8; }

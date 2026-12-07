@@ -924,7 +924,7 @@ function destinoSeguro(isAdmin) {
             parsed.searchParams.getAll('checkout').length <= 1 && parsed.searchParams.getAll('visitaId').length <= 1 &&
             (visit === null || /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(visit)) &&
             (checkout === null || /^cs_(test|live)_[a-zA-Z0-9]{10,150}$/.test(checkout)) &&
-            ['', '#inicio', '#clases', '#materiales', '#certificado'].includes(parsed.hash)) {
+            ['', '#inicio', '#clases', '#materiales', '#certificado', '#cuenta'].includes(parsed.hash)) {
           return parsed.pathname + parsed.search + parsed.hash;
         }
       }
