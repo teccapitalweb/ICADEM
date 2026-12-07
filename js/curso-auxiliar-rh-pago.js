@@ -1,7 +1,7 @@
 import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js?v=7';
 import { trackCourseActivity } from './curso-actividad.js';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
-import { checkoutProof, purchaseCheckoutId, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
+import { checkoutProof, purchaseCheckoutId, readPurchaseProof, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
 import { createStudentOffer } from './curso-descuento-alumno.js?v=1';
 
 const { courseSlug = 'auxiliar-de-recursos-humanos', coursePrice = '650' } = document.documentElement.dataset;
@@ -35,9 +35,9 @@ let attempt;
 let opening;
 let checkout;
 
-async function request(path, options) {
+async function request(path, options, timeoutMs = 15000) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(courseApi + path, { ...options, signal: controller.signal });
     const data = await response.json().catch(() => null);
@@ -218,10 +218,19 @@ if (checkoutId && aula) {
   const destination = new URL(aula.href);
   destination.searchParams.set('checkout', checkoutId);
   activity.start('yaPague');
-  // Stripe regresa aquí con el pago completado: en las páginas con píxel registra la compra antes de ir al aula.
   if (window.icademPx) {
-    await Promise.race([offerRequest, new Promise(resolve => setTimeout(resolve, 1500))]);
-    await window.icademPx.compra(checkoutId, price);
+    if (courseSlug === 'auxiliar-de-recursos-humanos') {
+      if (checkoutId.startsWith('cs_live_') && readPurchaseProof(courseSlug, checkoutId)) {
+        const params = new URLSearchParams({ checkout: checkoutId });
+        const compra = await request('/inscripcion?' + params, undefined, 1500).catch(() => null);
+        if (compra?.estado === 'pagado' && compra.moneda === 'MXN' && Number.isSafeInteger(compra.monto) && compra.monto > 0) {
+          await window.icademPx.compra(checkoutId, compra.monto / 100);
+        }
+      }
+    } else {
+      await Promise.race([offerRequest, new Promise(resolve => setTimeout(resolve, 1500))]);
+      await window.icademPx.compra(checkoutId, price);
+    }
   }
   location.replace(destination.href);
 }
