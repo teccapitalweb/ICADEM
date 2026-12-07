@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/curso-margenes-movil.css?v=2">
   <link rel="stylesheet" href="/css/curso-auxiliar-de-recursos-humanos.css?v=8">
-  <link rel="stylesheet" href="/css/curso-practico-de-auxiliar-contable.css?v=3">
+  <link rel="stylesheet" href="/css/curso-practico-de-auxiliar-contable.css?v=4">
   <link rel="stylesheet" href="/css/curso-oferta-icadem.css?v=2">
   <link rel="stylesheet" href="/css/curso-acento-comercial.css?v=1">
   <link rel="stylesheet" href="/css/curso-auxiliar-contable-paleta.css?v=2">
@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="/css/herramienta-destacada.css?v=1">
   <link rel="stylesheet" href="/css/curso-hero-compacto.css?v=1">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-video.js?v=1"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
   <script src="/js/meta-pixel.js?v=1" data-curso="practico-de-auxiliar-contable"></script>
   <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=17"></script>
@@ -77,7 +78,12 @@
         </div>
         <div class="hero-visual">
           <figure class="promo" id="video-promocional">
-            <img src="/assets/curso-practico-de-auxiliar-contable/portada-video.webp" width="1280" height="720" alt="Mesa de trabajo con una hoja de conciliación y una calculadora" fetchpriority="high">
+            <img data-promo-cover src="/assets/curso-practico-de-auxiliar-contable/portada-video.webp" width="1280" height="720" alt="Mesa de trabajo con una hoja de conciliación y una calculadora" fetchpriority="high">
+            <video id="rh-promo-player" data-video-source="https://vz-3dce7590-a3f.b-cdn.net/8ac6f354-4387-4cfd-ac1b-c0761eb6b1b5/play_720p.mp4" controls muted playsinline preload="metadata" poster="/assets/curso-practico-de-auxiliar-contable/portada-video.webp" aria-label="Video promocional de Práctico de Auxiliar Contable" hidden></video>
+            <button type="button" data-promo-sound aria-controls="rh-promo-player" hidden>Activar sonido</button>
+            <figcaption class="promo-caption" data-promo-caption hidden>
+              <small data-promo-error role="status" hidden>No se pudo cargar el video.</small>
+            </figcaption>
           </figure>
         </div>
         <div class="hero-copy" data-price-reveal>
