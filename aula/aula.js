@@ -1185,6 +1185,8 @@ if (!course) {
   byId('course-options').hidden = false;
 } else {
   document.documentElement.dataset.course = slug;
+  const themeColor = getComputedStyle(document.documentElement).getPropertyValue('--navy').trim();
+  if (themeColor) document.querySelector('meta[name="theme-color"]').content = themeColor;
   document.title = course.name + ' · Aula ICADEM';
   for (const title of document.querySelectorAll('[data-course-title]')) title.textContent = course.name;
   for (const link of document.querySelectorAll('[data-landing]')) {
