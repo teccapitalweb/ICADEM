@@ -66,7 +66,7 @@ const courses = {
     ],
   },
 };
-const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', herramienta: 'Herramienta', asistente: 'Asistente', certificado: 'Certificado', regalo: 'Curso de regalo' };
+const tabs = { inicio: 'Inicio', clases: 'Clases', materiales: 'Materiales', herramienta: 'Herramienta', asistente: 'Asistente', certificado: 'Certificado', cuenta: 'Mi cuenta', regalo: 'Curso de regalo' };
 const url = new URL(location.href);
 const slug = url.searchParams.get('curso');
 const course = Object.hasOwn(courses, slug) ? courses[slug] : null;
@@ -83,8 +83,6 @@ const returnToPurchase = byId('return-to-purchase');
 const chooseAccount = byId('choose-account');
 const noPurchaseDialog = byId('no-purchase-dialog');
 const noPurchaseAccount = byId('no-purchase-account');
-const account = byId('account');
-const accountMenu = byId('account-menu');
 const giftEntry = byId('gift-entry');
 const giftDescription = byId('gift-entry-description');
 const giftLink = byId('gift-entry-link');
@@ -613,12 +611,6 @@ function showNoPurchase(email, refunded) {
   noPurchaseDialog.showModal();
 }
 
-function toggleAccount(open) {
-  accountMenu.hidden = !open;
-  account.setAttribute('aria-expanded', String(open));
-  for (const button of document.querySelectorAll('[data-account-trigger]')) button.setAttribute('aria-expanded', String(open));
-}
-
 async function showCourseTool() {
   if (!course.tool || !student || toolLoading || unmountTool) return;
   toolLoading = true;
@@ -697,7 +689,6 @@ function updateView(focus = false) {
     refreshLearning();
   }
   if (tab !== 'regalo' && !byId('regalo').hidden) clearGiftResult(giftPrompt());
-  toggleAccount(false);
   const inCourseContent = tab === 'clases' || tab === 'materiales';
   byId('topbar-title').textContent = course.tool && inCourseContent ? 'Curso' : tabs[tab];
   for (const view of document.querySelectorAll('.course-view')) view.hidden = view.id !== tab;
@@ -847,6 +838,64 @@ async function waitForGift(endpoint, headers, user, revision, controller) {
   }
 }
 
+function renderAccount(user) {
+  const googleProfile = user.providerData?.find(profile => profile.providerId === 'google.com');
+  const name = user.displayName?.trim() || googleProfile?.displayName?.trim() || '';
+  const email = user.email?.trim() || '';
+  const accountName = byId('account-name');
+  accountName.textContent = name;
+  accountName.hidden = !name;
+  byId('account-email').textContent = email;
+
+  const photos = new Set();
+  for (const source of [googleProfile?.photoURL, user.photoURL]) {
+    if (!source) continue;
+    try {
+      const photo = new URL(source);
+      const trustedHost = /^lh\d+\.googleusercontent\.com$/.test(photo.hostname) || photo.hostname === 'firebasestorage.googleapis.com';
+      if (photo.protocol === 'https:' && trustedHost) photos.add(photo.href);
+    } catch {}
+  }
+
+  const initial = Array.from(name || email || 'I')[0].toLocaleUpperCase('es-MX');
+  for (const target of [byId('account'), byId('account-avatar')]) {
+    const fallback = document.createElement('span');
+    fallback.textContent = initial;
+    target.replaceChildren(fallback);
+    const remaining = [...photos];
+    if (!remaining.length) continue;
+
+    const avatar = document.createElement('img');
+    avatar.alt = '';
+    avatar.hidden = true;
+    avatar.referrerPolicy = 'no-referrer';
+    avatar.addEventListener('load', () => {
+      avatar.hidden = false;
+      fallback.hidden = true;
+    }, { once: true });
+    avatar.addEventListener('error', () => {
+      if (!avatar.isConnected) return;
+      const next = remaining.shift();
+      if (next) avatar.src = next;
+      else avatar.remove();
+    });
+    target.append(avatar);
+    avatar.src = remaining.shift();
+  }
+}
+
+async function renderPurchaseProfile(email, revision) {
+  try {
+    const { auth: classroomAuth } = await connectClassroomAuth();
+    await classroomAuth.authStateReady?.();
+    const profile = classroomAuth.currentUser;
+    if (revision !== attempt || !profile?.emailVerified ||
+        profile.email?.trim().toLowerCase() !== email.trim().toLowerCase() ||
+        !profile.providerData?.some(provider => provider.providerId === 'google.com')) return;
+    renderAccount(profile);
+  } catch {}
+}
+
 async function openClassroom(user, confirmedCheckout, revision) {
   const returningCheckout = checkoutId;
   if (url.searchParams.has('checkout')) {
@@ -855,24 +904,10 @@ async function openClassroom(user, confirmedCheckout, revision) {
     url.hash = location.hash;
     history.replaceState(history.state, '', url);
   }
-  const email = user.email || '';
-  byId('account-email').textContent = email;
-  byId('account-menu-email').textContent = email;
-  const initial = (user.displayName?.trim() || email || 'I').slice(0, 1).toUpperCase();
-  account.textContent = initial;
-  try {
-    const photo = new URL(user.photoURL);
-    if (photo.protocol === 'https:' && ['lh3.googleusercontent.com', 'firebasestorage.googleapis.com'].includes(photo.hostname)) {
-      const avatar = document.createElement('img');
-      avatar.alt = '';
-      avatar.referrerPolicy = 'no-referrer';
-      avatar.addEventListener('error', () => {
-        if (avatar.isConnected) account.textContent = initial;
-      }, { once: true });
-      avatar.src = photo.href;
-      account.replaceChildren(avatar);
-    }
-  } catch {}
+  renderAccount(user);
+  const directPurchase = user === purchaseIdentity && Boolean(user.email);
+  byId('account-verify-google').hidden = !directPurchase;
+  if (directPurchase) renderPurchaseProfile(user.email, revision);
   const feedback = byId('classroom-feedback');
   feedback.hidden = true;
   if (returningCheckout && confirmedCheckout === true) {
@@ -1173,16 +1208,20 @@ if (!course) {
     renderCertificate(student, mediaData.solicitudCertificado);
     byId('certificate-edit').focus();
   });
-  byId('certificate-verify-purchase').addEventListener('click', () => {
+  function verifyPurchaseEmail(description) {
     if (!purchaseIdentity || !validPurchaseSession(purchaseSession)) return;
     flushPlayback?.();
     verificationEmail = purchaseIdentity.email.trim().toLowerCase();
     if (!verificationEmail) return;
     try { sessionStorage.setItem(verificationKey(), verificationEmail); } catch {}
     purchaseIdentity = undefined;
-    checkoutNotice = ['Verifica tu correo de compra', 'Continúa con Google para solicitar el certificado.', 'sign-in'];
+    checkoutNotice = ['Verifica tu correo de compra', description, 'sign-in'];
     connectAuth();
-  });
+  }
+  byId('certificate-verify-purchase').addEventListener('click', () =>
+    verifyPurchaseEmail('Continúa con Google para solicitar el certificado.'));
+  byId('account-verify-google').addEventListener('click', () =>
+    verifyPurchaseEmail('Continúa con Google usando el correo que registraste al pagar.'));
   returnToPurchase.addEventListener('click', () => {
     clearPurchaseVerification();
     connectCourse();
@@ -1257,25 +1296,6 @@ if (!course) {
     purchaseIdentity = undefined;
     clearPurchaseVerification();
     connectAuth();
-  });
-  account.addEventListener('click', () => toggleAccount(accountMenu.hidden));
-  byId('account-certificate-link').addEventListener('click', event => {
-    if (selectedTab() !== 'certificado') return;
-    event.preventDefault();
-    updateView(true);
-  });
-  for (const button of document.querySelectorAll('[data-account-trigger]')) {
-    button.addEventListener('click', () => toggleAccount(accountMenu.hidden));
-  }
-  document.addEventListener('pointerdown', event => {
-    if (!accountMenu.contains(event.target) && !account.contains(event.target) &&
-        !event.target.closest('[data-account-trigger]')) toggleAccount(false);
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !accountMenu.hidden && !byId('classroom-install-guide').open) {
-      toggleAccount(false);
-      account.focus();
-    }
   });
   window.addEventListener('hashchange', () => {
     updateView(true);

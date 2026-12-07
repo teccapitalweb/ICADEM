@@ -13,12 +13,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://icadem-webhook-production.up.railway.app" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=14">
+  <link rel="stylesheet" href="/aula/aula.css?v=15">
   <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
   <link rel="stylesheet" href="/css/simulador-rh.css?v=2">
   <link rel="stylesheet" href="/css/mesa-contable.css?v=1">
   <link rel="stylesheet" href="/aula/tutores.css?v=1">
-  <script type="module" src="/aula/aula.js?v=21"></script>
+  <script type="module" src="/aula/aula.js?v=22"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -103,22 +103,8 @@
         <strong data-course-title></strong>
       </a>
       <span class="sr-only" id="topbar-title">Mi curso</span>
-      <span class="sr-only" id="account-email"></span>
-      <button type="button" class="account" id="account" aria-label="Mi cuenta" aria-expanded="false" aria-controls="account-menu"></button>
+      <a class="account" id="account" href="#cuenta" data-view="cuenta" aria-label="Mi cuenta"></a>
       <a class="topbar-back button button-outline" data-landing aria-label="Volver a la página del curso"><svg class="icon" aria-hidden="true"><use href="#icon-cerrar"/></svg><span>Volver</span></a>
-      <div class="account-menu" id="account-menu" hidden>
-        <p id="account-menu-email"></p>
-        <a data-landing>Ver página del curso</a>
-        <section class="account-certificate" id="account-certificate" aria-labelledby="account-certificate-label" hidden>
-          <h2 class="course-state"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg><span id="account-certificate-label">Certificado: Sin solicitar</span></h2>
-          <p id="account-certificate-description">Solicítalo con tus datos y te lo enviamos por correo.</p>
-          <a class="button" id="account-certificate-link" href="#certificado">Ir a mi certificado</a>
-        </section>
-        <button type="button" id="account-install" hidden><svg class="icon" aria-hidden="true"><use href="#icon-instalar"/></svg>Instalar el aula</button>
-        <div id="account-install-status" hidden><svg class="icon" aria-hidden="true"><use href="#icon-confirmado"/></svg>Aula instalada</div>
-        <a href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer">Soporte WhatsApp</a>
-        <button type="button" data-sign-out>Cerrar sesión</button>
-      </div>
     </header>
     <aside class="sidebar">
       <p class="sidebar-label">Aprendizaje</p>
@@ -132,7 +118,7 @@
       </nav>
       <p class="sidebar-label">Cuenta y soporte</p>
       <nav class="sidebar-nav" aria-label="Cuenta y soporte">
-        <button type="button" data-account-trigger aria-expanded="false" aria-controls="account-menu"><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg>Mi cuenta</button>
+        <a href="#cuenta" data-view="cuenta"><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg>Mi cuenta</a>
         <a href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg>Soporte WhatsApp</a>
       </nav>
       <div class="sidebar-footer">
@@ -376,6 +362,32 @@
             </aside>
           </div>
         </section>
+        <section id="cuenta" class="course-view account-view" aria-labelledby="account-title" hidden>
+          <h1 class="view-title" id="account-title" tabindex="-1">Mi cuenta</h1>
+          <div class="account-profile learning-card">
+            <div class="account-avatar" id="account-avatar" aria-hidden="true"></div>
+            <div class="account-identity">
+              <p class="account-name" id="account-name" hidden></p>
+              <p class="account-email" id="account-email"></p>
+            </div>
+          </div>
+          <div class="account-panels">
+            <section class="account-certificate learning-card" id="account-certificate" aria-labelledby="account-certificate-label" hidden>
+              <h2 class="course-state"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg><span id="account-certificate-label">Certificado: Sin solicitar</span></h2>
+              <p id="account-certificate-description">Solicítalo con tus datos y te lo enviamos por correo.</p>
+              <a class="button" id="account-certificate-link" href="#certificado">Ir a mi certificado</a>
+            </section>
+            <section class="account-options learning-card" aria-labelledby="account-options-title">
+              <h2 id="account-options-title">Acciones de la cuenta</h2>
+              <button type="button" id="account-verify-google" hidden><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg>Verificar correo con Google</button>
+              <a data-landing><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg>Ver página del curso</a>
+              <button type="button" id="account-install" hidden><svg class="icon" aria-hidden="true"><use href="#icon-instalar"/></svg>Instalar el aula</button>
+              <p id="account-install-status" hidden><svg class="icon" aria-hidden="true"><use href="#icon-confirmado"/></svg>Aula instalada</p>
+              <a href="https://wa.me/522383738143" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg>Soporte WhatsApp</a>
+              <button type="button" data-sign-out><svg class="icon" aria-hidden="true"><use href="#icon-salir"/></svg>Cerrar sesión</button>
+            </section>
+          </div>
+        </section>
         <section id="regalo" class="course-view" aria-labelledby="gift-title" hidden>
           <a class="back-link gift-back" href="#inicio">Volver al inicio del aula</a>
           <h1 class="view-title" id="gift-title" tabindex="-1"></h1>
@@ -401,7 +413,7 @@
       <a href="#herramienta" data-view="herramienta" hidden><svg class="icon" aria-hidden="true"><use href="#icon-herramienta"/></svg><span>Herramienta</span></a>
       <a href="#asistente" data-view="asistente" hidden><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg><span>Asistente</span></a>
       <a href="#certificado" data-view="certificado"><svg class="icon" aria-hidden="true"><use href="#icon-certificado"/></svg><span>Certificado</span></a>
-      <button type="button" data-account-trigger aria-expanded="false" aria-controls="account-menu"><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg><span>Cuenta</span></button>
+      <a href="#cuenta" data-view="cuenta"><svg class="icon" aria-hidden="true"><use href="#icon-cuenta"/></svg><span>Cuenta</span></a>
     </nav>
   </div>
 
