@@ -1,5 +1,5 @@
 import { rhGiftCheckoutData, setRhGiftCheckout } from './curso-auxiliar-rh-regalo.js?v=7';
-import { trackCourseActivity } from './curso-actividad.js';
+import { trackCourseActivity } from './curso-actividad.js?v=2';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 import { checkoutProof, purchaseCheckoutId, readPurchaseProof, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
 import { createStudentOffer } from './curso-descuento-alumno.js?v=1';
@@ -208,10 +208,7 @@ for (const link of document.querySelectorAll('a[href^="/aula/"]')) {
   link.addEventListener('click', () => activity.start('yaPague'));
 }
 const promo = document.querySelector('#video-promocional video');
-if (promo) {
-  promo.addEventListener('playing', () => activity.start('video'));
-  for (const event of ['pause', 'ended', 'waiting', 'error']) promo.addEventListener(event, () => activity.stop('video'));
-}
+if (promo) activity.trackVideo(promo);
 if (checkoutId && aula) {
   result.hidden = false;
   result.textContent = 'Abriendo el aula para comprobar tu pago…';
