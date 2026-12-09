@@ -1,5 +1,5 @@
 import { giftCheckoutData, setGiftCheckout } from './curso-abarrotes-regalo.js?v=6';
-import { trackCourseActivity } from './curso-actividad.js';
+import { trackCourseActivity } from './curso-actividad.js?v=2';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 import { checkoutProof, purchaseCheckoutId, readPurchaseProof, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
 import { createStudentOffer } from './curso-descuento-alumno.js?v=1';
@@ -34,7 +34,7 @@ let paymentGeneration = 0;
 let stripePromise;
 let priceRequest;
 
-const { start: startTime, stop: pauseTime } = trackCourseActivity(api, context);
+const { start: startTime, stop: pauseTime, trackVideo } = trackCourseActivity(api, context);
 
 function setPrices(course) {
   if (!Number.isInteger(course?.precioNormal) || !Number.isInteger(course?.precioLanzamiento)) return;
@@ -84,11 +84,9 @@ if (promoUrl) {
   const placeholder = document.querySelector('.media-placeholder');
   const sound = document.querySelector('.media-sound');
   const updateSound = () => { sound.hidden = promo.hidden || (!promo.muted && promo.volume > 0); };
-  promo.addEventListener('playing', () => startTime('video'));
-  for (const event of ['pause', 'ended', 'waiting']) promo.addEventListener(event, () => pauseTime('video'));
+  trackVideo(promo);
   promo.addEventListener('volumechange', updateSound);
   promo.addEventListener('error', () => {
-    pauseTime('video');
     promo.hidden = true;
     placeholder.hidden = false;
     updateSound();
