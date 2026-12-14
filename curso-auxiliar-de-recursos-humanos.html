@@ -25,11 +25,12 @@
   <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=2">
   <link rel="stylesheet" href="/css/curso-certificado.css">
   <link rel="stylesheet" href="/css/curso-abarrotes-pago.css?v=3">
+  <link rel="stylesheet" href="/css/curso-oferta-salida.css?v=2">
   <script type="module" src="/js/curso-auxiliar-rh-presentacion.js?v=2"></script>
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
   <script src="/js/meta-pixel.js?v=1" data-curso="auxiliar-de-recursos-humanos"></script>
   <script src="/js/visitas-panel.js?v=1" data-curso="rh" defer></script>
-  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=19"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=21"></script>
   <script type="module" src="/js/curso-auxiliar-rh-video.js?v=1"></script>
   <script type="module" src="/js/curso-certificado.js"></script>
   <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
@@ -565,7 +566,7 @@
     <section aria-label="Formulario de Stripe">
       <div class="course-payment__order-strip">
         <p>Auxiliar de Recursos Humanos</p>
-        <p>Pago único <strong><span data-course-current>$650</span> MXN</strong></p>
+        <p>Pago único <strong data-rh-payment-amount hidden></strong></p>
       </div>
       <p class="course-payment__gift" data-rh-checkout-gift hidden>Tu curso de regalo se acredita si Stripe confirma el pago en <strong data-rh-gift-clock role="timer" aria-live="off"></strong>.</p>
       <div class="course-payment__status">

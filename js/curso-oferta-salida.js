@@ -1,6 +1,7 @@
 const eligibleCourses = new Set([
   'administra-tu-tienda-de-abarrotes',
   'practico-de-auxiliar-contable',
+  'auxiliar-de-recursos-humanos',
 ]);
 const currency = new Intl.NumberFormat('es-MX', {
   style: 'currency',
