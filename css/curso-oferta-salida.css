@@ -2,17 +2,25 @@
   --exit-ink: #172643;
   --exit-muted: #53627b;
   --exit-accent: #173a8a;
+  --exit-edge: #ecd9b7;
   --exit-tint: #fff2db;
-  --exit-amber: #ffc45e;
-  width: min(440px, calc(100% - 28px));
+  --exit-badge: #ffebc7;
+  --exit-badge-ink: #744306;
+  --exit-action: #ffc45e;
+  --exit-action-hover: #ffb73d;
+  --exit-action-ink: #291a08;
+  --exit-inline-gutter: max(14px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --exit-block-gutter: max(12px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 2 * var(--exit-inline-gutter)));
   max-width: none;
-  max-height: calc(100% - 28px);
-  max-height: calc(100dvh - 28px);
+  max-height: calc(100% - 2 * var(--exit-block-gutter));
+  max-height: calc(100dvh - 2 * var(--exit-block-gutter));
   overflow: auto;
   overscroll-behavior: contain;
   margin: auto;
   padding: clamp(24px, 5vw, 40px);
-  border: 1px solid #ecd9b7;
+  border: 1px solid var(--exit-edge);
   border-radius: 24px;
   background: radial-gradient(ellipse at 50% 0%, var(--exit-tint), transparent 62%), #fff;
   box-shadow: 0 24px 80px rgb(20 29 48 / .34);
@@ -23,10 +31,37 @@
 .checkout-exit-offer::backdrop { background: rgb(13 22 42 / .64); }
 body:has(.checkout-exit-offer[open]) { overflow: hidden; }
 
+.abarrotes-course .checkout-exit-offer {
+  --exit-ink: var(--ab-forest);
+  --exit-muted: #4a6057;
+  --exit-accent: var(--ab-green);
+  --exit-edge: #efd3a6;
+  --exit-tint: var(--ab-cream);
+  --exit-action: var(--course-cta);
+  --exit-action-hover: #ef921b;
+  --exit-action-ink: var(--ab-forest);
+}
+
 .curso-contable .checkout-exit-offer {
-  --exit-ink: #421d35;
+  --exit-ink: var(--contable-borgona);
   --exit-muted: #705464;
-  --exit-accent: #71384f;
+  --exit-accent: var(--contable-ciruela);
+  --exit-action: var(--course-cta);
+  --exit-action-hover: var(--course-cta-hover);
+  --exit-action-ink: var(--contable-borgona);
+}
+
+.rh-course .checkout-exit-offer {
+  --exit-ink: var(--rh-borgona);
+  --exit-muted: #705464;
+  --exit-accent: var(--rh-ciruela);
+  --exit-edge: #dfc4ce;
+  --exit-tint: #f8e7e9;
+  --exit-badge: #f9dfd5;
+  --exit-badge-ink: var(--rh-borgona);
+  --exit-action: var(--rh-borgona);
+  --exit-action-hover: var(--rh-ciruela);
+  --exit-action-ink: var(--rh-marfil);
 }
 
 .checkout-exit-offer__close { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; margin: 0; }
@@ -53,10 +88,10 @@ body:has(.checkout-exit-offer[open]) { overflow: hidden; }
   display: inline-block;
   margin: 0;
   padding: 5px 12px;
-  border: 1px solid #f0cc90;
+  border: 1px solid var(--exit-edge);
   border-radius: 999px;
-  background: #ffebc7;
-  color: #744306;
+  background: var(--exit-badge);
+  color: var(--exit-badge-ink);
   font-size: .87rem;
   font-weight: 780;
 }
@@ -105,9 +140,18 @@ body:has(.checkout-exit-offer[open]) { overflow: hidden; }
   font-weight: 780;
 }
 
-.checkout-exit-offer__accept { width: 100%; padding: 10px 14px; background: var(--exit-amber); color: #291a08; }
-.checkout-exit-offer__accept:hover:not(:disabled) { background: #ffb73d; }
+.checkout-exit-offer__accept { width: 100%; padding: 10px 14px; background: var(--exit-action); color: var(--exit-action-ink); }
+.checkout-exit-offer__accept:hover:not(:disabled) { background: var(--exit-action-hover); }
 .checkout-exit-offer__accept:disabled { opacity: .55; cursor: default; }
 .checkout-exit-offer__dismiss { padding: .45rem 1rem; background: transparent; color: var(--exit-muted); }
 .checkout-exit-offer__dismiss:hover { color: var(--exit-ink); text-decoration: underline; }
 .checkout-exit-offer button:focus-visible { outline: 3px solid var(--exit-accent); outline-offset: 3px; }
+
+@media (max-height: 460px) {
+  .checkout-exit-offer { padding-block: 16px 10px; }
+  .checkout-exit-offer__copy { padding-block-start: 6px; }
+  .checkout-exit-offer h2 { margin-block: .45rem .65rem; font-size: 1.65rem; }
+  .checkout-exit-offer__prices strong { font-size: 2rem; }
+  .checkout-exit-offer__copy > p:last-child { margin-block-start: .6rem; }
+  .checkout-exit-offer__actions { margin-block-start: .75rem; gap: .2rem; }
+}
