@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="/css/curso-presentacion-precio.css?v=2">
   <link rel="stylesheet" href="/css/curso-certificado.css">
   <link rel="stylesheet" href="/css/curso-abarrotes-pago.css?v=3">
+  <link rel="stylesheet" href="/css/curso-oferta-salida.css?v=1">
   <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
   <link rel="stylesheet" href="/css/mesa-contable.css?v=1">
   <link rel="stylesheet" href="/css/herramienta-destacada.css?v=1">
@@ -35,7 +36,7 @@
   <script type="module" src="/js/curso-auxiliar-rh-resenas.js?v=4"></script>
   <script src="/js/meta-pixel.js?v=1" data-curso="practico-de-auxiliar-contable"></script>
   <script src="/js/visitas-panel.js?v=1" data-curso="contable" defer></script>
-  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=19"></script>
+  <script type="module" src="/js/curso-auxiliar-rh-pago.js?v=20"></script>
   <script type="module" src="/js/curso-certificado.js"></script>
   <script type="module" src="/js/mesa-contable-demo.js?v=3"></script>
 </head>
@@ -568,7 +569,7 @@
     <section aria-label="Formulario de Stripe">
       <div class="course-payment__order-strip">
         <p>Práctico de Auxiliar Contable</p>
-        <p>Pago único <strong><span data-course-current>$599</span> MXN</strong></p>
+        <p>Pago único <strong data-rh-payment-amount hidden></strong></p>
       </div>
       <p class="course-payment__gift" data-rh-checkout-gift hidden>Tu curso de regalo se acredita si Stripe confirma el pago en <strong data-rh-gift-clock role="timer" aria-live="off"></strong>.</p>
       <div class="course-payment__status">
