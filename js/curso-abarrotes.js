@@ -3,13 +3,14 @@ import { trackCourseActivity } from './curso-actividad.js?v=2';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 import { checkoutProof, purchaseCheckoutId, readPurchaseProof, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
 import { createStudentOffer } from './curso-descuento-alumno.js?v=1';
+import { createCheckoutExitOffer } from './curso-oferta-salida.js?v=1';
 
 const courseSlug = 'administra-tu-tienda-de-abarrotes';
 const coursePath = '/api/cursos-individuales/' + courseSlug;
 const api = 'https://icadem-webhook-production.up.railway.app' + coursePath;
 const stripeKey = 'pk_live_51TMAcSA7If2CqXs9NuKsM1cVT9n5agProkMR8HFiT6QTXzS0g9PtiokZ4cpT1Qo3rk9bbsrZHx9sOUbE9UEOjgGs00n1OM3Y9b';
 const promoUrl = 'https://vz-3dce7590-a3f.b-cdn.net/bc116ee3-6ded-42bc-981a-b15560f0a420/play_720p.mp4';
-const money = new Intl.NumberFormat('es-MX', { useGrouping: 'always', maximumFractionDigits: 0 });
+const money = new Intl.NumberFormat('es-MX', { useGrouping: 'always', maximumFractionDigits: 2 });
 const mxn = amount => '$' + money.format(amount);
 const visitId = crypto.randomUUID();
 const search = new URLSearchParams(location.search);
@@ -27,9 +28,12 @@ const checkoutContainer = document.querySelector('#stripe-checkout');
 const paymentFinalAmount = document.querySelector('#payment-final-amount');
 const presentPrice = createPriceReveal(document.querySelector('[data-price-reveal]'));
 const studentOffer = createStudentOffer(courseSlug, json);
+const exitOffer = createCheckoutExitOffer({ course: courseSlug, payment: offer, request: json, accept: openOffer });
 let currentPrice;
 let checkout;
 let checkoutAttempt;
+let mountedAttempt;
+let promotion;
 let paymentGeneration = 0;
 let stripePromise;
 let priceRequest;
@@ -126,19 +130,24 @@ function loadStripe() {
   }).catch(error => { stripePromise = null; throw error; });
   return stripePromise;
 }
-for (const button of document.querySelectorAll('[data-offer]')) button.addEventListener('click', () => {
+function openOffer(discount = null) {
   if (offer.open) return;
+  exitOffer?.cancel();
+  promotion = discount;
   resetPayment();
   offer.showModal();
   startTime('oferta');
-  openPaymentForm();
-});
+  void openPaymentForm();
+}
+
+for (const button of document.querySelectorAll('[data-offer]')) button.addEventListener('click', () => openOffer());
 function resetPayment() {
   paymentGeneration++;
   setGiftCheckout(null);
   pauseTime('checkout');
   checkout?.destroy();
   checkout = null;
+  mountedAttempt = null;
   checkoutContainer.replaceChildren();
   checkoutContainer.hidden = true;
   paymentMessage.textContent = '';
@@ -147,39 +156,51 @@ function resetPayment() {
 }
 offer.addEventListener('close', () => {
   if (offer.open) return;
+  const abandoned = mountedAttempt;
   pauseTime('oferta');
   resetPayment();
+  void exitOffer?.consider(abandoned);
 });
 paymentRetry.addEventListener('click', openPaymentForm);
 async function openPaymentForm() {
   const generation = ++paymentGeneration;
+  const discount = promotion;
   const isCurrent = () => offer.open && generation === paymentGeneration;
   paymentFinalAmount.hidden = true;
   paymentRetry.hidden = true;
   paymentMessage.textContent = 'Preparando el pago seguro con Stripe…';
   try {
-    if (priceRequest || !currentPrice) await refreshPrices();
+    if (!discount && (priceRequest || !currentPrice)) await refreshPrices();
     if (!isCurrent()) return;
     const { cursoOrigen, authorization } = studentOffer.checkout();
-    const amountShown = currentPrice;
+    const amountShown = discount?.amount ?? currentPrice;
     if (!amountShown) throw new Error('No pudimos consultar el precio. Revisa tu conexión y vuelve a intentar.');
     paymentFinalAmount.textContent = mxn(amountShown) + ' MXN';
     paymentFinalAmount.hidden = false;
     const [stripe, { navegadorId, reservationKey }] = await Promise.all([loadStripe(), giftCheckoutData()]);
     if (!isCurrent()) return;
-    if (checkoutAttempt?.price !== amountShown || checkoutAttempt?.reservationKey !== reservationKey) {
-      checkoutAttempt = { id: crypto.randomUUID(), price: amountShown, reservationKey };
+    const retryingPromotion = discount && checkoutAttempt?.discount === discount;
+    if (!retryingPromotion && (checkoutAttempt?.price !== amountShown || checkoutAttempt?.reservationKey !== reservationKey || checkoutAttempt?.discount !== discount)) {
+      checkoutAttempt = { id: crypto.randomUUID(), price: amountShown, reservationKey, navegadorId, discount };
     }
     const attemptId = checkoutAttempt.id;
     const { pruebaAula, pruebaAulaHash } = await checkoutProof(courseSlug, attemptId);
     if (!isCurrent()) return;
-    const { clientSecret, regaloReservado, checkout: checkoutId } = await json('/checkout', {
+    const { clientSecret, regaloReservado, checkout: checkoutId, importeCentavos, moneda } = await json('/checkout', {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) },
-      body: JSON.stringify({ ...context, intento: attemptId, precio: amountShown, navegadorId, pruebaAulaHash, meta: window.icademPx?.datosCheckout(), ...(cursoOrigen ? { cursoOrigen } : {}) }),
+      body: JSON.stringify({
+        ...context, intento: attemptId, precio: amountShown, navegadorId: checkoutAttempt.navegadorId, pruebaAulaHash, meta: window.icademPx?.datosCheckout(),
+        ...(cursoOrigen ? { cursoOrigen } : {}),
+        ...(discount ? { promocionSalida: discount.original } : {}),
+      }),
     });
     if (!isCurrent()) return;
+    if (discount && (moneda !== 'MXN' || importeCentavos !== discount.cents)) {
+      throw Object.assign(new Error('El importe de la promoción cambió.'), { status: 409 });
+    }
     if (!clientSecret) throw new Error('Stripe no devolvió un formulario de pago.');
     rememberPurchaseProof(courseSlug, checkoutId, pruebaAula);
+    const attempt = { checkout: checkoutId, pruebaAula, promotional: Boolean(discount) };
     const instance = await stripe.initEmbeddedCheckout({ clientSecret });
     if (!isCurrent()) {
       instance.destroy();
@@ -189,6 +210,7 @@ async function openPaymentForm() {
     checkoutContainer.hidden = false;
     setGiftCheckout(regaloReservado);
     checkout.mount(checkoutContainer);
+    mountedAttempt = attempt;
     window.icademPx?.iniciarPago(amountShown);
     paymentMessage.textContent = '';
     pauseTime('oferta');
@@ -198,6 +220,17 @@ async function openPaymentForm() {
     resetPayment();
     paymentRetry.textContent = 'Reintentar';
     const discountLost = studentOffer.handleCheckoutError(error);
+    if (discount && [400, 401, 403, 409, 410, 422].includes(error.status)) {
+      promotion = null;
+      checkoutAttempt = null;
+      void refreshPrices();
+      paymentFinalAmount.hidden = true;
+      paymentMessage.textContent = 'La promoción ya no está disponible. Puedes revisar el precio actual antes de pagar.';
+      paymentRetry.textContent = 'Revisar precio actual';
+      paymentRetry.hidden = false;
+      paymentRetry.focus({ preventScroll: true });
+      return;
+    }
     if (error.curso) {
       checkoutAttempt = null;
       setPrices(error.curso);
