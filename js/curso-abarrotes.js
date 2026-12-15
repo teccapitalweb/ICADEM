@@ -3,7 +3,7 @@ import { trackCourseActivity } from './curso-actividad.js?v=2';
 import { createPriceReveal } from './curso-presentacion-precio.js?v=1';
 import { checkoutProof, purchaseCheckoutId, readPurchaseProof, rememberPurchaseProof } from './curso-acceso-compra.js?v=1';
 import { createStudentOffer } from './curso-descuento-alumno.js?v=1';
-import { createCheckoutExitOffer } from './curso-oferta-salida.js?v=2';
+import { createCheckoutExitOffer } from './curso-oferta-salida.js?v=3';
 
 const courseSlug = 'administra-tu-tienda-de-abarrotes';
 const coursePath = '/api/cursos-individuales/' + courseSlug;
