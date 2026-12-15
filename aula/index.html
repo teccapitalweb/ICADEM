@@ -13,12 +13,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://icadem-webhook-production.up.railway.app" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/aula/aula.css?v=16">
-  <link rel="stylesheet" href="/css/mi-tienda.css?v=2">
-  <link rel="stylesheet" href="/css/simulador-rh.css?v=2">
-  <link rel="stylesheet" href="/css/mesa-contable.css?v=1">
+  <link rel="stylesheet" href="/aula/aula.css?v=17">
+  <link rel="stylesheet" href="/css/mi-tienda.css?v=3">
+  <link rel="stylesheet" href="/css/simulador-rh.css?v=3">
+  <link rel="stylesheet" href="/css/mesa-contable.css?v=2">
   <link rel="stylesheet" href="/aula/tutores.css?v=1">
-  <script type="module" src="/aula/aula.js?v=23"></script>
+  <script type="module" src="/aula/aula.js?v=24"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -168,6 +168,14 @@
                 <li><svg class="icon" aria-hidden="true"><use href="#icon-clases"/></svg><span>Contenido</span><strong data-class-count>0 clases</strong></li>
                 <li><svg class="icon" aria-hidden="true"><use href="#icon-materiales"/></svg><span>Material de apoyo</span><strong data-material-count>0 recursos</strong></li>
               </ul>
+              <section class="tool-entry" id="course-tool-entry" aria-labelledby="course-tool-name" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#icon-herramienta"/></svg>
+                <div>
+                  <h2 id="course-tool-name"></h2>
+                  <p id="course-tool-description"></p>
+                </div>
+                <a class="button button-outline" href="#herramienta">Abrir herramienta</a>
+              </section>
               <section class="overview-lessons" aria-labelledby="overview-title">
                 <div class="section-head"><div><span class="section-kicker">Ruta de aprendizaje</span><h2 id="overview-title">Temario del curso</h2></div><span class="course-state" data-class-count>0 clases</span></div>
                 <div class="program"><ol id="overview-list" aria-label="Clases del curso"></ol></div>

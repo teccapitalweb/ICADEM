@@ -5,7 +5,8 @@ const numero = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
 const calendario = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const mxn = centavos => dinero.format(centavos / 100);
 const fecha = iso => calendario.format(new Date(iso + 'T00:00:00Z'));
-const claveDemo = 'icadem:simulador-rh:demo:v1';
+const claveDemo = 'icadem:simulador-rh:demo:v2';
+const claveBorrador = 'icadem:simulador-rh:borrador:v1';
 const ejemplo = {
   causa: 'renuncia', zona: 'general', ingreso: '2023-03-15', corte: '2026-09-30', salario: 550,
   diasPendientes: 5, vacacionesPendientes: 2, vacacionesAnticipadas: 0, vacacionesContrato: 0,
@@ -28,6 +29,18 @@ function guardar(clave, datos) {
   try { localStorage.setItem(clave, JSON.stringify(datos)); return true; } catch { return false; }
 }
 
+function leerBorrador(vence) {
+  try {
+    const borrador = JSON.parse(sessionStorage.getItem(claveBorrador));
+    if (borrador?.vence === vence) return borrador;
+  } catch { /* El cálculo funciona también con el almacenamiento bloqueado. */ }
+  return null;
+}
+
+function guardarBorrador(datos) {
+  try { sessionStorage.setItem(claveBorrador, JSON.stringify(datos)); } catch { /* Temporal y opcional. */ }
+}
+
 function nodo(etiqueta, contenido, clase) {
   const n = document.createElement(etiqueta);
   if (contenido != null) n.textContent = contenido;
@@ -43,38 +56,40 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
   const clave = cuenta ? 'icadem:simulador-rh:caso:v1:' + cuenta : null;
   const ctrl = new AbortController();
   const raiz = nodo('div', null, 'mt rh-simulador');
+  if (demo) raiz.classList.add('rh-simulador-demo');
   const opciones = Object.entries(causas).map(([clave, titulo]) => `<option value="${clave}">${titulo}</option>`).join('');
   raiz.innerHTML = `
     <header class="mt-cabecera rh-cabecera">
       <div><p class="mt-marca">ICADEM · Auxiliar de Recursos Humanos</p>
       <h2>Finiquito, Liquidación y Aguinaldo</h2>
-      <p>Captura un caso y revisa cómo se integra el cálculo.</p></div>
+      <p>Práctica con datos de México de 2026. Importes estimados en MXN antes de retenciones.</p></div>
       <span class="mt-reloj" hidden></span>
     </header>
     <section class="mt-expirada" hidden>
       <h3 tabindex="-1">Tu prueba terminó</h3>
-      <p>En el aula puedes simular otros casos, guardar tus datos de práctica e imprimir el desglose.</p>
+      <p class="rh-ultimo" data-rh-ultimo hidden>Último total bruto estimado <strong data-rh-final></strong></p>
+      <p>Con el acceso al curso puedes seguir practicando, guardar un caso e imprimir el desglose.</p>
       <div class="mt-acciones">
-        <a class="mt-primario" href="#inscripcion" data-rh-destino="inscripcion">Registrarme al curso</a>
+        <a class="mt-primario" href="#inscripcion" data-rh-destino="inscripcion">Ver acceso al curso</a>
         <button type="button" data-rh-destino="herramienta">Volver al curso</button>
       </div>
     </section>
     <div class="mt-contenido">
-      <div class="mt-resumen rh-totales" aria-label="Resumen del cálculo">
-        <div class="mt-kpi mt-destacado"><span>Total bruto estimado</span><strong data-rh-bruto></strong><small>Importes en MXN</small></div>
-        <div class="mt-kpi"><span>Parte exenta estimada</span><strong data-rh-exento></strong><small>Para ISR</small></div>
-        <div class="mt-kpi"><span>Parte gravada estimada</span><strong data-rh-gravado></strong><small>Antes de retención</small></div>
+      <div class="rh-resumen" aria-label="Resumen del cálculo">
+        <div><span>Total bruto estimado</span><strong data-rh-bruto></strong></div>
+        <button type="button" data-rh-ver-desglose>Ver desglose</button>
       </div>
       <div class="rh-columnas">
-        <form class="mt-panel rh-captura" aria-label="Datos del caso">
+        <form class="mt-panel rh-captura" aria-label="Datos del caso" tabindex="-1">
           <h3>Datos del caso</h3>
-          <div class="mt-campos">
-            <label>Tipo de cálculo<select name="causa">${opciones}</select></label>
-            <label data-baja>Zona de salario mínimo<select name="zona"><option value="general">General</option><option value="frontera">Frontera norte</option></select></label>
-            <label>Fecha de ingreso<input name="ingreso" type="date" min="1960-01-01" max="2026-12-31" required></label>
-            <label>Último día trabajado<input name="corte" type="date" min="2026-01-01" max="2026-12-31" required></label>
+          <p class="rh-guia">Cambia el salario diario y mira cómo se actualiza el total.${demo ? ' Usa datos ficticios durante la prueba.' : ''}</p>
+          <div class="mt-campos rh-esenciales">
             ${campo('salario', 'Salario diario bruto (MXN)', '.01', '100000', '.01')}
             <div data-baja>${campo('diasPendientes', 'Días de salario pendientes', 0, 366)}</div>
+            <label class="rh-tipo">Tipo de cálculo<select name="causa">${opciones}</select></label>
+            <label class="rh-zona" data-baja>Zona de salario mínimo<select name="zona"><option value="general">General</option><option value="frontera">Frontera norte</option></select></label>
+            <label>Fecha de ingreso<input name="ingreso" type="date" min="1960-01-01" max="2026-12-31" required></label>
+            <label>Último día trabajado<input name="corte" type="date" min="2026-01-01" max="2026-12-31" required></label>
           </div>
           <details class="rh-ajustes">
             <summary>Prestaciones y pagos previos</summary>
@@ -93,10 +108,17 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
           </details>
           <label data-indemnizacion class="rh-checkbox"><input type="checkbox" name="veinteDias"><span>Incluir 20 días por año cuando el supuesto legal esté confirmado. Aplica al ejercicio de contrato indeterminado.</span></label>
           <div class="mt-acciones"><button type="button" data-rh-ejemplo>Restaurar ejemplo</button></div>
-          <p class="mt-nota rh-error" role="status" data-rh-error></p>
+          <p class="mt-nota rh-error" role="status" data-rh-error id="rh-campo-error" hidden></p>
         </form>
-        <div class="mt-panel rh-desglose">
-          <h3>Desglose por concepto</h3>
+        <section class="mt-panel rh-desglose" aria-label="Desglose por concepto" tabindex="-1">
+          <div class="rh-desglose-titulo">
+            <h3>Desglose por concepto</h3>
+            <button type="button" data-rh-editar>Editar datos</button>
+          </div>
+          <div class="rh-totales">
+            <div class="mt-kpi"><span>Parte exenta estimada</span><strong data-rh-exento></strong></div>
+            <div class="mt-kpi"><span>Parte gravada estimada</span><strong data-rh-gravado></strong></div>
+          </div>
           <div class="rh-tiempo" data-rh-tiempo>
             <span><small>Ingreso</small><strong data-rh-ingreso></strong></span>
             <span><small>Corte</small><strong data-rh-corte></strong></span>
@@ -104,7 +126,8 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
           <p class="mt-nota" data-rh-antiguedad></p>
           <ul class="mt-lista rh-conceptos" data-rh-conceptos></ul>
           <p class="mt-nota" data-rh-bases></p>
-        </div>
+          ${demo ? '<a class="mt-primario rh-ver-acceso" href="#inscripcion" data-rh-destino="inscripcion">Ver acceso al curso</a>' : ''}
+        </section>
       </div>
       <div class="mt-panel rh-fuentes">
         <p class="mt-nota">${alcance} Verifica los datos y supuestos antes de usar el cálculo en nómina.</p>
@@ -113,11 +136,11 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
           <ul></ul>
         </details>
       </div>
-      <footer class="mt-acciones mt-pie">
+      ${demo ? '' : `<footer class="mt-acciones mt-pie">
         <button type="button" class="mt-primario" data-rh-guardar>Guardar caso</button>
         <button type="button" data-rh-imprimir>Imprimir o guardar PDF</button>
         <span role="status" data-rh-mensaje></span>
-      </footer>
+      </footer>`}
     </div>`;
   contenedor.replaceChildren(raiz);
   const $ = selector => raiz.querySelector(selector);
@@ -126,6 +149,13 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
   const form = $('.rh-captura');
   const botonGuardar = $('[data-rh-guardar]');
   const imprimir = $('[data-rh-imprimir]');
+  const resumenAccion = $('[data-rh-ver-desglose]');
+  const alerta = $('[data-rh-error]');
+  const anterior = demo ? leer(claveDemo) : null;
+  const vence = Number.isFinite(anterior) && anterior > 0 ? anterior : Date.now() + 180000;
+  const borrador = demo && leerBorrador(vence);
+  let ultimo = Number.isSafeInteger(borrador?.total) ? borrador.total : null;
+  let campoError;
   let datos;
   let resultado;
   for (const [titulo, url] of fuentes) {
@@ -138,15 +168,30 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
     $('.rh-fuentes ul').append(item);
   }
 
-  function cargar(valores) {
+  function cargar(valores, desdeBorrador = false) {
     for (const [nombre, base] of Object.entries(ejemplo)) {
       const input = form.elements.namedItem(nombre);
       const valor = valores?.[nombre] ?? base;
       if (typeof base === 'boolean') input.checked = valor === true;
-      else input.value = typeof base === typeof valor ? valor : base;
-      if (input.value === '' || !input.validity.valid) input.value = base;
+      else if (desdeBorrador && typeof valor === 'string') input.value = valor;
+      else {
+        input.value = typeof base === typeof valor ? valor : base;
+        if (input.value === '' || !input.validity.valid) input.value = base;
+      }
     }
     actualizar();
+  }
+
+  function mensajeCampo(input) {
+    const etiqueta = input.labels[0]?.firstChild?.textContent?.trim() || 'el dato señalado';
+    if (input.validity.valueMissing) return 'Completa «' + etiqueta + '».';
+    if (input.name === 'corte' && (input.validity.rangeUnderflow || input.validity.rangeOverflow)) {
+      return 'El último día trabajado debe estar dentro de 2026.';
+    }
+    if (input.validity.rangeUnderflow || input.validity.rangeOverflow) {
+      return 'Revisa «' + etiqueta + '». El valor debe estar entre ' + input.min + ' y ' + input.max + '.';
+    }
+    return 'Revisa el valor de «' + etiqueta + '».';
   }
 
   function actualizar() {
@@ -162,14 +207,37 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
       const valor = typeof base === 'boolean' ? input.checked : typeof base === 'number' ? input.valueAsNumber : input.value;
       return [nombre, input.disabled ? base : valor];
     }));
-    const valido = [...form.elements].every(input => !input.willValidate || input.validity.valid);
-    resultado = valido ? calcularBaja(datos) : null;
-    botonGuardar.disabled = imprimir.disabled = !resultado || demo || !clave;
+    if (campoError) {
+      campoError.removeAttribute('aria-invalid');
+      campoError.removeAttribute('aria-describedby');
+    }
+    campoError = [...form.elements].find(input => input.willValidate && !input.validity.valid);
+    resultado = campoError ? null : calcularBaja(datos);
+    if (botonGuardar) botonGuardar.disabled = imprimir.disabled = !resultado || !clave;
     let error = '';
-    if (!valido) error = 'Completa los campos dentro de sus límites. La fecha de corte debe estar en 2026.';
-    else if (!salarioIntegradoValido(datos)) error = 'El salario integrado debe ser igual o mayor al salario diario bruto. Usa 0 para estimarlo.';
-    else if (!resultado) error = 'La fecha de ingreso debe ser igual o anterior al último día trabajado.';
-    texto('[data-rh-error]', error);
+    if (campoError) error = mensajeCampo(campoError);
+    else if (!salarioIntegradoValido(datos)) {
+      campoError = form.elements.integrado;
+      error = 'El salario integrado debe ser igual o mayor al salario diario bruto. Usa 0 para estimarlo.';
+    } else if (!resultado) {
+      campoError = form.elements.corte;
+      error = 'El último día trabajado debe ser igual o posterior a la fecha de ingreso.';
+    }
+    if (campoError) {
+      campoError.setAttribute('aria-invalid', 'true');
+      campoError.setAttribute('aria-describedby', alerta.id);
+    }
+    alerta.textContent = error;
+    alerta.hidden = !error;
+    resumenAccion.textContent = error ? 'Corregir dato' : 'Ver desglose';
+    if (demo && Date.now() < vence) {
+      if (resultado) ultimo = resultado.totales.bruto;
+      const valores = Object.fromEntries(Object.keys(ejemplo).map(nombre => {
+        const input = form.elements.namedItem(nombre);
+        return [nombre, input.type === 'checkbox' ? input.checked : input.value];
+      }));
+      guardarBorrador({ vence, valores, total: ultimo });
+    }
     for (const tipo of ['bruto', 'exento', 'gravado']) texto('[data-rh-' + tipo + ']', resultado ? mxn(resultado.totales[tipo]) : '—');
     $('[data-rh-tiempo]').hidden = !resultado;
     const lista = $('[data-rh-conceptos]');
@@ -196,21 +264,35 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
     }
   }
 
+  function enfocar(destino) {
+    destino.focus({ preventScroll: true });
+    destino.scrollIntoView({ block: 'start' });
+  }
+
+  escuchar(resumenAccion, 'click', () => {
+    if (campoError) {
+      const opciones = campoError.closest('details');
+      if (opciones) opciones.open = true;
+    }
+    enfocar(campoError || $('.rh-desglose'));
+  });
+  escuchar($('[data-rh-editar]'), 'click', () => enfocar(form));
   escuchar(form, 'submit', event => event.preventDefault());
   escuchar(form, 'input', event => {
     if (event.target.name === 'causa' && event.target.value !== 'injustificado') form.elements.veinteDias.checked = false;
-    texto('[data-rh-mensaje]', demo ? 'Guardar e imprimir están disponibles en el aula.' : '');
+    if (!demo) texto('[data-rh-mensaje]', '');
     actualizar();
   });
   escuchar($('[data-rh-ejemplo]'), 'click', () => {
     cargar(ejemplo);
     if (!demo) texto('[data-rh-mensaje]', 'Ejemplo restaurado.');
   });
-  escuchar(botonGuardar, 'click', () => {
+  if (botonGuardar) escuchar(botonGuardar, 'click', () => {
     texto('[data-rh-mensaje]', guardar(clave, datos) ? 'Caso guardado en este navegador.' : 'No se pudo guardar en este navegador.');
   });
-  escuchar(imprimir, 'click', () => {
-    const reporte = nodo('article', null, 'mt-impresion');
+  if (imprimir) escuchar(imprimir, 'click', () => {
+    document.querySelector('.rh-impresion')?.remove();
+    const reporte = nodo('article', null, 'mt-impresion rh-impresion');
     reporte.append(nodo('h1', 'Hoja de práctica · Finiquito, Liquidación y Aguinaldo'),
       nodo('p', causas[datos.causa] + ' · ' + fecha(datos.ingreso) + ' a ' + fecha(datos.corte)),
       nodo('p', 'Salario diario bruto: ' + dinero.format(datos.salario) + ' MXN'),
@@ -228,12 +310,9 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
     window.addEventListener('afterprint', () => reporte.remove(), { once: true });
     window.print();
   });
-  cargar(clave ? leer(clave) : ejemplo);
+  cargar(borrador?.valores ?? (clave ? leer(clave) : ejemplo), Boolean(borrador));
   let intervalo;
   if (demo) {
-    texto('[data-rh-mensaje]', 'Guardar e imprimir están disponibles en el aula.');
-    const anterior = leer(claveDemo);
-    const vence = Number.isFinite(anterior) && anterior > 0 ? anterior : Date.now() + 180000;
     guardar(claveDemo, vence);
     raiz.dataset.demoVence = String(vence);
     const reloj = $('.mt-reloj');
@@ -248,6 +327,10 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
       reloj.hidden = true;
       raiz.setAttribute('data-demo-expirada', '');
       $('.mt-contenido').hidden = true;
+      if (ultimo !== null) {
+        texto('[data-rh-final]', mxn(ultimo));
+        $('[data-rh-ultimo]').hidden = false;
+      }
       $('.mt-expirada').hidden = false;
       $('.mt-expirada h3').focus();
     };

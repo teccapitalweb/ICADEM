@@ -3,8 +3,8 @@ import { seguirDemo } from './demo-actividad.js';
 const dialogo = document.querySelector('#mesa-contable-demo');
 const abrir = document.querySelector('[data-mc-probar]');
 const contenedor = dialogo.querySelector('[data-mc-demo-contenedor]');
-const acciones = 'button:is([data-mc-cargar-ejemplo],[data-mc-operacion],[data-mc-tab],' +
-  '[data-mc-agregar-linea],[data-mc-registrar])';
+const acciones = 'button:is([data-mc-ejemplo-venta],[data-mc-cargar-ejemplo],[data-mc-operacion],[data-mc-tab],' +
+  '[data-mc-ir-reporte],[data-mc-agregar-linea],[data-mc-registrar])';
 let desmontar;
 let cerrarMedicion;
 let peticion = 0;
@@ -14,7 +14,7 @@ async function cargar() {
   const intento = ++peticion;
   contenedor.textContent = 'Preparando la Mesa Contable…';
   try {
-    const { montarMesaContable } = await import('./mesa-contable.js?v=2');
+    const { montarMesaContable } = await import('./mesa-contable.js?v=3');
     if (!dialogo.open || intento !== peticion) return;
     desmontar = montarMesaContable(contenedor, { demo: true });
     cerrarMedicion = seguirDemo(contenedor, 'contable', acciones);

@@ -11,7 +11,9 @@ const courses = {
     instructor: 'L.C. Fayne Cristel Gómez Barrios',
     cover: '/assets/curso-abarrotes/portada-abarrotes.jpg',
     description: 'Controla tu inventario, conoce tus ganancias y mejora las ventas de tu tienda con ejercicios prácticos.',
-    tool: () => import('/js/mi-tienda.js?v=4').then(module => module.montarMiTienda),
+    toolName: 'Mi Tienda',
+    toolDescription: 'Compara precios y márgenes, y lleva el control de lo que te deben.',
+    tool: () => import('/js/mi-tienda.js?v=6').then(module => module.montarMiTienda),
     tutor: true,
     times: [3387, 4435, 3539, 3526, 3231],
     artPrefix: '/assets/aula-covers/abarrotes-',
@@ -31,7 +33,9 @@ const courses = {
     instructor: 'Mtra. Marilyn de los Ángeles Cabrera Rodríguez',
     cover: '/assets/curso-auxiliar-rh/portada-video.webp',
     description: 'Practica el cálculo de finiquitos, aguinaldos y nómina, y conoce las funciones de un auxiliar de Recursos Humanos.',
-    tool: () => import('/js/simulador-rh.js?v=3').then(module => module.montarSimuladorRH),
+    toolName: 'Simulador de finiquito, liquidación y aguinaldo',
+    toolDescription: 'Cambia los datos de un caso y revisa el cálculo por concepto.',
+    tool: () => import('/js/simulador-rh.js?v=5').then(module => module.montarSimuladorRH),
     tutor: true,
     times: [3933, 3812, 4226, 3418, 4102],
     artPrefix: '/assets/aula-covers/rh-',
@@ -52,7 +56,9 @@ const courses = {
     instructor: 'C.P. Daniela Patricia Correa Vázquez',
     cover: '/assets/curso-practico-de-auxiliar-contable/portada-video.webp',
     description: 'Aplica los fundamentos contables a registros, estados financieros, nómina y herramientas digitales.',
-    tool: () => import('/js/mesa-contable.js?v=1').then(module => module.montarMesaContable),
+    toolName: 'Mesa Contable',
+    toolDescription: 'Registra movimientos y consulta su efecto en el diario, la balanza y los resultados.',
+    tool: () => import('/js/mesa-contable.js?v=3').then(module => module.montarMesaContable),
     tutor: true,
     times: [2570, 3768, 4654, 3568, 2739],
     materialArt: ['fundamentos-auxiliar-contable', '', 'catalogo-cuentas-sat', 'cuotas-imss-2026', 'manual-auxiliar-contable', 'plantilla-polizas'],
@@ -616,7 +622,11 @@ async function showCourseTool() {
   toolLoading = true;
   const container = byId('course-tool');
   const revision = attempt;
-  container.textContent = 'Preparando la herramienta…';
+  const status = document.createElement('p');
+  status.className = 'tool-load';
+  status.setAttribute('role', 'status');
+  status.textContent = 'Preparando la herramienta…';
+  container.replaceChildren(status);
   try {
     const mount = await course.tool();
     if (revision !== attempt || classroom.hidden) return;
@@ -624,13 +634,13 @@ async function showCourseTool() {
     unmountTool = mount(container, { cuenta });
   } catch {
     if (revision !== attempt) return;
-    container.textContent = 'No pudimos cargar la herramienta. ';
+    status.textContent = 'No pudimos cargar la herramienta.';
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'button button-outline';
     retry.textContent = 'Reintentar';
     retry.addEventListener('click', showCourseTool);
-    container.append(retry);
+    container.replaceChildren(status, retry);
   } finally {
     if (revision === attempt) toolLoading = false;
   }
@@ -1147,6 +1157,9 @@ async function confirmPurchase(proof) {
 
 function connectCourse() {
   if (course?.tool) {
+    byId('course-tool-name').textContent = course.toolName;
+    byId('course-tool-description').textContent = course.toolDescription;
+    byId('course-tool-entry').hidden = false;
     for (const label of document.querySelectorAll('[data-course-nav-label]')) label.textContent = 'Curso';
     for (const link of document.querySelectorAll('[data-standalone-materials]')) link.hidden = true;
     for (const link of document.querySelectorAll('[data-view="herramienta"]')) link.hidden = false;
