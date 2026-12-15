@@ -1,5 +1,6 @@
 import { catalogo } from './mi-tienda-catalogo.js';
 import { seguirDemo } from './demo-actividad.js';
+import { conGuardadoLocal } from './guardado-local.js?v=1';
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 const entero = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
@@ -20,7 +21,13 @@ function catalogoInicial() {
 }
 
 function leer(clave) {
-  try { return JSON.parse(localStorage.getItem(clave)); } catch { return null; }
+  let revision;
+  try {
+    revision = clave ? localStorage.getItem(clave) : null;
+    return { revision, datos: JSON.parse(revision) };
+  } catch {
+    return { revision, datos: null, ilegible: typeof revision === 'string' };
+  }
 }
 
 function escribir(clave, valor) {
@@ -43,8 +50,12 @@ function calculo({ costo, precio, ventas }, meta) {
 }
 
 export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
-  const clave = cuenta ? 'icadem:mi-tienda:lote:v1:' + cuenta : null;
-  const guardado = clave ? leer(clave) : null;
+  const clave = !demo && cuenta ? 'icadem:mi-tienda:lote:v1:' + cuenta : null;
+  const inicial = leer(clave);
+  const guardado = inicial.datos;
+  const tiendaIlegible = inicial.ilegible || (typeof inicial.revision === 'string' &&
+    (!guardado || typeof guardado !== 'object' || Array.isArray(guardado)));
+  let revision = inicial.revision;
   const productos = catalogoInicial();
   if (Array.isArray(guardado?.productos)) {
     for (const [i, producto] of productos.entries()) {
@@ -383,10 +394,33 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
     cerrarAbono();
     activo?.focus();
   });
-  escuchar(guardar, 'click', () => {
-    const confirmacion = editorValido ? 'Tienda guardada en este navegador.' :
-      'Guardamos los datos válidos. Revisa el campo marcado en Productos.';
-    texto('[data-mensaje]', escribir(clave, { productos, meta, fiados }) ? confirmacion : 'El navegador no permitió guardar la tienda.');
+  escuchar(guardar, 'click', async () => {
+    if (!clave) return;
+    if (tiendaIlegible) {
+      texto('[data-mensaje]', 'El guardado anterior no se pudo leer. Conservamos la copia original.');
+      return;
+    }
+    const siguiente = JSON.stringify({ productos, meta, fiados });
+    const validoAlGuardar = editorValido;
+    let mensaje;
+    try {
+      mensaje = await conGuardadoLocal(clave, () => {
+        if (controlador.signal.aborted) return;
+        if (localStorage.getItem(clave) !== revision) {
+          return 'Otra pestaña guardó cambios más recientes. Tus cambios siguen aquí. Abre el aula en otra pestaña para ver la tienda guardada.';
+        }
+        localStorage.setItem(clave, siguiente);
+        revision = siguiente;
+        if (siguiente !== JSON.stringify({ productos, meta, fiados })) {
+          return 'Tienda guardada. Los cambios más recientes siguen pendientes.';
+        }
+        return validoAlGuardar ? 'Tienda guardada en este navegador.' :
+          'Guardamos los datos válidos. Revisa el campo marcado en Productos.';
+      });
+    } catch {
+      mensaje = 'El navegador no permitió guardar la tienda.';
+    }
+    if (!controlador.signal.aborted && mensaje) texto('[data-mensaje]', mensaje);
   });
   escuchar(imprimir, 'click', () => {
     const valores = mostrarResumen();
@@ -412,7 +446,7 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
 
   let intervalo;
   if (demo) {
-    const anterior = leer(demos);
+    const anterior = leer(demos).datos;
     const vence = Number.isFinite(anterior) && anterior > 0 ? anterior : Date.now() + duracion;
     escribir(demos, vence);
     raiz.dataset.demoVence = String(vence);

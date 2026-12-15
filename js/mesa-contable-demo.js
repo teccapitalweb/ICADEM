@@ -14,7 +14,7 @@ async function cargar() {
   const intento = ++peticion;
   contenedor.textContent = 'Preparando la Mesa Contable…';
   try {
-    const { montarMesaContable } = await import('./mesa-contable.js?v=3');
+    const { montarMesaContable } = await import('./mesa-contable.js?v=4');
     if (!dialogo.open || intento !== peticion) return;
     desmontar = montarMesaContable(contenedor, { demo: true });
     cerrarMedicion = seguirDemo(contenedor, 'contable', acciones);

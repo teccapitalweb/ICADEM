@@ -1,4 +1,5 @@
 import { calcularBaja, causas, salarioIntegradoValido } from './simulador-rh-calculo.js?v=2';
+import { conGuardadoLocal } from './guardado-local.js?v=1';
 
 const dinero = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 const numero = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
@@ -21,8 +22,12 @@ const fuentes = [
   ['CONASAMI · Salarios mínimos 2026', 'https://www.gob.mx/cms/uploads/attachment/file/1041076/Tabla_de_Salarios_M_nimos_2026.pdf'],
 ];
 
-function leer(clave) {
-  try { return JSON.parse(localStorage.getItem(clave)); } catch { return null; }
+function leerRegistro(clave) {
+  try { return localStorage.getItem(clave); } catch { return undefined; }
+}
+
+function decodificar(registro) {
+  try { return JSON.parse(registro); } catch { return null; }
 }
 
 function guardar(clave, datos) {
@@ -53,7 +58,7 @@ function campo(nombre, titulo, min, max, paso = '1') {
 }
 
 export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
-  const clave = cuenta ? 'icadem:simulador-rh:caso:v1:' + cuenta : null;
+  const clave = !demo && cuenta ? 'icadem:simulador-rh:caso:v1:' + cuenta : null;
   const ctrl = new AbortController();
   const raiz = nodo('div', null, 'mt rh-simulador');
   if (demo) raiz.classList.add('rh-simulador-demo');
@@ -151,7 +156,11 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
   const imprimir = $('[data-rh-imprimir]');
   const resumenAccion = $('[data-rh-ver-desglose]');
   const alerta = $('[data-rh-error]');
-  const anterior = demo ? leer(claveDemo) : null;
+  const anterior = demo ? decodificar(leerRegistro(claveDemo)) : null;
+  let guardadoEnNavegador = clave ? leerRegistro(clave) : null;
+  const casoAnterior = decodificar(guardadoEnNavegador);
+  const casoIlegible = typeof guardadoEnNavegador === 'string' &&
+    (!casoAnterior || typeof casoAnterior !== 'object' || Array.isArray(casoAnterior));
   const vence = Number.isFinite(anterior) && anterior > 0 ? anterior : Date.now() + 180000;
   const borrador = demo && leerBorrador(vence);
   let ultimo = Number.isSafeInteger(borrador?.total) ? borrador.total : null;
@@ -287,8 +296,28 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
     cargar(ejemplo);
     if (!demo) texto('[data-rh-mensaje]', 'Ejemplo restaurado.');
   });
-  if (botonGuardar) escuchar(botonGuardar, 'click', () => {
-    texto('[data-rh-mensaje]', guardar(clave, datos) ? 'Caso guardado en este navegador.' : 'No se pudo guardar en este navegador.');
+  if (botonGuardar) escuchar(botonGuardar, 'click', async () => {
+    if (casoIlegible) {
+      texto('[data-rh-mensaje]', 'El caso anterior no se pudo leer. Conservamos la copia original.');
+      return;
+    }
+    const nuevo = JSON.stringify(datos);
+    let mensaje;
+    try {
+      mensaje = await conGuardadoLocal(clave, () => {
+        if (ctrl.signal.aborted) return;
+        if (localStorage.getItem(clave) !== guardadoEnNavegador) {
+          return 'Otra pestaña guardó un caso más reciente. Tus cambios siguen aquí. Abre el aula en otra pestaña para ver el caso guardado.';
+        }
+        localStorage.setItem(clave, nuevo);
+        guardadoEnNavegador = nuevo;
+        return nuevo === JSON.stringify(datos) ? 'Caso guardado en este navegador.' :
+          'Caso guardado. Los cambios más recientes siguen pendientes.';
+      });
+    } catch {
+      mensaje = 'No se pudo guardar en este navegador.';
+    }
+    if (!ctrl.signal.aborted && mensaje) texto('[data-rh-mensaje]', mensaje);
   });
   if (imprimir) escuchar(imprimir, 'click', () => {
     document.querySelector('.rh-impresion')?.remove();
@@ -310,7 +339,7 @@ export function montarSimuladorRH(contenedor, { demo = false, cuenta } = {}) {
     window.addEventListener('afterprint', () => reporte.remove(), { once: true });
     window.print();
   });
-  cargar(borrador?.valores ?? (clave ? leer(clave) : ejemplo), Boolean(borrador));
+  cargar(borrador?.valores ?? (clave ? casoAnterior : ejemplo), Boolean(borrador));
   let intervalo;
   if (demo) {
     guardar(claveDemo, vence);
