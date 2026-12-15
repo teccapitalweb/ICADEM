@@ -1,4 +1,6 @@
 import { catalogo, ejercicios, limites, validarAsiento, analizarAsientos } from './mesa-contable-calculo.js?v=1';
+import { conciliarPracticasContables, firmaCasoContable, leerPracticasContables } from './mesa-contable-guardado.js?v=1';
+import { conGuardadoLocal } from './guardado-local.js?v=1';
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 const formatoFecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -157,8 +159,14 @@ function limiteFecha(periodo) {
 
 export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
   const clave = !demo && cuenta ? 'icadem:mesa-contable:casos:v1:' + cuenta : null;
-  const previo = clave ? leer(clave) : null;
+  let previo;
+  try { if (clave) previo = leerPracticasContables(localStorage, clave); } catch {}
   const expedientes = new Map(ejercicios.map(e => [e.id, normalizarRegistro(e, previo?.casos?.[e.id])]));
+  const referencias = new Map();
+  const recordarCaso = (id, guardado, local) => referencias.set(id, {
+    guardada: firmaCasoContable(guardado), local: firmaCasoContable(local),
+  });
+  for (const [id, local] of expedientes) recordarCaso(id, previo?.casos?.[id], local);
   const raiz = nodo('div', null, 'mt mc-ledger');
   raiz.innerHTML = `
     <header class="mt-cabecera">
@@ -496,11 +504,55 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
     if (b) editarAsiento(b.dataset.mcEditar);
   });
   escucha($('[data-mc-editar-muestra]'), 'click', () => editarAsiento(idMuestra));
-  escucha(guardar, 'click', () => {
-    const exito = escribir(clave, { activo: caso.id, casos: Object.fromEntries(expedientes) });
-    estadoMsg(exito ? 'Prácticas guardadas en este navegador.' : 'No se pudieron guardar las prácticas en este navegador.');
+  function guardarExpedientes() {
+    if (control.signal.aborted) return;
+    const actual = leerPracticasContables(localStorage, clave);
+    const { datos, cambiados, recibidos, conflicto, incompleto } =
+      conciliarPracticasContables(actual, caso.id, expedientes, referencias);
+    if (conflicto) {
+      const nombre = ejercicios.find(e => e.id === conflicto).nombre;
+      estadoMsg('Otra pestaña guardó cambios en «' + nombre + '». Tus cambios siguen abiertos aquí.');
+      return;
+    }
+    if (incompleto) {
+      const nombre = ejercicios.find(e => e.id === incompleto).nombre;
+      estadoMsg('No se pudieron abrir todos los asientos de «' + nombre + '». Se conservaron sus datos.');
+      return;
+    }
+    localStorage.setItem(clave, JSON.stringify(datos));
+    for (const id of cambiados) recordarCaso(id, datos.casos[id], expedientes.get(id));
+    let pendiente = false;
+    for (const id of recibidos) {
+      if (id === caso.id && (editando || JSON.stringify(borrador) !== borradorInicial)) {
+        pendiente = true;
+        continue;
+      }
+      const expediente = normalizarRegistro(ejercicios.find(e => e.id === id), datos.casos[id]);
+      expedientes.set(id, expediente);
+      recordarCaso(id, datos.casos[id], expediente);
+      if (id === caso.id) {
+        registro = expediente;
+        actualizarRegistro();
+      }
+    }
+    estadoMsg('Prácticas guardadas en este navegador.' +
+      (pendiente ? ' Después de terminar el asiento abierto, recarga para ver los cambios de la otra pestaña.' : ''));
+  }
+  escucha(guardar, 'click', async () => {
+    if (!clave || guardar.disabled) return;
+    guardar.disabled = true;
+    try {
+      await conGuardadoLocal(clave, guardarExpedientes);
+    } catch {
+      if (!control.signal.aborted) {
+        estadoMsg('No se pudo guardar. Los datos que ya estaban en el navegador se conservaron.');
+      }
+    } finally {
+      guardar.disabled = false;
+    }
   });
   escucha(imprimir, 'click', () => {
+    document.querySelector('.mc-print')?.remove();
     const hoja = nodo('article', null, 'mt-impresion mc-print');
     hoja.append(nodo('h1', 'Mesa Contable Interactiva'), nodo('p', caso.nombre + ' · ' + periodo()),
       nodo('p', 'Material de práctica de ICADEM · Importes en MXN'));
@@ -512,6 +564,7 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
     window.print();
   });
   abrirCaso();
+  if (clave && !previo) estadoMsg('No se pudieron abrir las prácticas guardadas en este navegador.');
 
   let relojId;
   if (demo) {
