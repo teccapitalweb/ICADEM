@@ -1,7 +1,7 @@
-const eligibleCourses = new Set([
-  'administra-tu-tienda-de-abarrotes',
-  'practico-de-auxiliar-contable',
-  'auxiliar-de-recursos-humanos',
+const eligibleCourses = new Map([
+  ['administra-tu-tienda-de-abarrotes', 'Administra tu tienda de abarrotes'],
+  ['practico-de-auxiliar-contable', 'Práctico de Auxiliar Contable'],
+  ['auxiliar-de-recursos-humanos', 'Auxiliar de Recursos Humanos'],
 ]);
 const currency = new Intl.NumberFormat('es-MX', {
   style: 'currency',
@@ -23,25 +23,38 @@ export function createCheckoutExitOffer({ course, payment, request, accept }) {
 
   const dialog = document.createElement('dialog');
   dialog.className = 'checkout-exit-offer';
-  dialog.setAttribute('aria-labelledby', 'checkout-exit-title');
-  dialog.setAttribute('aria-describedby', 'checkout-exit-deadline');
+  dialog.dataset.course = course;
+  dialog.setAttribute('aria-labelledby', 'checkout-exit-title checkout-exit-course');
+  dialog.setAttribute('aria-describedby', 'checkout-exit-prices checkout-exit-deadline');
   dialog.innerHTML = `
-    <form class="checkout-exit-offer__close" method="dialog">
-      <button type="submit" aria-label="Cerrar promoción"><span aria-hidden="true">×</span></button>
-    </form>
-    <div class="checkout-exit-offer__copy">
-      <p class="checkout-exit-offer__saving" data-exit-saving></p>
-      <h2 id="checkout-exit-title">¡Solo por hoy!</h2>
-      <div class="checkout-exit-offer__prices" aria-label="Precio de inscripción">
-        <div><span>De</span><del data-exit-before></del></div>
-        <div><span>A solo</span><strong data-exit-amount></strong><span>MXN</span></div>
+    <div class="checkout-exit-offer__layout">
+      <div class="checkout-exit-offer__cover">
+        <div class="checkout-exit-offer__course">
+          <span>ICADEM</span>
+          <p id="checkout-exit-course"></p>
+        </div>
       </div>
-      <p id="checkout-exit-deadline" aria-live="polite"></p>
-    </div>
-    <div class="checkout-exit-offer__actions">
-      <button class="checkout-exit-offer__accept" type="button" data-exit-accept autofocus>Aprovechar promoción</button>
-      <form method="dialog"><button class="checkout-exit-offer__dismiss" type="submit">Ahora no</button></form>
+      <div class="checkout-exit-offer__content">
+        <form class="checkout-exit-offer__close" method="dialog">
+          <button type="submit" aria-label="Cerrar promoción"><span aria-hidden="true">×</span></button>
+        </form>
+        <p class="checkout-exit-offer__saving" data-exit-saving></p>
+        <h2 id="checkout-exit-title" tabindex="-1" autofocus>¡Solo por hoy!</h2>
+        <div id="checkout-exit-prices" class="checkout-exit-offer__prices">
+          <p class="checkout-exit-offer__listed">De <del data-exit-before></del></p>
+          <p class="checkout-exit-offer__reduced">
+            <span>A solo</span>
+            <span class="checkout-exit-offer__amount"><strong data-exit-amount></strong><span>MXN</span></span>
+          </p>
+        </div>
+        <p id="checkout-exit-deadline" class="checkout-exit-offer__deadline" aria-live="polite"></p>
+        <button class="checkout-exit-offer__accept" type="button" data-exit-accept>Aprovechar promoción <span aria-hidden="true">→</span></button>
+        <form class="checkout-exit-offer__dismiss-row" method="dialog">
+          <button class="checkout-exit-offer__dismiss" type="submit">Ahora no</button>
+        </form>
+      </div>
     </div>`;
+  dialog.querySelector('#checkout-exit-course').textContent = eligibleCourses.get(course);
   document.body.append(dialog);
 
   const shown = new Set();
