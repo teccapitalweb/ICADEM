@@ -3,7 +3,7 @@ import { seguirDemo } from './demo-actividad.js';
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 const entero = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
-const demos = 'icadem:mi-tienda:demo-fin:v1';
+const demos = 'icadem:mi-tienda:demo-fin:v2';
 const duracion = 180_000;
 const pagina = 8;
 const dias = 86_400_000;
@@ -12,6 +12,7 @@ const fechaLocal = (fecha = new Date()) =>
 const normal = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const centavos = n => Math.round(n * 100);
 const format = n => moneda.format(n / 100);
+const formatCambio = n => (n > 0 ? '+' : '') + format(n);
 
 function catalogoInicial() {
   return Object.entries(catalogo).flatMap(([grupo, filas]) => filas.map(([nombre, costo, precio, ventas]) =>
@@ -63,45 +64,59 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
   let indice = 0;
   let inicio = 0;
   let seleccionFiado = -1;
+  let viendoFiado = false;
+  let editorValido = true;
   const base = productos.map(p => p.precio);
   const controlador = new AbortController();
   const raiz = nodo('div', null, 'mt');
   raiz.innerHTML = `
     <header class="mt-cabecera">
       <div><p class="mt-marca">ICADEM · Abarrotes</p><h2>Mi Tienda en Números</h2>
-      <p>Descubre cuánto ganas con lo que vendes.</p></div>
+      <p>Prueba un precio y compara cuánto ganarías al mes.</p></div>
       <span class="mt-reloj" hidden></span>
     </header>
     <div class="mt-expirada" hidden>
       <h3 tabindex="-1">Tu prueba terminó</h3>
+      <p class="mt-expirada-resultado" data-expirada-resultado hidden></p>
       <p>En el aula puedes revisar tus precios, guardar tu catálogo y llevar tu control de fiado.</p>
       <div class="mt-acciones">
-        <a class="mt-primario" href="#inscribete" data-destino="inscribete">Registrarme al curso</a>
+        <a class="mt-primario" href="#inscribete" data-destino="inscribete">Ver precio e inscripción</a>
         <button type="button" data-destino="herramienta">Volver al curso</button>
       </div>
     </div>
     <div class="mt-contenido">
-      <div class="mt-resumen" aria-label="Proyección mensual">
-        <div class="mt-kpi mt-destacado"><span>Ganancia bruta mensual</span><strong data-ganancia></strong><small data-cambio></small></div>
-        <div class="mt-kpi"><span>Ventas del mes</span><strong data-ventas></strong><small>Con las unidades estimadas</small></div>
-        <div class="mt-kpi"><span>Margen de la tienda</span><strong data-margen></strong><small>Antes de gastos fijos</small></div>
-      </div>
       <div class="mt-pestanas" role="group" aria-label="Secciones de la herramienta">
-        <button type="button" data-seccion="precios" aria-pressed="true">Productos y precios</button>
-        <button type="button" data-seccion="fiado" aria-pressed="false">Control de fiado</button>
+        <button type="button" data-seccion="precios" aria-pressed="true" aria-controls="mt-productos">Productos y precios</button>
+        <button type="button" data-seccion="fiado" aria-pressed="false" aria-controls="mt-fiado">Control de fiado</button>
       </div>
-      <section class="mt-precios" aria-label="Productos y precios">
+      <section class="mt-precios" id="mt-productos" aria-label="Productos y precios">
         <div class="mt-editor mt-panel">
-          <div class="mt-editor-titulo"><div><p class="mt-marca">Simulador de precios</p><h3 data-producto></h3></div><span class="mt-estado" data-estado></span></div>
-          <p class="mt-nota">Edita un precio y mira arriba cuánto cambia tu ganancia mensual.</p>
-          <div class="mt-campos">
-            <label>Costo unitario <span>$ MXN</span><input id="mt-costo" type="number" inputmode="decimal" min="0" max="100000" step=".01" required></label>
-            <label>Precio de venta <span>$ MXN</span><input id="mt-precio" type="number" inputmode="decimal" min=".01" max="100000" step=".01" required></label>
-            <label>Unidades al mes<input id="mt-unidades" type="number" inputmode="numeric" min="0" max="100000" step="1" required></label>
-            <label>Margen objetivo <span>%</span><input id="mt-meta" type="number" inputmode="numeric" min="1" max="90" step="1" required></label>
+          <div class="mt-editor-titulo"><div><p class="mt-marca">Simulador de precios</p><h3 data-producto tabindex="-1"></h3></div><span class="mt-estado" data-estado></span></div>
+          <div class="mt-comparar">
+            <p class="mt-nota">Prueba subir $1 o escribe el precio que quieras comparar.</p>
+            <button class="mt-primario" type="button" data-probar-precio>Subir $1 al precio</button>
+            <div class="mt-comparacion">
+              <h4>Ganancia bruta mensual del producto</h4>
+              <span>Con el precio inicial <strong data-antes></strong></span>
+              <span>Con el precio actual <strong data-despues></strong></span>
+              <p data-diferencia role="status"></p>
+            </div>
           </div>
+          <div class="mt-campos">
+            <label>Costo unitario <span>$ MXN</span><input id="mt-costo" type="number" inputmode="decimal" min="0" max="100000" step=".01" aria-describedby="mt-validacion" required></label>
+            <label>Precio de venta <span>$ MXN</span><input id="mt-precio" type="number" inputmode="decimal" min=".01" max="100000" step=".01" aria-describedby="mt-validacion" required></label>
+            <label>Unidades al mes<input id="mt-unidades" type="number" inputmode="numeric" min="0" max="100000" step="1" aria-describedby="mt-validacion" required></label>
+            <label>Margen objetivo <span>%</span><input id="mt-meta" type="number" inputmode="numeric" min="1" max="90" step="1" aria-describedby="mt-validacion" required></label>
+          </div>
+          <p class="mt-nota mt-error" id="mt-validacion" role="status" hidden></p>
           <p class="mt-sugerencia">Precio para alcanzar tu margen <strong data-sugerido></strong></p>
           <button type="button" data-aplicar>Usar precio sugerido</button>
+          <a class="mt-ver-curso" href="#inscribete" data-destino="inscribete" data-demo-acceso hidden>Ver precio y acceso al curso</a>
+        </div>
+        <div class="mt-resumen" aria-label="Proyección mensual de toda la tienda">
+          <div class="mt-kpi mt-destacado"><span>Ganancia bruta de la tienda</span><strong data-ganancia></strong><small data-cambio></small></div>
+          <div class="mt-kpi"><span>Ventas del mes</span><strong data-ventas></strong><small>Con las unidades estimadas</small></div>
+          <div class="mt-kpi"><span>Margen de la tienda</span><strong data-margen></strong><small>Antes de gastos fijos</small></div>
         </div>
         <div class="mt-panel mt-catalogo">
           <div class="mt-editor-titulo"><h3>Mapa de productos</h3><span class="mt-nota" data-total></span></div>
@@ -115,27 +130,33 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
           <p class="mt-nota">El catálogo inicial usa valores de práctica en MXN. El margen se calcula sobre el precio de venta.</p>
         </div>
       </section>
-      <section class="mt-panel mt-fiado" aria-label="Control de fiado" hidden>
+      <section class="mt-panel mt-fiado" id="mt-fiado" aria-label="Control de fiado" hidden>
         <div class="mt-editor-titulo"><h3>Control de fiado</h3><strong data-pendiente></strong></div>
         <p class="mt-nota">Registra saldos y anota un abono cuando te paguen.</p>
         <p class="mt-nota" data-fiado-nota></p>
         <form data-form-fiado>
           <div class="mt-campos">
-            <label>Cliente o alias<input name="cliente" maxlength="50" required></label>
+            <label>Cliente o alias<input name="cliente" maxlength="50" pattern=".*\\S.*" title="Escribe un nombre o alias" required></label>
             <label>Importe en MXN<input name="saldo" type="number" inputmode="decimal" min=".01" max="100000" step=".01" required></label>
             <label>Fecha del fiado<input name="fecha" type="date" required></label>
           </div>
           <button type="submit" class="mt-primario">Registrar fiado</button>
         </form>
+        <p class="mt-nota mt-estado-fiado" tabindex="-1" role="status" data-fiado-mensaje hidden></p>
         <ul class="mt-lista" data-fiados></ul>
         <form class="mt-abono" data-form-abono hidden>
+          <h4 tabindex="-1" data-abono-titulo></h4>
+          <p class="mt-nota" data-abono-saldo></p>
           <label>Abono en MXN<input name="abono" type="number" inputmode="decimal" min=".01" step=".01" required></label>
           <div class="mt-acciones"><button type="submit" class="mt-primario">Aplicar abono</button><button type="button" data-cancelar>Cancelar</button></div>
         </form>
       </section>
-      <footer class="mt-acciones mt-pie">
-        <button type="button" class="mt-primario" data-guardar>Guardar tienda</button>
-        <button type="button" data-imprimir>Imprimir resumen</button>
+      <footer class="mt-pie">
+        <p data-guardar-nota></p>
+        <div class="mt-acciones" data-guardar-acciones>
+          <button type="button" class="mt-primario" data-guardar>Guardar tienda</button>
+          <button type="button" data-imprimir>Imprimir resumen</button>
+        </div>
         <span role="status" data-mensaje></span>
       </footer>
     </div>`;
@@ -183,13 +204,21 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
     texto('[data-ganancia]', format(totales.ganancia));
     texto('[data-ventas]', format(totales.venta));
     texto('[data-margen]', entero.format(totales.venta ? totales.ganancia / totales.venta * 100 : 0) + '%');
-    texto('[data-cambio]', totales.cambio ? (totales.cambio > 0 ? '+' : '') + format(totales.cambio) + ' por cambios de precio' : 'Ajusta un precio para comparar');
+    texto('[data-cambio]', totales.cambio ? formatCambio(totales.cambio) + ' con los cambios de precio' : 'Ajusta un precio para comparar');
     const { sugerido, estado } = calculo(productos[indice], meta);
     texto('[data-estado]', estado);
     $('[data-estado]').className = 'mt-estado ' + estadoClase(estado);
     texto('[data-sugerido]', format(sugerido));
-    const aplicar = $('[data-aplicar]');
-    aplicar.disabled = sugerido > 10_000_000 || productos[indice].precio === sugerido;
+    const { costo, precio, ventas } = productos[indice];
+    const cambio = (precio - base[indice]) * ventas;
+    texto('[data-antes]', format((base[indice] - costo) * ventas));
+    texto('[data-despues]', format((precio - costo) * ventas));
+    const diferencia = $('[data-diferencia]');
+    diferencia.dataset.efecto = cambio > 0 ? 'positivo' : cambio < 0 ? 'negativo' : 'igual';
+    const mensaje = cambio ? formatCambio(cambio) + ' al mes' : 'Sin cambio en la ganancia mensual';
+    if (diferencia.textContent !== mensaje) diferencia.textContent = mensaje;
+    $('[data-aplicar]').disabled = !editorValido || sugerido > 10_000_000 || precio === sugerido;
+    $('[data-probar-precio]').disabled = !editorValido || precio > 9_999_900;
     return totales;
   }
 
@@ -200,6 +229,7 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
     $('#mt-precio').value = p.precio / 100;
     $('#mt-unidades').value = p.ventas;
     $('#mt-meta').value = meta;
+    validarEditor();
     mostrarResumen();
     mostrarProductos();
   }
@@ -233,31 +263,51 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
   for (const categoria of Object.keys(catalogo)) grupo.append(new Option(categoria));
   $('[data-form-fiado]').elements.fecha.max = fechaLocal();
   $('[data-form-fiado]').elements.fecha.value = fechaLocal();
-  texto('[data-fiado-nota]', demo ? 'Usa nombres ficticios durante la prueba.' : 'Puedes usar alias. Los saldos se guardan en este navegador.');
+  texto('[data-fiado-nota]', demo ? 'Usa nombres ficticios durante la prueba.' : 'Usa un alias y guarda la tienda para conservar tus saldos en este navegador.');
   const campos = ['#mt-costo', '#mt-precio', '#mt-unidades', '#mt-meta'].map($);
   const guardar = $('[data-guardar]');
   const imprimir = $('[data-imprimir]');
-  guardar.disabled = imprimir.disabled = demo || !clave;
-  if (demo) texto('[data-mensaje]', 'Guardar e imprimir están disponibles en el aula.');
+  $('[data-demo-acceso]').hidden = !demo;
+  $('[data-guardar-acciones]').hidden = demo || !clave;
+  texto('[data-guardar-nota]', demo ? 'En el aula puedes guardar tu tienda e imprimir el resumen.' :
+    'Recupera tus datos al volver con esta cuenta en el mismo navegador.');
+
+  function validarEditor() {
+    editorValido = true;
+    for (const campo of campos) {
+      const valido = campo.validity.valid;
+      campo.setAttribute('aria-invalid', String(!valido));
+      editorValido &&= valido;
+    }
+    const aviso = $('#mt-validacion');
+    aviso.hidden = editorValido;
+    aviso.textContent = editorValido ? '' : 'Corrige los campos marcados para actualizar el resultado.';
+    guardar.disabled = imprimir.disabled = demo || !clave || (!editorValido && !viendoFiado);
+    return editorValido;
+  }
 
   function actualizarEditor() {
-    const valido = campos.every(campo => campo.validity.valid);
-    if (valido) {
-      const [costo, precio, ventas, objetivo] = campos.map(campo => campo.valueAsNumber);
-      Object.assign(productos[indice], { costo: centavos(costo), precio: centavos(precio), ventas });
-      meta = objetivo;
-      mostrarResumen();
-      mostrarProductos();
+    if (!validarEditor()) {
+      $('[data-aplicar]').disabled = $('[data-probar-precio]').disabled = true;
+      return;
     }
-    guardar.disabled = imprimir.disabled = !valido || demo || !clave;
+    const [costo, precio, ventas, objetivo] = campos.map(campo => campo.valueAsNumber);
+    const p = productos[indice];
+    if (!demo && clave && (p.costo !== centavos(costo) || p.precio !== centavos(precio) || p.ventas !== ventas || meta !== objetivo)) {
+      texto('[data-mensaje]', 'Tienes cambios sin guardar.');
+    }
+    Object.assign(p, { costo: centavos(costo), precio: centavos(precio), ventas });
+    meta = objetivo;
+    mostrarResumen();
+    mostrarProductos();
   }
 
-  for (const campo of campos) {
-    escuchar(campo, 'input', actualizarEditor);
-    escuchar(campo, 'blur', () => { if (!campo.validity.valid) campo.reportValidity(); });
-  }
+  for (const campo of campos) escuchar(campo, 'input', actualizarEditor);
+  escuchar($('[data-probar-precio]'), 'click', () => {
+    $('#mt-precio').value = (productos[indice].precio + 100) / 100;
+    actualizarEditor();
+  });
   escuchar($('[data-aplicar]'), 'click', () => {
-    if (!campos.every(campo => campo.reportValidity())) return;
     $('#mt-precio').value = calculo(productos[indice], meta).sugerido / 100;
     actualizarEditor();
   });
@@ -266,8 +316,7 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
     if (!boton) return;
     indice = Number(boton.dataset.productoIndice);
     cargarEditor();
-    actualizarEditor();
-    $('#mt-precio').focus();
+    $('[data-producto]').focus();
   });
   for (const [selector, evento] of [['[data-buscar]', 'input'], ['[data-grupo]', 'change'], ['[data-estado-filtro]', 'change']]) {
     escuchar($(selector), evento, () => { inicio = 0; mostrarProductos(); });
@@ -277,21 +326,33 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
   escuchar($('.mt-pestanas'), 'click', event => {
     const boton = event.target.closest('[data-seccion]');
     if (!boton) return;
-    const mostrarFiado = boton.dataset.seccion === 'fiado';
+    viendoFiado = boton.dataset.seccion === 'fiado';
     for (const opcion of $('.mt-pestanas').children) opcion.setAttribute('aria-pressed', String(opcion === boton));
-    $('.mt-fiado').hidden = !mostrarFiado;
-    $('.mt-precios').hidden = mostrarFiado;
+    $('.mt-fiado').hidden = !viendoFiado;
+    $('.mt-precios').hidden = viendoFiado;
+    validarEditor();
   });
+
+  function avisarFiado(mensaje) {
+    const aviso = $('[data-fiado-mensaje]');
+    aviso.hidden = false;
+    aviso.textContent = mensaje;
+    aviso.focus();
+    if (!demo && clave) texto('[data-mensaje]', 'Tienes cambios sin guardar.');
+  }
+
   escuchar($('[data-form-fiado]'), 'submit', event => {
     event.preventDefault();
     const { cliente, saldo, fecha } = event.currentTarget.elements;
     if (!cliente.value.trim()) { cliente.focus(); return; }
-    fiados.push({ cliente: cliente.value.trim(), saldo: centavos(saldo.valueAsNumber), fecha: fecha.value });
+    const nombre = cliente.value.trim();
+    const importe = centavos(saldo.valueAsNumber);
+    fiados.push({ cliente: nombre, saldo: importe, fecha: fecha.value });
     event.currentTarget.reset();
     fecha.value = fechaLocal();
     cerrarAbono();
     mostrarFiados();
-    texto('[data-mensaje]', demo ? 'Fiado añadido a la prueba.' : 'Fiado añadido. Guarda la tienda para conservarlo.');
+    avisarFiado('Fiado registrado para ' + nombre + ' por ' + format(importe) + '.');
   });
   escuchar($('[data-fiados]'), 'click', event => {
     const boton = event.target.closest('[data-abono-indice]');
@@ -299,23 +360,33 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
     seleccionFiado = Number(boton.dataset.abonoIndice);
     const form = $('[data-form-abono]');
     form.hidden = false;
-    form.elements.abono.max = fiados[seleccionFiado].saldo / 100;
+    const f = fiados[seleccionFiado];
+    texto('[data-abono-titulo]', 'Abono de ' + f.cliente);
+    texto('[data-abono-saldo]', 'Saldo pendiente ' + format(f.saldo));
+    form.elements.abono.max = f.saldo / 100;
     form.elements.abono.value = '';
-    form.elements.abono.focus();
+    $('[data-abono-titulo]').focus();
   });
   escuchar($('[data-form-abono]'), 'submit', event => {
     event.preventDefault();
     const f = fiados[seleccionFiado];
     if (!f) return;
-    f.saldo -= centavos(event.currentTarget.elements.abono.valueAsNumber);
+    const abono = centavos(event.currentTarget.elements.abono.valueAsNumber);
+    f.saldo -= abono;
     if (!f.saldo) fiados.splice(seleccionFiado, 1);
     cerrarAbono();
     mostrarFiados();
-    texto('[data-mensaje]', demo ? 'Abono aplicado en la prueba.' : 'Abono aplicado. Guarda la tienda para conservarlo.');
+    avisarFiado(f.cliente + ' abonó ' + format(abono) + '. ' + (f.saldo ? 'Saldo ' + format(f.saldo) + '.' : 'Saldo liquidado.'));
   });
-  escuchar($('[data-cancelar]'), 'click', cerrarAbono);
+  escuchar($('[data-cancelar]'), 'click', () => {
+    const activo = $('[data-abono-indice="' + seleccionFiado + '"]');
+    cerrarAbono();
+    activo?.focus();
+  });
   escuchar(guardar, 'click', () => {
-    texto('[data-mensaje]', escribir(clave, { productos, meta, fiados }) ? 'Tienda guardada en este navegador.' : 'El navegador no permitió guardar la tienda.');
+    const confirmacion = editorValido ? 'Tienda guardada en este navegador.' :
+      'Guardamos los datos válidos. Revisa el campo marcado en Productos.';
+    texto('[data-mensaje]', escribir(clave, { productos, meta, fiados }) ? confirmacion : 'El navegador no permitió guardar la tienda.');
   });
   escuchar(imprimir, 'click', () => {
     const valores = mostrarResumen();
@@ -355,6 +426,12 @@ export function montarMiTienda(contenedor, { demo = false, cuenta } = {}) {
       }
       clearInterval(intervalo);
       reloj.hidden = true;
+      const { cambio } = mostrarResumen();
+      if (cambio) {
+        const resultado = $('[data-expirada-resultado]');
+        resultado.textContent = 'Tu simulación cambió la ganancia bruta de la tienda ' + formatCambio(cambio) + ' al mes.';
+        resultado.hidden = false;
+      }
       raiz.setAttribute('data-demo-expirada', '');
       $('.mt-contenido').hidden = true;
       $('.mt-expirada').hidden = false;
@@ -372,7 +449,7 @@ export function conectarDemoMiTienda() {
   const abrir = document.querySelector('[data-mt-abrir]');
   const cerrar = dialogo.querySelector('[data-mt-volver]');
   const contenedor = dialogo.querySelector('[data-mt-contenedor]');
-  const acciones = 'button:is([data-aplicar],[data-producto-indice],[data-seccion],' +
+  const acciones = 'button:is([data-probar-precio],[data-aplicar],[data-producto-indice],[data-seccion],' +
     '[data-anterior],[data-siguiente],[data-abono-indice],[type="submit"])';
   let desmontar;
   let cerrarMedicion;

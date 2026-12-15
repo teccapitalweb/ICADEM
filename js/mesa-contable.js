@@ -5,10 +5,13 @@ const formatoFecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', tim
 const formatoPeriodo = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const mxn = importe => moneda.format(importe / 100);
 const fecha = iso => formatoFecha.format(new Date(iso + 'T00:00:00Z'));
-const claveDemo = 'icadem:mesa-contable:demo:v1';
+const claveDemo = 'icadem:mesa-contable:demo:v2';
 const tabs = { diario: 'Libro diario', mayor: 'Cuentas T', balanza: 'Balanza', balance: 'Balance general', resultados: 'Estado de resultados' };
 const cuentas = new Map(catalogo.map(cuenta => [cuenta.id, cuenta]));
 const tipos = { activo: 'Activo', pasivo: 'Pasivo', capital: 'Capital', ingreso: 'Ingreso', gasto: 'Gasto' };
+const casoVenta = ejercicios.find(caso => caso.id === 'tienda-los-olivos');
+const asientosMuestra = casoVenta.operaciones.slice(0, 3);
+const muestra = analizarAsientos(asientosMuestra).resultados;
 
 function leer(clave) {
   try { return JSON.parse(localStorage.getItem(clave)); } catch { return null; }
@@ -90,10 +93,21 @@ function reporteMayor(estado) {
   return contenedor;
 }
 
-function reporteBalanza(estado) {
+function reporteBalanza(estado, imprimible) {
   const filas = estado.balanza.map(f => [f.cuenta.nombre, ...['cargos', 'abonos', 'deudor', 'acreedor'].map(c => mxn(f[c]))]);
-  const suma = ['cargos', 'abonos', 'deudor', 'acreedor'].map(c => mxn(estado.totalesBalanza[c]));
-  return tabla('Balanza de comprobación', ['Cuenta', 'Cargos', 'Abonos', 'Saldo deudor', 'Saldo acreedor'], [...filas, ['Total', ...suma]]);
+  const columnas = ['Cargos', 'Abonos', 'Saldo deudor', 'Saldo acreedor'];
+  const claves = ['cargos', 'abonos', 'deudor', 'acreedor'];
+  const suma = claves.map(c => mxn(estado.totalesBalanza[c]));
+  const tablaBalanza = tabla('Balanza de comprobación', ['Cuenta', ...columnas], [...filas, ['Total', ...suma]]);
+  if (imprimible) return tablaBalanza;
+
+  const contenedor = nodo('div', null, 'mc-balance-responsive');
+  const tarjetas = nodo('div', null, 'mc-balance-mobile');
+  const detalle = movimientos => claves.map((clave, i) => [columnas[i], movimientos[clave]]);
+  for (const item of estado.balanza) tarjetas.append(fichaEstado(item.cuenta.nombre, detalle(item)));
+  tarjetas.append(fichaEstado('Totales de la balanza', detalle(estado.totalesBalanza)));
+  contenedor.append(tablaBalanza, tarjetas);
+  return contenedor;
 }
 
 function fichaEstado(titulo, filas) {
@@ -127,7 +141,7 @@ function reporte(estado, tipo, imprimible = false) {
   if (!estado.diario.length) return nodo('p', 'Registra un asiento para ver el resultado de esta vista.', 'mc-empty');
   if (tipo === 'diario') return reporteDiario(estado, imprimible);
   if (tipo === 'mayor') return reporteMayor(estado);
-  if (tipo === 'balanza') return reporteBalanza(estado);
+  if (tipo === 'balanza') return reporteBalanza(estado, imprimible);
   return reporteEstado(estado, tipo);
 }
 
@@ -149,18 +163,24 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
   raiz.innerHTML = `
     <header class="mt-cabecera">
       <div><p class="mt-marca">ICADEM · Auxiliar Contable</p><h2>Mesa Contable Interactiva</h2>
-        <p>De un asiento de partida doble a tus estados financieros.</p></div>
+        <p>Registra ventas, compras y gastos, y consulta su efecto en tus reportes.</p></div>
       <span class="mt-reloj" hidden></span>
     </header>
     <section class="mt-expirada" hidden>
       <h3 tabindex="-1">Tu prueba terminó</h3>
+      <p class="mt-expirada-resultado" data-mc-resultado-final hidden></p>
       <p>En el aula puedes seguir practicando, guardar tus asientos e imprimir tus reportes.</p>
       <div class="mt-acciones">
-        <a class="mt-primario" href="#inscripcion" data-mc-destino="inscripcion">Registrarme al curso</a>
+        <a class="mt-primario" href="#inscripcion" data-mc-destino="inscripcion">Ver inscripción al curso</a>
         <button type="button" data-mc-destino="herramienta">Volver al curso</button>
       </div>
     </section>
     <div class="mt-contenido">
+      <section class="mc-guia" data-mc-guia hidden aria-label="Ejemplo guiado de venta">
+        <div><h3>¿Cuánto queda de una venta de ${mxn(muestra.ingresos)}?</h3>
+          <p>La mercancía costó ${mxn(muestra.gastos)}. Carga la aportación inicial, la compra y la venta ficticias, y comprueba qué utilidad muestran los reportes.</p></div>
+        <button type="button" class="mt-primario" data-mc-ejemplo-venta>Cargar ejemplo y ver el resultado</button>
+      </section>
       <div class="mt-resumen" aria-label="Resumen del periodo">
         <div class="mt-kpi mt-destacado"><span>Resultado del periodo</span><strong data-mc-utilidad></strong><small>Ingresos menos costos y gastos</small></div>
         <div class="mt-kpi"><span>Asientos registrados</span><strong data-mc-asientos></strong><small data-mc-periodo></small></div>
@@ -168,7 +188,7 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
       </div>
       <div class="mc-workspace">
         <form class="mt-panel mc-entry" aria-label="Captura de asiento">
-          <div class="mc-panel-head"><div><p class="mt-marca">Partida doble</p><h3 data-mc-titulo-asiento>Nuevo asiento</h3></div><span class="mc-status" data-state="neutral" data-mc-estado>Pendiente</span></div>
+          <div class="mc-panel-head"><div><p class="mt-marca">Partida doble</p><h3 tabindex="-1" data-mc-titulo-asiento>Nuevo asiento</h3></div><span class="mc-status" data-state="neutral" data-mc-estado>Pendiente</span></div>
           <div><button type="button" data-mc-cargar-ejemplo>Cargar un asiento de ejemplo</button></div>
           <div class="mt-campos">
             <label>Fecha del asiento<input type="date" name="fecha" required></label>
@@ -183,6 +203,13 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
             <button type="button" data-mc-nuevo hidden>Cancelar edición</button>
             <button type="button" data-mc-quitar-asiento hidden>Quitar del diario</button>
           </div>
+          <div class="mc-registro-aviso">
+            <p role="status" tabindex="-1" data-mc-registro-mensaje></p>
+            <div class="mt-acciones" data-mc-atajos hidden>
+              <button type="button" data-mc-ir-reporte="diario">Ver diario</button>
+              <button type="button" data-mc-ir-reporte="resultados">Ver resultado</button>
+            </div>
+          </div>
         </form>
         <aside class="mt-panel mc-challenge" aria-label="Caso de práctica">
           <div class="mc-panel-head"><div><p class="mt-marca">Caso de práctica</p><h3>Elige una empresa</h3></div></div>
@@ -192,13 +219,18 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
         </aside>
       </div>
       <section class="mt-panel mc-reports" aria-label="Reportes contables">
-        <div class="mc-panel-head"><div><p class="mt-marca">Consultas</p><h3>Reportes contables</h3></div></div>
+        <div class="mc-panel-head">
+          <h3 tabindex="-1" data-mc-reporte-titulo>Reportes contables</h3>
+          <button type="button" data-mc-editar-muestra hidden>Editar la venta</button>
+        </div>
+        <label class="mc-report-select">Elegir reporte<select data-mc-reporte></select></label>
         <div class="mc-tabs" role="group" aria-label="Seleccionar reporte"></div>
         <div class="mc-report-content"></div>
       </section>
       <footer class="mt-acciones mt-pie">
-        <button type="button" class="mt-primario" data-mc-guardar>Guardar prácticas</button>
-        <button type="button" data-mc-imprimir>Imprimir o guardar PDF</button>
+        <button type="button" class="mt-primario" data-mc-guardar${demo ? ' hidden' : ''}>Guardar prácticas</button>
+        <button type="button" data-mc-imprimir${demo ? ' hidden' : ''}>Imprimir o guardar PDF</button>
+        ${demo ? '<a class="mt-primario" href="#inscripcion" data-mc-destino="inscripcion">Ver inscripción al curso</a>' : ''}
         <button type="button" data-mc-deshacer hidden>Deshacer eliminación</button>
         <span role="status" data-mc-mensaje></span>
       </footer>
@@ -211,20 +243,30 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
   const form = $('.mc-entry');
   const lineas = $('.mc-postings');
   const selector = $('[data-mc-caso]');
+  const selectorReporte = $('[data-mc-reporte]');
+  const tituloReporte = $('[data-mc-reporte-titulo]');
+  const avisoRegistro = $('[data-mc-registro-mensaje]');
   const imprimir = $('[data-mc-imprimir]');
   const guardar = $('[data-mc-guardar]');
   let caso = ejercicios.find(e => e.id === previo?.activo) || ejercicios[0];
   let registro = expedientes.get(caso.id);
   let borrador;
+  let borradorInicial;
   let estado;
   let editando = null;
   let eliminado = null;
+  let idMuestra = null;
   let tab = 'diario';
   const mensajeAula = 'Guardar e imprimir están disponibles en el aula.';
   const periodo = () => formatoPeriodo.format(new Date(caso.periodo + '-01T00:00:00Z'));
   const estadoMsg = mensaje => texto('[data-mc-mensaje]', mensaje);
+  const descartarBorrador = () => JSON.stringify(borrador) === borradorInicial ||
+    window.confirm('Tienes cambios sin registrar en este asiento. ¿Quieres sustituir el borrador?');
   for (const e of ejercicios) selector.append(new Option(e.nombre, e.id));
-  for (const [claveTab, nombre] of Object.entries(tabs)) $('.mc-tabs').append(boton(nombre, 'mcTab', claveTab));
+  for (const [claveTab, nombre] of Object.entries(tabs)) {
+    $('.mc-tabs').append(boton(nombre, 'mcTab', claveTab));
+    selectorReporte.append(new Option(nombre, claveTab));
+  }
   guardar.disabled = !clave;
 
   function agregaLinea(datos = {}) {
@@ -291,12 +333,32 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
     texto('[data-mc-titulo-asiento]', id ? 'Editar asiento' : 'Nuevo asiento');
     texto('[data-mc-registrar]', id ? 'Actualizar asiento' : 'Registrar asiento');
     $('[data-mc-nuevo]').hidden = $('[data-mc-quitar-asiento]').hidden = !id;
+    avisoRegistro.textContent = '';
     actualizarBorrador();
+    borradorInicial = JSON.stringify(borrador);
   }
 
   function mostrarReportes() {
     for (const b of $('.mc-tabs').children) b.setAttribute('aria-pressed', String(b.dataset.mcTab === tab));
+    selectorReporte.value = tab;
+    tituloReporte.textContent = tabs[tab];
     $('.mc-report-content').replaceChildren(reporte(estado, tab));
+  }
+
+  function irAlReporte(tipo) {
+    tab = tipo;
+    mostrarReportes();
+    tituloReporte.focus({ preventScroll: true });
+    tituloReporte.scrollIntoView({ block: 'start' });
+  }
+
+  function editarAsiento(id) {
+    const asiento = registro.find(a => a.id === id);
+    if (!asiento || !descartarBorrador()) return;
+    cargarBorrador(asiento, asiento.id);
+    const tituloAsiento = $('[data-mc-titulo-asiento]');
+    tituloAsiento.focus({ preventScroll: true });
+    tituloAsiento.scrollIntoView({ block: 'start' });
   }
 
   function actualizarRegistro() {
@@ -305,6 +367,9 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
     texto('[data-mc-utilidad]', registro.length ? mxn(estado.resultados.utilidad) : '—');
     texto('[data-mc-ecuacion]', registro.length ? (estado.balance.diferencia === 0 ? 'Cuadra' : 'Revisar') : '—');
     imprimir.disabled = !clave || !registro.length;
+    $('[data-mc-guia]').hidden = caso !== casoVenta || registro.length > 0;
+    $('[data-mc-atajos]').hidden = !registro.length;
+    $('[data-mc-editar-muestra]').hidden = !idMuestra || !registro.some(a => a.id === idMuestra);
     $('[data-mc-deshacer]').hidden = !eliminado || eliminado.caso !== caso.id || registro.length >= limites.asientos;
     mostrarReportes();
   }
@@ -331,14 +396,31 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
   }
 
   escucha(selector, 'change', () => {
+    if (!descartarBorrador()) {
+      selector.value = caso.id;
+      return;
+    }
     caso = ejercicios.find(e => e.id === selector.value);
     tab = 'diario';
     abrirCaso();
     estadoMsg('Empresa de práctica cambiada.' + (demo ? ' ' + mensajeAula : ''));
   });
+  escucha($('[data-mc-ejemplo-venta]'), 'click', () => {
+    if (caso !== casoVenta || registro.length || !descartarBorrador()) return;
+    const asientos = asientosMuestra.map(({ fecha, concepto, lineas }) => ({
+      id: crypto.randomUUID(), fecha, concepto, lineas,
+    }));
+    idMuestra = asientos.at(-1).id;
+    registro.push(...asientos);
+    cargarBorrador();
+    actualizarRegistro();
+    avisoRegistro.textContent = 'Ejemplo ficticio cargado. Puedes editar la venta desde el diario.';
+    irAlReporte('resultados');
+  });
   escucha($('[data-mc-cargar-ejemplo]'), 'click', () => {
+    if (!descartarBorrador()) return;
     cargarBorrador(caso.operaciones[0]);
-    form.elements.concepto.focus();
+    avisoRegistro.textContent = 'Ejemplo cargado. Revisa sus líneas y registra el asiento.';
   });
   escucha(form, 'input', actualizarBorrador);
   escucha(form, 'submit', evento => {
@@ -350,8 +432,8 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
     registro.splice(indice < 0 ? registro.length : indice, indice < 0 ? 0 : 1, asiento);
     cargarBorrador();
     actualizarRegistro();
-    estadoMsg(indice < 0 ? 'Asiento registrado. Los reportes se actualizaron.' : 'Asiento actualizado.');
-    form.elements.concepto.focus();
+    avisoRegistro.textContent = indice < 0 ? 'Asiento registrado. Los reportes se actualizaron.' : 'Asiento actualizado.';
+    avisoRegistro.focus({ preventScroll: true });
   });
   escucha($('[data-mc-agregar-linea]'), 'click', () => {
     agregaLinea().focus();
@@ -367,6 +449,7 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
     continua.querySelector('select').focus();
   });
   escucha($('[data-mc-nuevo]'), 'click', () => {
+    if (!descartarBorrador()) return;
     cargarBorrador();
     form.elements.concepto.focus();
   });
@@ -389,12 +472,18 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
   });
   escucha($('.mc-operations'), 'click', evento => {
     const b = evento.target.closest('[data-mc-operacion]');
-    if (!b) return;
+    if (!b || !descartarBorrador()) return;
     const op = caso.operaciones[Number(b.dataset.mcOperacion)];
-    form.elements.fecha.value = op.fecha;
-    form.elements.concepto.value = op.concepto;
-    actualizarBorrador();
-    lineas.querySelector('select').focus();
+    cargarBorrador({ fecha: op.fecha, concepto: op.concepto });
+    form.querySelector('[name="cuenta"]').focus();
+  });
+  escucha($('[data-mc-atajos]'), 'click', evento => {
+    const b = evento.target.closest('[data-mc-ir-reporte]');
+    if (b) irAlReporte(b.dataset.mcIrReporte);
+  });
+  escucha(selectorReporte, 'change', () => {
+    tab = selectorReporte.value;
+    mostrarReportes();
   });
   escucha($('.mc-tabs'), 'click', evento => {
     const b = evento.target.closest('[data-mc-tab]');
@@ -404,12 +493,9 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
   });
   escucha($('.mc-report-content'), 'click', evento => {
     const b = evento.target.closest('[data-mc-editar]');
-    if (!b) return;
-    const asiento = registro.find(a => a.id === b.dataset.mcEditar);
-    if (!asiento) return;
-    cargarBorrador(asiento, asiento.id);
-    form.elements.concepto.focus();
+    if (b) editarAsiento(b.dataset.mcEditar);
   });
+  escucha($('[data-mc-editar-muestra]'), 'click', () => editarAsiento(idMuestra));
   escucha(guardar, 'click', () => {
     const exito = escribir(clave, { activo: caso.id, casos: Object.fromEntries(expedientes) });
     estadoMsg(exito ? 'Prácticas guardadas en este navegador.' : 'No se pudieron guardar las prácticas en este navegador.');
@@ -441,6 +527,11 @@ export function montarMesaContable(contenedor, { demo = false, cuenta } = {}) {
       reloj.textContent = 'Demo · ' + Math.floor(resto / 60) + ':' + String(resto % 60).padStart(2, '0');
       if (resto > 0) return;
       clearInterval(relojId);
+      if (registro.length) {
+        const resultado = $('[data-mc-resultado-final]');
+        resultado.textContent = 'Resultado de tu práctica: ' + mxn(estado.resultados.utilidad) + ' MXN.';
+        resultado.hidden = false;
+      }
       raiz.setAttribute('data-demo-expirada', '');
       reloj.hidden = true;
       $('.mt-contenido').hidden = true;
